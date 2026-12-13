@@ -49,7 +49,7 @@ function createBanner(): string {
       <stop stop-color="#FFB900" />
       <stop offset="1" stop-color="#016B6F" />
     </linearGradient>
-    <linearGradient id="cta-gradient" x1="64" y1="346" x2="254" y2="390" gradientUnits="userSpaceOnUse">
+    <linearGradient id="cta-gradient" x1="64" y1="318" x2="254" y2="362" gradientUnits="userSpaceOnUse">
       <stop stop-color="#016B6F" />
       <stop offset="1" stop-color="#009696" />
     </linearGradient>
@@ -64,15 +64,20 @@ function createBanner(): string {
     <clipPath id="portrait-clip">
       <rect x="902" y="46" width="220" height="338" rx="14" />
     </clipPath>
-    <filter id="portrait-shadow" x="882" y="30" width="250" height="360" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#09090B" flood-opacity="0.14" />
-    </filter>
   </defs>
 
   <rect width="1200" height="420" fill="#F8F8F8" />
   <rect width="1200" height="420" fill="url(#warm-wash)" />
   <rect width="1200" height="420" fill="url(#cool-wash)" />
   <g opacity="0.55" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round">
+    <animateTransform
+      attributeName="transform"
+      type="translate"
+      values="-32 0; 32 0; -32 0"
+      dur="22s"
+      repeatCount="indefinite"
+    />
+    <animate attributeName="opacity" values="0.35; 0.62; 0.35" dur="18s" repeatCount="indefinite" />
     <path d="M-120 470L240 -100" />
     <path d="M40 540L400 -30" />
     <path d="M180 580L540 10" />
@@ -92,34 +97,15 @@ function createBanner(): string {
       <tspan x="64" dy="26">real-world problems—from LLM workflows to thermal monitoring systems.</tspan>
     </text>
 
-    <g font-size="13" font-weight="600" fill="#27272A">
-      <rect x="64" y="288" width="82" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
-      <circle cx="77" cy="304" r="3.5" fill="#FFB900" />
-      <text x="88" y="308">Python</text>
-
-      <rect x="156" y="288" width="112" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
-      <circle cx="169" cy="304" r="3.5" fill="#016B6F" />
-      <text x="180" y="308">TypeScript</text>
-
-      <rect x="278" y="288" width="58" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
-      <circle cx="291" cy="304" r="3.5" fill="#4684AD" />
-      <text x="302" y="308">AI</text>
-
-      <rect x="346" y="288" width="78" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
-      <circle cx="359" cy="304" r="3.5" fill="#7FC7C7" />
-      <text x="370" y="308">LLMs</text>
-    </g>
 
     <g>
-      <rect x="64" y="344" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
-      <text x="92" y="373" fill="#FFFFFF" font-size="15" font-weight="700">View My Work</text>
-      <path d="M218 367H232M228 363L232 367L228 371" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="64" y="318" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
+      <text x="92" y="347" fill="#FFFFFF" font-size="15" font-weight="700">View My Work</text>
+      <path d="M218 341H232M228 337L232 341L228 345" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   </g>
 
-  <g filter="url(#portrait-shadow)">
-    <rect x="898" y="42" width="228" height="346" rx="18" fill="url(#frame-gradient)" />
-  </g>
+  <rect x="898" y="42" width="228" height="346" rx="18" fill="url(#frame-gradient)" />
   <image
     x="902"
     y="46"
