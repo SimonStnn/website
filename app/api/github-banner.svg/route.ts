@@ -132,7 +132,7 @@ function createBanner(theme: Theme): string {
   <rect x="0.5" y="0.5" width="1199" height="419" rx="18" stroke="${palette.border}" />
 
   <g>
-    <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="${palette.muted}">Hi, I&apos;m</tspan> <tspan fill="${palette.primary}">${name}</tspan></text>
+    <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="${palette.foreground}">Hi, I&apos;m</tspan> <tspan fill="${palette.primary}">${name}</tspan></text>
     <rect x="64" y="138" width="88" height="4" fill="url(#accent-rule)" />
     <text x="64" y="176" fill="${palette.foreground}" font-size="19" font-weight="700">${jobTitle} at ${school}.</text>
 
