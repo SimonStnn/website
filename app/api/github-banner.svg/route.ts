@@ -32,7 +32,7 @@ function createBanner(): string {
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="420" viewBox="0 0 1200 420" fill="none" role="img" aria-labelledby="banner-title banner-description" font-family="Domine, Georgia, serif" text-rendering="geometricPrecision">
   <title id="banner-title">${name} — ${jobTitle}</title>
-  <desc id="banner-description">Portrait of Simon Stijnen with a short professional introduction, availability, location, and a link to his portfolio.</desc>
+  <desc id="banner-description">Portrait of Simon Stijnen with a short professional introduction, location, and a link to his portfolio.</desc>
   <style><![CDATA[
     @font-face {
       font-family: 'Domine';
@@ -42,7 +42,7 @@ function createBanner(): string {
     }
   ]]></style>
   <defs>
-    <linearGradient id="frame-gradient" x1="896" y1="40" x2="1136" y2="390" gradientUnits="userSpaceOnUse">
+    <linearGradient id="frame-gradient" x1="898" y1="42" x2="1126" y2="388" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFB900" />
       <stop offset="0.5" stop-color="#7FC7C7" />
       <stop offset="1" stop-color="#016B6F" />
@@ -55,20 +55,34 @@ function createBanner(): string {
       <stop stop-color="#016B6F" />
       <stop offset="1" stop-color="#009696" />
     </linearGradient>
+    <radialGradient id="warm-wash" cx="240" cy="90" r="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB900" stop-opacity="0.09" />
+      <stop offset="1" stop-color="#FFB900" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="cool-wash" cx="1060" cy="420" r="440" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#016B6F" stop-opacity="0.08" />
+      <stop offset="1" stop-color="#016B6F" stop-opacity="0" />
+    </radialGradient>
     <clipPath id="portrait-clip">
-      <rect x="908" y="52" width="216" height="326" rx="14" />
+      <rect x="902" y="46" width="220" height="338" rx="14" />
     </clipPath>
-    <filter id="portrait-shadow" x="878" y="24" width="276" height="386" filterUnits="userSpaceOnUse">
+    <filter id="portrait-shadow" x="882" y="30" width="250" height="360" filterUnits="userSpaceOnUse">
       <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#09090B" flood-opacity="0.14" />
     </filter>
   </defs>
 
   <rect width="1200" height="420" fill="#F8F8F8" />
+  <rect width="1200" height="420" fill="url(#warm-wash)" />
+  <rect width="1200" height="420" fill="url(#cool-wash)" />
+  <g opacity="0.55" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round">
+    <path d="M-120 470L240 -100" />
+    <path d="M40 540L400 -30" />
+    <path d="M180 580L540 10" />
+    <path d="M300 570L660 0" />
+  </g>
   <rect x="0.5" y="0.5" width="1199" height="419" rx="18" stroke="#E4E4E7" />
 
   <g>
-    <circle cx="73" cy="55" r="4" fill="#FFB900" />
-    <text x="86" y="60" fill="#016B6F" font-size="12.5" font-weight="700" letter-spacing="1.3">AVAILABLE FOR INTERNSHIPS &amp; JUNIOR ROLES</text>
     <text x="1136" y="60" text-anchor="end" fill="#414146" font-size="12.5" font-weight="700" letter-spacing="1.3">${city.toUpperCase()}, ${country.toUpperCase()}</text>
 
     <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="#414146">Hi, I&apos;m</tspan> <tspan fill="#016B6F">${name}</tspan></text>
@@ -102,24 +116,23 @@ function createBanner(): string {
     <g>
       <rect x="64" y="344" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
       <text x="92" y="373" fill="#FFFFFF" font-size="15" font-weight="700">View My Work</text>
-      <path d="M182 356H192M188 352L192 356L188 360" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M218 367H232M228 363L232 367L228 371" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   </g>
 
   <g filter="url(#portrait-shadow)">
-    <rect x="896" y="40" width="240" height="350" rx="18" fill="url(#frame-gradient)" />
+    <rect x="898" y="42" width="228" height="346" rx="18" fill="url(#frame-gradient)" />
   </g>
   <image
-    x="908"
-    y="52"
-    width="216"
-    height="326"
+    x="902"
+    y="46"
+    width="220"
+    height="338"
     href="data:image/jpeg;base64,${portrait}"
     xlink:href="data:image/jpeg;base64,${portrait}"
     clip-path="url(#portrait-clip)"
     preserveAspectRatio="xMidYMid slice"
   />
-  <rect x="908.5" y="52.5" width="215" height="325" rx="14" stroke="#FFFFFF" stroke-opacity="0.4" />
 </svg>`;
 }
 
