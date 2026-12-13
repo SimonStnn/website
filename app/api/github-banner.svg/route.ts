@@ -1,8 +1,19 @@
+import fs from "node:fs";
+import path from "node:path";
+
 import { NextResponse } from "next/server";
 
 import { siteConfig } from "@/lib/config";
 
 export const dynamic = "force-static";
+
+// Embedded so the banner stays self-contained after GitHub's image proxy.
+const domineFont = fs
+  .readFileSync(path.join(process.cwd(), "public", "fonts", "domine-latin.woff2"))
+  .toString("base64");
+const portrait = fs
+  .readFileSync(path.join(process.cwd(), "public", "images", "github-banner-portrait.jpg"))
+  .toString("base64");
 
 function escapeXml(value: string): string {
   return value
@@ -14,107 +25,101 @@ function escapeXml(value: string): string {
 }
 
 function createBanner(): string {
-  const name = escapeXml(siteConfig.name.toUpperCase());
-  const role = escapeXml(siteConfig.person.jobTitle.toUpperCase());
+  const name = escapeXml(siteConfig.name);
+  const jobTitle = escapeXml(siteConfig.person.jobTitle);
+  const city = escapeXml(siteConfig.location.city);
+  const country = escapeXml(siteConfig.location.country);
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" fill="none" role="img" aria-labelledby="banner-title banner-description">
-  <title id="banner-title">${name} — ${role}</title>
-  <desc id="banner-description">A dark, colourful developer banner with technology badges and a small code terminal.</desc>
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="420" viewBox="0 0 1200 420" fill="none" role="img" aria-labelledby="banner-title banner-description" font-family="Domine, Georgia, serif" text-rendering="geometricPrecision">
+  <title id="banner-title">${name} — ${jobTitle}</title>
+  <desc id="banner-description">Portrait of Simon Stijnen with a short professional introduction, availability, location, and a link to his portfolio.</desc>
+  <style><![CDATA[
+    @font-face {
+      font-family: 'Domine';
+      font-style: normal;
+      font-weight: 400 700;
+      src: url(data:font/woff2;base64,${domineFont}) format('woff2');
+    }
+  ]]></style>
   <defs>
-    <linearGradient id="background" x1="40" y1="20" x2="1160" y2="280" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#070B19" />
-      <stop offset="0.52" stop-color="#11152F" />
-      <stop offset="1" stop-color="#241747" />
+    <linearGradient id="frame-gradient" x1="896" y1="40" x2="1136" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB900" />
+      <stop offset="0.5" stop-color="#7FC7C7" />
+      <stop offset="1" stop-color="#016B6F" />
     </linearGradient>
-    <linearGradient id="accent" x1="56" y1="100" x2="480" y2="150" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#67E8F9" />
-      <stop offset="1" stop-color="#C084FC" />
+    <linearGradient id="accent-rule" x1="64" y1="144" x2="152" y2="144" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FFB900" />
+      <stop offset="1" stop-color="#016B6F" />
     </linearGradient>
-    <radialGradient id="cyan-glow" cx="0" cy="0" r="1" gradientTransform="translate(1080 10) rotate(130) scale(350 420)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#22D3EE" stop-opacity="0.2" />
-      <stop offset="1" stop-color="#22D3EE" stop-opacity="0" />
-    </radialGradient>
-    <radialGradient id="violet-glow" cx="0" cy="0" r="1" gradientTransform="translate(410 310) rotate(-90) scale(250 450)" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#A855F7" stop-opacity="0.18" />
-      <stop offset="1" stop-color="#A855F7" stop-opacity="0" />
-    </radialGradient>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M40 0H0V40" stroke="#94A3B8" stroke-opacity="0.07" />
-    </pattern>
-    <clipPath id="rounded-corners">
-      <rect x="1" y="1" width="1198" height="278" rx="26" />
+    <linearGradient id="cta-gradient" x1="64" y1="346" x2="254" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#016B6F" />
+      <stop offset="1" stop-color="#009696" />
+    </linearGradient>
+    <clipPath id="portrait-clip">
+      <rect x="908" y="52" width="216" height="326" rx="14" />
     </clipPath>
-    <filter id="terminal-shadow" x="730" y="10" width="460" height="270" filterUnits="userSpaceOnUse">
-      <feDropShadow dx="0" dy="12" stdDeviation="14" flood-color="#020617" flood-opacity="0.5" />
+    <filter id="portrait-shadow" x="878" y="24" width="276" height="386" filterUnits="userSpaceOnUse">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#09090B" flood-opacity="0.14" />
     </filter>
   </defs>
 
-  <g clip-path="url(#rounded-corners)">
-    <rect width="1200" height="280" fill="url(#background)" />
-    <rect width="1200" height="280" fill="url(#grid)" />
-    <rect width="1200" height="280" fill="url(#cyan-glow)" />
-    <rect width="1200" height="280" fill="url(#violet-glow)" />
+  <rect width="1200" height="420" fill="#F8F8F8" />
+  <rect x="0.5" y="0.5" width="1199" height="419" rx="18" stroke="#E4E4E7" />
 
-    <g stroke="#67E8F9" stroke-linecap="round" opacity="0.65">
-      <path d="M704 43V53M699 48H709" />
-      <path d="M1161 239V247M1157 243H1165" />
-    </g>
-    <g fill="#C084FC" opacity="0.7">
-      <circle cx="675" cy="229" r="2" />
-      <circle cx="742" cy="94" r="1.5" />
-      <circle cx="1164" cy="35" r="2" />
-    </g>
+  <g>
+    <circle cx="73" cy="55" r="4" fill="#FFB900" />
+    <text x="86" y="60" fill="#016B6F" font-size="12.5" font-weight="700" letter-spacing="1.3">AVAILABLE FOR INTERNSHIPS &amp; JUNIOR ROLES</text>
+    <text x="1136" y="60" text-anchor="end" fill="#414146" font-size="12.5" font-weight="700" letter-spacing="1.3">${city.toUpperCase()}, ${country.toUpperCase()}</text>
 
-    <g font-family="ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-      <rect x="56" y="36" width="326" height="34" rx="17" fill="#10B981" fill-opacity="0.09" stroke="#34D399" stroke-opacity="0.35" />
-      <circle cx="75" cy="53" r="4" fill="#34D399" />
-      <circle cx="75" cy="53" r="8" stroke="#34D399" stroke-opacity="0.2" />
-      <text x="90" y="58" fill="#A7F3D0" font-size="11.5" font-weight="700" letter-spacing="1.25">OPEN TO INTERNSHIPS &amp; JUNIOR ROLES</text>
+    <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="#414146">Hi, I&apos;m</tspan> <tspan fill="#016B6F">${name}</tspan></text>
+    <rect x="64" y="138" width="88" height="4" fill="url(#accent-rule)" />
+    <text x="64" y="176" fill="#09090B" font-size="19" font-weight="700">${jobTitle} at VIVES University of Applied Sciences.</text>
 
-      <text x="54" y="130" fill="#F8FAFC" font-size="52" font-weight="800" letter-spacing="-1.6">${name}</text>
-      <text x="57" y="161" fill="url(#accent)" font-size="17" font-weight="700" letter-spacing="2.1">${role}</text>
-      <text x="57" y="194" fill="#A8B3C7" font-size="16">Building useful things with code, AI &amp; a little curiosity.</text>
+    <text x="64" y="208" fill="#414146" font-size="16.5">
+      <tspan x="64">With over 5 years of hands-on experience, I craft scalable, maintainable</tspan>
+      <tspan x="64" dy="26">software solutions that integrate AI, IoT, and automation to solve</tspan>
+      <tspan x="64" dy="26">real-world problems—from LLM workflows to thermal monitoring systems.</tspan>
+    </text>
 
-      <g font-size="13" font-weight="600">
-        <rect x="56" y="218" width="132" height="34" rx="10" fill="#0F172A" fill-opacity="0.8" stroke="#334155" />
-        <circle cx="74" cy="235" r="4" fill="#67E8F9" />
-        <text x="86" y="240" fill="#E2E8F0">TypeScript</text>
+    <g font-size="13" font-weight="600" fill="#27272A">
+      <rect x="64" y="288" width="82" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
+      <circle cx="77" cy="304" r="3.5" fill="#FFB900" />
+      <text x="88" y="308">Python</text>
 
-        <rect x="200" y="218" width="116" height="34" rx="10" fill="#0F172A" fill-opacity="0.8" stroke="#334155" />
-        <circle cx="218" cy="235" r="4" fill="#C084FC" />
-        <text x="230" y="240" fill="#E2E8F0">Next.js</text>
+      <rect x="156" y="288" width="112" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
+      <circle cx="169" cy="304" r="3.5" fill="#016B6F" />
+      <text x="180" y="308">TypeScript</text>
 
-        <rect x="328" y="218" width="108" height="34" rx="10" fill="#0F172A" fill-opacity="0.8" stroke="#334155" />
-        <circle cx="346" cy="235" r="4" fill="#FBBF24" />
-        <text x="358" y="240" fill="#E2E8F0">Python</text>
+      <rect x="278" y="288" width="58" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
+      <circle cx="291" cy="304" r="3.5" fill="#4684AD" />
+      <text x="302" y="308">AI</text>
 
-        <rect x="448" y="218" width="124" height="34" rx="10" fill="#0F172A" fill-opacity="0.8" stroke="#334155" />
-        <circle cx="466" cy="235" r="4" fill="#34D399" />
-        <text x="478" y="240" fill="#E2E8F0">AI / LLMs</text>
-      </g>
+      <rect x="346" y="288" width="78" height="32" rx="8" fill="#FFFFFF" stroke="#D4D4D8" />
+      <circle cx="359" cy="304" r="3.5" fill="#7FC7C7" />
+      <text x="370" y="308">LLMs</text>
     </g>
 
-    <g transform="rotate(1.5 957 140)" filter="url(#terminal-shadow)">
-      <rect x="778" y="35" width="366" height="194" rx="18" fill="#C084FC" fill-opacity="0.08" />
-      <rect x="770" y="43" width="374" height="194" rx="18" fill="#080D1D" fill-opacity="0.96" stroke="#CBD5E1" stroke-opacity="0.18" />
-      <path d="M770 80H1144" stroke="#CBD5E1" stroke-opacity="0.12" />
-      <circle cx="792" cy="62" r="4" fill="#FB7185" />
-      <circle cx="808" cy="62" r="4" fill="#FBBF24" />
-      <circle cx="824" cy="62" r="4" fill="#34D399" />
-      <text x="957" y="66" text-anchor="middle" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="11">simon.ts</text>
-
-      <g xml:space="preserve" font-family="ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace" font-size="14">
-        <text x="794" y="108"><tspan fill="#C084FC">const</tspan><tspan fill="#67E8F9"> simon </tspan><tspan fill="#CBD5E1">= {</tspan></text>
-        <text x="812" y="132"><tspan fill="#A5B4FC">builds</tspan><tspan fill="#CBD5E1">: [</tspan><tspan fill="#86EFAC">&quot;web&quot;, &quot;AI tools&quot;</tspan><tspan fill="#CBD5E1">],</tspan></text>
-        <text x="812" y="156"><tspan fill="#A5B4FC">fuel</tspan><tspan fill="#CBD5E1">: </tspan><tspan fill="#86EFAC">&quot;curiosity&quot;</tspan><tspan fill="#CBD5E1">,</tspan></text>
-        <text x="812" y="180"><tspan fill="#A5B4FC">status</tspan><tspan fill="#CBD5E1">: </tspan><tspan fill="#86EFAC">&quot;shipping&quot;</tspan><tspan fill="#CBD5E1">,</tspan></text>
-        <text x="794" y="204" fill="#CBD5E1">};</text>
-      </g>
-      <rect x="1090" y="193" width="30" height="3" rx="1.5" fill="#34D399" fill-opacity="0.7" />
+    <g>
+      <rect x="64" y="344" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
+      <text x="92" y="373" fill="#FFFFFF" font-size="15" font-weight="700">View My Work</text>
+      <path d="M182 356H192M188 352L192 356L188 360" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   </g>
 
-  <rect x="1" y="1" width="1198" height="278" rx="26" stroke="#E2E8F0" stroke-opacity="0.14" />
+  <g filter="url(#portrait-shadow)">
+    <rect x="896" y="40" width="240" height="350" rx="18" fill="url(#frame-gradient)" />
+  </g>
+  <image
+    x="908"
+    y="52"
+    width="216"
+    height="326"
+    href="data:image/jpeg;base64,${portrait}"
+    xlink:href="data:image/jpeg;base64,${portrait}"
+    clip-path="url(#portrait-clip)"
+    preserveAspectRatio="xMidYMid slice"
+  />
+  <rect x="908.5" y="52.5" width="215" height="325" rx="14" stroke="#FFFFFF" stroke-opacity="0.4" />
 </svg>`;
 }
 
@@ -123,7 +128,7 @@ export function GET() {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
-      "Content-Security-Policy": "default-src 'none'",
+      "Content-Security-Policy": "default-src 'none'; font-src data:; img-src data:",
       "X-Content-Type-Options": "nosniff",
     },
   });

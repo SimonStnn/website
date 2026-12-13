@@ -9,21 +9,27 @@ describe("GitHub banner route", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8");
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=86400");
-    expect(response.headers.get("Content-Security-Policy")).toBe("default-src 'none'");
+    expect(response.headers.get("Content-Security-Policy")).toBe(
+      "default-src 'none'; font-src data:; img-src data:"
+    );
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
-    expect(await response.text()).toContain('viewBox="0 0 1200 280"');
+    expect(await response.text()).toContain('viewBox="0 0 1200 420"');
   });
 
-  it("returns accessible and self-contained artwork", async () => {
+  it("returns accessible, self-contained artwork from the portfolio visual system", async () => {
     const svg = await GET().text();
 
     expect(svg).toContain('role="img" aria-labelledby="banner-title banner-description"');
     expect(svg).toContain(
-      '<title id="banner-title">SIMON STIJNEN — SOFTWARE ENGINEER &amp; AI STUDENT</title>'
+      '<title id="banner-title">Simon Stijnen — Software Engineer &amp; AI student</title>'
     );
     expect(svg).toContain('<desc id="banner-description">');
-    expect(svg).toContain("SOFTWARE ENGINEER &amp; AI STUDENT");
+    expect(svg).toContain("Hi, I&apos;m");
+    expect(svg).toContain("AVAILABLE FOR INTERNSHIPS &amp; JUNIOR ROLES");
+    expect(svg).toContain("OOSTKAMP, BELGIUM");
+    expect(svg).toContain("data:font/woff2;base64,");
+    expect(svg).toContain("data:image/jpeg;base64,");
     expect(svg).toContain("</svg>");
-    expect(svg).not.toMatch(/<script|<image|<foreignObject|@import|href=/i);
+    expect(svg).not.toMatch(/<script|<foreignObject|@import|href=\"(?!data:)/i);
   });
 });
