@@ -84,7 +84,7 @@ function createBanner(): string {
   <rect width="1200" height="420" fill="${palette.background}" />
   <rect width="1200" height="420" fill="url(#warm-wash)" />
   <rect width="1200" height="420" fill="url(#cool-wash)" />
-  <g opacity="0.2" stroke="${palette.primarySoft}" stroke-width="26" stroke-linecap="round">
+  <g opacity="0.55" stroke="${palette.surface}" stroke-width="26" stroke-linecap="round">
     <animateTransform
       attributeName="transform"
       type="translate"
@@ -92,7 +92,7 @@ function createBanner(): string {
       dur="22s"
       repeatCount="indefinite"
     />
-    <animate attributeName="opacity" values="0.14; 0.28; 0.14" dur="18s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.35; 0.62; 0.35" dur="18s" repeatCount="indefinite" />
     <path d="M-120 470L240 -100" />
     <path d="M40 540L400 -30" />
     <path d="M180 580L540 10" />
