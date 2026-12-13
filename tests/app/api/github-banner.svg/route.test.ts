@@ -10,7 +10,7 @@ describe("GitHub banner route", () => {
     expect(response.headers.get("Content-Type")).toBe("image/svg+xml; charset=utf-8");
     expect(response.headers.get("Cache-Control")).toContain("s-maxage=86400");
     expect(response.headers.get("Content-Security-Policy")).toBe(
-      "default-src 'none'; font-src data:; img-src data:"
+      "default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:"
     );
     expect(response.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(await response.text()).toContain('viewBox="0 0 1200 420"');
@@ -23,8 +23,10 @@ describe("GitHub banner route", () => {
     expect(svg).toContain(
       '<title id="banner-title">Simon Stijnen — Software Engineer &amp; AI student</title>'
     );
-    expect(svg).toContain('<desc id="banner-description">');
+    expect(svg).toContain('<desc id="banner-description">Portrait of Simon Stijnen');
     expect(svg).toContain("Hi, I&apos;m");
+    expect(svg).toContain("at VIVES University of Applied Sciences.");
+    expect(svg).not.toMatch(/xlink:href|xmlns:xlink/);
     expect(svg).not.toContain("AVAILABLE FOR INTERNSHIPS");
     expect(svg).not.toContain("OOSTKAMP, BELGIUM");
     expect(svg).not.toContain("feDropShadow");
