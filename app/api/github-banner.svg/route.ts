@@ -5,20 +5,50 @@ import { NextResponse } from "next/server";
 
 import { siteConfig } from "@/lib/config";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
-// Mirrors the design tokens in app/globals.css so the banner cannot drift from the site.
-const palette = {
-  background: "#F8F8F8",
-  foreground: "#09090B",
-  surface: "#FFFFFF",
-  muted: "#414146",
-  border: "#E4E4E7",
-  primary: "#016B6F",
-  primaryLight: "#009696",
-  primarySoft: "#7FC7C7",
-  accent: "#FFB900",
-} as const;
+type Theme = "light" | "dark";
+
+// Mirrors the design tokens in app/globals.css (resolved to hex) so the banner
+// cannot drift from the site's light and dark themes.
+const palettes = {
+  light: {
+    background: "#F8F8F8", // --background
+    foreground: "#09090B", // --foreground
+    muted: "#414146", // --muted-foreground
+    border: "#E4E4E7", // --border
+    primary: "#016B6F", // --primary
+    primarySoft: "#6DBFC2", // --secondary (oklch(75.378% 0.0804 198.707))
+    accent: "#FFB900", // --accent
+    ctaFrom: "#016B6F", // --primary
+    ctaTo: "#009696",
+    onPrimary: "#FFFFFF", // --primary-foreground
+    beamColor: "#FFFFFF",
+    beamBase: "0.55",
+    beamLow: "0.35",
+    beamHigh: "0.62",
+    warmWash: "0.09",
+    coolWash: "0.08",
+  },
+  dark: {
+    background: "#18181B", // --background
+    foreground: "#F4F4F5", // --foreground
+    muted: "#A1A1AA", // --muted-foreground
+    border: "#23304A", // --border (oklch(31.046% 0.05034 263.456))
+    primary: "#6E95E7", // --primary (hsl(221, 72%, 67%))
+    primarySoft: "#1E315B", // --secondary (oklch(0.32 0.08 264.2))
+    accent: "#FFD600", // --accent
+    ctaFrom: "#1E315B", // --secondary
+    ctaTo: "#6E95E7", // --primary
+    onPrimary: "#F4F4F5", // --primary-foreground
+    beamColor: "#FFFFFF",
+    beamBase: "0.12",
+    beamLow: "0.07",
+    beamHigh: "0.15",
+    warmWash: "0.10",
+    coolWash: "0.14",
+  },
+} as const satisfies Record<Theme, Record<string, string>>;
 
 // Embedded so the banner stays self-contained after GitHub's image proxy.
 const domineFont = fs
@@ -37,7 +67,8 @@ function escapeXml(value: string): string {
     .replace(/'/g, "&apos;");
 }
 
-function createBanner(): string {
+function createBanner(theme: Theme): string {
+  const palette = palettes[theme];
   const name = escapeXml(siteConfig.name);
   const jobTitle = escapeXml(siteConfig.person.jobTitle);
   const school = escapeXml(siteConfig.person.alumniOf[0].name);
@@ -65,15 +96,15 @@ function createBanner(): string {
       <stop offset="1" stop-color="${palette.primary}" />
     </linearGradient>
     <linearGradient id="cta-gradient" x1="64" y1="318" x2="254" y2="362" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${palette.primary}" />
-      <stop offset="1" stop-color="${palette.primaryLight}" />
+      <stop stop-color="${palette.ctaFrom}" />
+      <stop offset="1" stop-color="${palette.ctaTo}" />
     </linearGradient>
     <radialGradient id="warm-wash" cx="240" cy="90" r="420" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${palette.accent}" stop-opacity="0.09" />
+      <stop stop-color="${palette.accent}" stop-opacity="${palette.warmWash}" />
       <stop offset="1" stop-color="${palette.accent}" stop-opacity="0" />
     </radialGradient>
     <radialGradient id="cool-wash" cx="1060" cy="420" r="440" gradientUnits="userSpaceOnUse">
-      <stop stop-color="${palette.primary}" stop-opacity="0.08" />
+      <stop stop-color="${palette.primary}" stop-opacity="${palette.coolWash}" />
       <stop offset="1" stop-color="${palette.primary}" stop-opacity="0" />
     </radialGradient>
     <clipPath id="portrait-clip">
@@ -81,10 +112,10 @@ function createBanner(): string {
     </clipPath>
   </defs>
 
-  <rect width="1200" height="420" fill="${palette.background}" />
+  <rect width="1200" height="420" rx="18" fill="${palette.background}" />
   <rect width="1200" height="420" fill="url(#warm-wash)" />
   <rect width="1200" height="420" fill="url(#cool-wash)" />
-  <g opacity="0.55" stroke="${palette.surface}" stroke-width="26" stroke-linecap="round">
+  <g opacity="${palette.beamBase}" stroke="${palette.beamColor}" stroke-width="26" stroke-linecap="round">
     <animateTransform
       attributeName="transform"
       type="translate"
@@ -92,7 +123,7 @@ function createBanner(): string {
       dur="22s"
       repeatCount="indefinite"
     />
-    <animate attributeName="opacity" values="0.35; 0.62; 0.35" dur="18s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="${palette.beamLow}; ${palette.beamHigh}; ${palette.beamLow}" dur="18s" repeatCount="indefinite" />
     <path d="M-120 470L240 -100" />
     <path d="M40 540L400 -30" />
     <path d="M180 580L540 10" />
@@ -101,7 +132,7 @@ function createBanner(): string {
   <rect x="0.5" y="0.5" width="1199" height="419" rx="18" stroke="${palette.border}" />
 
   <g>
-    <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="${palette.muted}">Hi, I&apos;m</tspan> <tspan fill="${palette.primary}">${name}</tspan></text>
+    <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="${palette.foreground}">Hi, I&apos;m</tspan> <tspan fill="${palette.primary}">${name}</tspan></text>
     <rect x="64" y="138" width="88" height="4" fill="url(#accent-rule)" />
     <text x="64" y="176" fill="${palette.foreground}" font-size="19" font-weight="700">${jobTitle} at ${school}.</text>
 
@@ -113,8 +144,8 @@ function createBanner(): string {
 
     <g>
       <rect x="64" y="318" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
-      <text x="92" y="347" fill="${palette.surface}" font-size="15" font-weight="700">View My Work</text>
-      <path d="M218 341H232M228 337L232 341L228 345" stroke="${palette.surface}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <text x="92" y="347" fill="${palette.onPrimary}" font-size="15" font-weight="700">View My Work</text>
+      <path d="M218 341H232M228 337L232 341L228 345" stroke="${palette.onPrimary}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </g>
   </g>
 
@@ -131,8 +162,10 @@ function createBanner(): string {
 </svg>`;
 }
 
-export function GET() {
-  return new NextResponse(createBanner(), {
+export function GET(request: Request) {
+  const theme: Theme = new URL(request.url).searchParams.get("theme") === "dark" ? "dark" : "light";
+
+  return new NextResponse(createBanner(theme), {
     headers: {
       "Content-Type": "image/svg+xml; charset=utf-8",
       "Cache-Control": "public, max-age=3600, s-maxage=86400, stale-while-revalidate=604800",
