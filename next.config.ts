@@ -20,6 +20,13 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     "*": ["public/**"],
   },
+  // The banner route reads these at request time, so keep them in the server trace.
+  outputFileTracingIncludes: {
+    "/api/github-banner.svg": [
+      "./public/fonts/domine-latin.woff2",
+      "./public/images/github-banner-portrait.jpg",
+    ],
+  },
   images: {
     remotePatterns: domains.map((domain) => ({
       protocol: "https",
