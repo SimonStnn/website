@@ -9,20 +9,20 @@ export const dynamic = "force-dynamic";
 
 type Theme = "light" | "dark";
 
-// Mirrors the design tokens in app/globals.css so the banner cannot drift from the site.
+// Mirrors the design tokens in app/globals.css (resolved to hex) so the banner
+// cannot drift from the site's light and dark themes.
 const palettes = {
   light: {
-    background: "#F8F8F8",
-    foreground: "#09090B",
-    surface: "#FFFFFF",
-    muted: "#414146",
-    border: "#E4E4E7",
-    primary: "#016B6F",
-    primarySoft: "#7FC7C7",
-    accent: "#FFB900",
-    ctaFrom: "#016B6F",
+    background: "#F8F8F8", // --background
+    foreground: "#09090B", // --foreground
+    muted: "#414146", // --muted-foreground
+    border: "#E4E4E7", // --border
+    primary: "#016B6F", // --primary
+    primarySoft: "#6DBFC2", // --secondary (oklch(75.378% 0.0804 198.707))
+    accent: "#FFB900", // --accent
+    ctaFrom: "#016B6F", // --primary
     ctaTo: "#009696",
-    onPrimary: "#FFFFFF",
+    onPrimary: "#FFFFFF", // --primary-foreground
     beamColor: "#FFFFFF",
     beamBase: "0.55",
     beamLow: "0.35",
@@ -31,21 +31,20 @@ const palettes = {
     coolWash: "0.08",
   },
   dark: {
-    background: "#18181B",
-    foreground: "#F4F4F5",
-    surface: "#232329",
-    muted: "#A1A1AA",
-    border: "#3F3F46",
-    primary: "#5ED3D0",
-    primarySoft: "#7FC7C7",
-    accent: "#FFD600",
-    ctaFrom: "#0A6C6E",
-    ctaTo: "#0C7C7E",
-    onPrimary: "#FFFFFF",
+    background: "#18181B", // --background
+    foreground: "#F4F4F5", // --foreground
+    muted: "#A1A1AA", // --muted-foreground
+    border: "#23304A", // --border (oklch(31.046% 0.05034 263.456))
+    primary: "#6E95E7", // --primary (hsl(221, 72%, 67%))
+    primarySoft: "#1E315B", // --secondary (oklch(0.32 0.08 264.2))
+    accent: "#FFD600", // --accent
+    ctaFrom: "#1E315B", // --secondary
+    ctaTo: "#6E95E7", // --primary
+    onPrimary: "#F4F4F5", // --primary-foreground
     beamColor: "#FFFFFF",
-    beamBase: "0.16",
-    beamLow: "0.10",
-    beamHigh: "0.20",
+    beamBase: "0.12",
+    beamLow: "0.07",
+    beamHigh: "0.15",
     warmWash: "0.10",
     coolWash: "0.14",
   },
@@ -113,7 +112,7 @@ function createBanner(theme: Theme): string {
     </clipPath>
   </defs>
 
-  <rect width="1200" height="420" fill="${palette.background}" />
+  <rect width="1200" height="420" rx="18" fill="${palette.background}" />
   <rect width="1200" height="420" fill="url(#warm-wash)" />
   <rect width="1200" height="420" fill="url(#cool-wash)" />
   <g opacity="${palette.beamBase}" stroke="${palette.beamColor}" stroke-width="26" stroke-linecap="round">
