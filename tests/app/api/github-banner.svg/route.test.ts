@@ -47,7 +47,8 @@ describe("GitHub banner route", () => {
 
     expect(svg).toContain('fill="#18181B"');
     expect(svg).toContain('fill="#F4F4F5"');
-    expect(svg).toContain('fill="#5ED3D0"');
+    expect(svg).toContain('fill="#6E95E7"');
+    expect(svg).toContain('stroke="#23304A"');
     expect(svg).not.toContain('fill="#F8F8F8"');
     expect(svg).toContain("data:image/jpeg;base64,");
   });
