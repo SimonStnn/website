@@ -26,7 +26,7 @@ describe("GitHub banner route", () => {
     expect(svg).toContain('<desc id="banner-description">');
     expect(svg).toContain("Hi, I&apos;m");
     expect(svg).not.toContain("AVAILABLE FOR INTERNSHIPS");
-    expect(svg).toContain("OOSTKAMP, BELGIUM");
+    expect(svg).not.toContain("OOSTKAMP, BELGIUM");
     expect(svg).toContain("data:font/woff2;base64,");
     expect(svg).toContain("data:image/jpeg;base64,");
     expect(svg).toContain("</svg>");

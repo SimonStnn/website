@@ -27,12 +27,10 @@ function escapeXml(value: string): string {
 function createBanner(): string {
   const name = escapeXml(siteConfig.name);
   const jobTitle = escapeXml(siteConfig.person.jobTitle);
-  const city = escapeXml(siteConfig.location.city);
-  const country = escapeXml(siteConfig.location.country);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="420" viewBox="0 0 1200 420" fill="none" role="img" aria-labelledby="banner-title banner-description" font-family="Domine, Georgia, serif" text-rendering="geometricPrecision">
   <title id="banner-title">${name} — ${jobTitle}</title>
-  <desc id="banner-description">Portrait of Simon Stijnen with a short professional introduction, location, and a link to his portfolio.</desc>
+  <desc id="banner-description">Portrait of Simon Stijnen with a short professional introduction and a link to his portfolio.</desc>
   <style><![CDATA[
     @font-face {
       font-family: 'Domine';
@@ -83,7 +81,6 @@ function createBanner(): string {
   <rect x="0.5" y="0.5" width="1199" height="419" rx="18" stroke="#E4E4E7" />
 
   <g>
-    <text x="1136" y="60" text-anchor="end" fill="#414146" font-size="12.5" font-weight="700" letter-spacing="1.3">${city.toUpperCase()}, ${country.toUpperCase()}</text>
 
     <text x="64" y="126" xml:space="preserve" font-size="53" font-weight="700" letter-spacing="-1.4"><tspan fill="#414146">Hi, I&apos;m</tspan> <tspan fill="#016B6F">${name}</tspan></text>
     <rect x="64" y="138" width="88" height="4" fill="url(#accent-rule)" />
