@@ -5,15 +5,15 @@ technologies: ["Typescript", "MQTT", "IoT", "ESP32", "Node.js", "Vue"]
 images:
   - src: /images/projects/interactive-corridor/demo.webp
     alt: "Interactive corridor demonstration showing responsive LED lighting and user interaction"
-  - src: /images/projects/interactive-corridor/depth-effect.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/depth-effect.mp4
     alt: "Video demonstration of depth-sensing effects in the interactive corridor"
-  - src: /images/projects/interactive-corridor/sync-ledstrips.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/sync-ledstrips.mp4
     alt: "Video showing synchronized LED strip lighting effects across the corridor"
   - src: /images/projects/interactive-corridor/working-people-1.webp
     alt: "Development team working on interactive corridor project - hardware installation"
   - src: /images/projects/interactive-corridor/working-people-2.webp
     alt: "Team members programming and testing the interactive corridor systems"
-  - src: /images/projects/interactive-corridor/ledstrip-effects.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/ledstrip-effects.mp4
     alt: "Video showcasing various LED strip lighting patterns and effects in the corridor"
 githubUrl: "https://github.com/vives-project-xp/InteractiveCorridor"
 order: 5

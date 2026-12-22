@@ -16,11 +16,11 @@ technologies:
     "Trilateration",
   ]
 images:
-  - src: /images/projects/final-project/website-demo.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/website-demo.mp4
     alt: "Starting the application. You can see the bluetooth beacons are discovered automatically. Then we give each beacon a position in the room. Once at least three beacons have a position they can start discovering devices."
-  - src: /images/projects/final-project/device-localization-1.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/device-localization-1.mp4
     alt: "Early stages of the project.\nIn the video you see the ESP32 beacons (blue circles) estimating the position of several devices. When clicking a device you see extra information like it's position coordinates in the room."
-  - src: /images/projects/final-project/device-localization-2.mp4
+  - src: https://github.com/SimonStnn/website/releases/download/media/device-localization-2.mp4
     alt: "Early stages of the project.\nDevices with a greater accuracy get rendered on top otherwise you can not interact with them on the map."
   - src: /images/projects/final-project/circles.webp
     alt: "Early stages of the project.\nDevelopment of drawing device circles and implementing trilateration."
