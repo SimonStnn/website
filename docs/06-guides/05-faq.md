@@ -330,47 +330,18 @@ const media = project.images.filter((img) => !isVideoFile(img.src));
 const videos = project.images.filter((img) => isVideoFile(img.src));
 ```
 
-### Can I use Markdown instead of JSON?
+### Can I use Markdown for projects?
 
-Currently, content is JSON-based for simplicity. To add Markdown support:
-
-1. Install dependencies:
-
-```bash
-npm install gray-matter remark remark-html
-```
-
-2. Create MDX loader:
-
-```typescript
-// lib/markdown.ts
-import fs from "fs";
-import path from "path";
-import matter from "gray-matter";
-
-export function getProjectFromMarkdown(slug: string) {
-  const filePath = path.join(process.cwd(), "content/projects", `${slug}.md`);
-  const fileContent = fs.readFileSync(filePath, "utf8");
-  const { data, content } = matter(fileContent);
-
-  return {
-    slug,
-    ...data,
-    content,
-  };
-}
-```
-
-3. Update project loader to support both JSON and Markdown.
-
-**Note:** This requires additional implementation. Open an issue if you need this feature.
+Yes, projects are already Markdown files with YAML frontmatter (`content/projects/*.md`),
+parsed with gray-matter and rendered with remark/rehype in `lib/projects.ts`. See
+[Adding Projects](../03-content/06-adding-projects.md).
 
 ### How do I delete a project?
 
-1. Delete JSON file:
+1. Delete the Markdown file:
 
 ```bash
-rm content/projects/old-project.json
+rm content/projects/old-project.md
 ```
 
 2. Delete images:

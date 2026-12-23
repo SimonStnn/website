@@ -15,7 +15,6 @@ The project uses:
 - **Jest 30** - Test runner and assertion library
 - **Testing Library** - React component testing utilities
 - **jsdom** - Browser environment simulation
-- **@testing-library/user-event** - User interaction simulation
 - **@testing-library/jest-dom** - Custom Jest matchers for DOM
 
 ## Jest Configuration
@@ -235,13 +234,11 @@ describe("ProjectCard", () => {
 **Testing user interactions:**
 
 ```typescript
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { ThemeToggle } from "./theme-toggle";
 
 describe("ThemeToggle", () => {
-  it("toggles theme on click", async () => {
-    const user = userEvent.setup();
+  it("toggles theme on click", () => {
     render(<ThemeToggle />);
 
     const button = screen.getByRole("button", { name: /toggle theme/i });
@@ -250,7 +247,7 @@ describe("ThemeToggle", () => {
     expect(button).toHaveAttribute("aria-pressed", "false");
 
     // Click button
-    await user.click(button);
+    fireEvent.click(button);
 
     // State changed
     expect(button).toHaveAttribute("aria-pressed", "true");

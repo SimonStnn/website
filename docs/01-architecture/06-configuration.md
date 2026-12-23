@@ -651,101 +651,51 @@ npm test -- --coverage      # With coverage report
 
 ```json
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
-    "postbuild": "npx tsx scripts/generate-resume-pdf.ts",
+    "postbuild": "tsx scripts/generate-resume-pdf.ts",
     "build:analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "next start",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci:check": "npm run lint && npm run format:check",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "ci:check": "npm run lint && npm run format:check && npm run typecheck",
     "test": "jest",
     "test:watch": "jest --watch",
     "prepare": "husky"
   },
 ```
 
-| Script          | Purpose                                 |
-| --------------- | --------------------------------------- |
-| `dev`           | Start development server with Turbopack |
-| `build`         | Build production bundle                 |
-| `build:analyze` | Build with bundle analyzer              |
-| `start`         | Start production server                 |
-| `lint`          | Run ESLint checks                       |
-| `format`        | Format all files with Prettier          |
-| `format:check`  | Check if files are formatted            |
-| `ci:check`      | Run all CI checks (lint + format)       |
-| `test`          | Run Jest tests                          |
-| `test:watch`    | Run tests in watch mode                 |
-| `prepare`       | Setup Husky git hooks                   |
+| Script          | Purpose                              |
+| --------------- | ------------------------------------ |
+| `dev`           | Start development server (Turbopack) |
+| `build`         | Build production bundle              |
+| `build:analyze` | Build with bundle analyzer           |
+| `start`         | Start production server              |
+| `lint`          | Run ESLint checks                    |
+| `format`        | Format all files with Prettier       |
+| `format:check`  | Check if files are formatted         |
+| `typecheck`     | Type-check app and tests             |
+| `ci:check`      | Run lint, format check and typecheck |
+| `test`          | Run Jest tests                       |
+| `test:watch`    | Run tests in watch mode              |
+| `prepare`       | Setup Husky git hooks                |
 
 ### Dependencies
 
-**Production Dependencies:**
+See `package.json` for the exact versions. Main dependencies:
 
-```27:46:/workspaces/website/package.json
-  "dependencies": {
-    "@radix-ui/react-dialog": "^1.1.14",
-    "@radix-ui/react-dropdown-menu": "^2.1.15",
-    "@radix-ui/react-navigation-menu": "^1.2.13",
-    "@radix-ui/react-separator": "^1.1.7",
-    "@radix-ui/react-slot": "^1.2.3",
-    "@radix-ui/react-tabs": "^1.1.12",
-    "@radix-ui/react-tooltip": "^1.2.7",
-    "@tanstack/react-table": "^8.21.3",
-    "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^1.3.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "embla-carousel-react": "^8.6.0",
-    "lucide-react": "^0.513.0",
-    "next": "^15.5.9",
-    "next-themes": "^0.4.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.3.0"
-  },
-```
+- **Next.js 16**, **React 19** - framework and UI library
+- **Tailwind CSS 4**, **Radix UI** / shadcn/ui - styling and accessible primitives
+- **gray-matter**, **remark** / **rehype** - Markdown content parsing and rendering
+- **three** + **@react-three/fiber** - animated hero background (loaded lazily)
+- **@tanstack/react-table** - skills table
+- **embla-carousel-react** - project media carousel
+- **next-themes**, **lucide-react**, **Vercel Analytics / Speed Insights**
 
-**Key Dependencies:**
-
-- **Next.js 15** - Framework
-- **React 19** - UI library
-- **Radix UI** - Accessible primitives
-- **@tanstack/react-table** - Data tables
-- **Vercel Analytics** - Analytics tracking
-- **next-themes** - Theme management
-- **Lucide React** - Icon library
-
-**Development Dependencies:**
-
-```48:71:/workspaces/website/package.json
-  "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@next/bundle-analyzer": "^16.1.3",
-    "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.1",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.3.3",
-    "eslint-config-prettier": "^10.1.5",
-    "husky": "^9.1.7",
-    "jest": "^30.2.0",
-    "jest-environment-jsdom": "^30.2.0",
-    "lint-staged": "^16.1.0",
-    "prettier": "^3.5.3",
-    "prettier-plugin-tailwindcss": "^0.6.12",
-    "tailwindcss": "^4",
-    "tw-animate-css": "^1.3.4",
-    "typescript": "^5"
-  }
-```
+Development: TypeScript 6, ESLint 9 + Prettier, Jest 30 with jsdom and Testing Library,
+Husky + lint-staged, Puppeteer (+ `@sparticuz/chromium` in CI) and `tsx` for the resume PDF.
 
 ### Lint-Staged Configuration
 

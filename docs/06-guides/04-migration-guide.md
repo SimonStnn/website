@@ -430,7 +430,7 @@ npm run format
 // package.json
 {
   "scripts": {
-    "dev": "next dev --turbopack"
+    "dev": "next dev"
   }
 }
 ```

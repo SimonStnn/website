@@ -20,7 +20,8 @@ npm start                # Start production server
 npm run lint             # Run ESLint
 npm run format           # Format code with Prettier
 npm run format:check     # Check formatting without changes
-npm run ci:check         # Run all CI checks (lint + format)
+npm run typecheck        # Type-check app and tests
+npm run ci:check         # Run all CI checks (lint + format + typecheck)
 
 # Testing
 npm test                 # Run Jest tests
@@ -35,9 +36,9 @@ npm run prepare          # Install Husky hooks (auto-run)
 
 ### `npm run dev`
 
-**Command:** `next dev --turbopack`
+**Command:** `next dev`
 
-**Description:** Starts the Next.js development server with Turbopack for fast compilation.
+**Description:** Starts the Next.js development server. Turbopack is the default bundler in Next.js 16.
 
 **When to use:**
 
@@ -179,7 +180,7 @@ npm run build
 
 ### `postbuild` (runs automatically)
 
-**Command:** `npx tsx scripts/generate-resume-pdf.ts`
+**Command:** `tsx scripts/generate-resume-pdf.ts`
 
 **Description:** npm runs this right after `npm run build`. It starts the built app on a
 temporary port, opens `/resume` in headless Chromium (Puppeteer) and saves the page as
@@ -479,11 +480,17 @@ echo $?  # 0 if formatted, 1 if not
 
 ---
 
+### `npm run typecheck`
+
+**Command:** `tsc --noEmit && tsc -p tsconfig.test.json`
+
+**Description:** Type-checks the app (`tsconfig.json`) and the tests (`tsconfig.test.json`). Jest does not type-check, so this catches type errors in tests too.
+
 ### `npm run ci:check`
 
-**Command:** `npm run lint && npm run format:check`
+**Command:** `npm run lint && npm run format:check && npm run typecheck`
 
-**Description:** Runs all code quality checks (linting + formatting). Simulates CI pipeline locally.
+**Description:** Runs all code quality checks (linting, formatting, type-checking). Simulates CI pipeline locally.
 
 **When to use:**
 
