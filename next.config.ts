@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/github-banner.svg": [
       "./public/fonts/domine-latin.woff2",
-      "./public/images/github-banner-portrait.jpg",
+      "./public/images/github-banner-portrait.webp",
     ],
   },
   images: {
