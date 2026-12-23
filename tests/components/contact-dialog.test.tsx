@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import {
   ContactButton,
   ContactDialogProvider,
@@ -59,6 +59,33 @@ describe("ContactDialogProvider / ContactButton", () => {
     const button = screen.getByRole("button", { name: "Contact Me" });
     expect(button).toHaveClass("font-bold");
     expect(button).toBeDisabled();
+  });
+
+  it("exposes the dialog state like a DialogTrigger", () => {
+    renderWithProvider(<ContactButton>Contact Me</ContactButton>);
+    const button = screen.getByRole("button", { name: "Contact Me" });
+
+    expect(button).toHaveAttribute("aria-haspopup", "dialog");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    expect(button).not.toHaveAttribute("aria-controls");
+
+    fireEvent.click(button);
+
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    expect(button).toHaveAttribute("aria-controls", screen.getByRole("dialog").id);
+  });
+
+  it("returns focus to the button that opened the dialog when it closes", async () => {
+    renderWithProvider(<ContactButton>Contact Me</ContactButton>);
+    const button = screen.getByRole("button", { name: "Contact Me" });
+
+    button.focus();
+    fireEvent.click(button);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+
+    await waitFor(() => expect(button).toHaveFocus());
   });
 
   it("closes the dialog with Escape", () => {

@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useContext, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -14,10 +22,14 @@ import {
 import { siteConfig } from "@/lib/config";
 
 interface ContactDialogContextValue {
+  open: boolean;
+  dialogId: string;
   openContact: () => void;
 }
 
 const ContactDialogContext = createContext<ContactDialogContextValue>({
+  open: false,
+  dialogId: "",
   openContact: () => {},
 });
 
@@ -25,21 +37,50 @@ export function useContactDialog() {
   return useContext(ContactDialogContext);
 }
 
-/** Button that opens the shared contact dialog. */
+/** Button that opens the shared contact dialog, with the same ARIA state as a DialogTrigger. */
 export function ContactButton(props: Omit<React.ComponentProps<typeof Button>, "onClick">) {
-  const { openContact } = useContactDialog();
-  return <Button {...props} onClick={openContact} />;
+  const { open, dialogId, openContact } = useContactDialog();
+  return (
+    <Button
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      aria-controls={open ? dialogId : undefined}
+      {...props}
+      onClick={openContact}
+    />
+  );
 }
 
 export function ContactDialogProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
-  const value = useMemo(() => ({ openContact: () => setOpen(true) }), []);
+  const dialogId = useId();
+  // The dialog has no DialogTrigger, so Radix cannot return focus on close by itself:
+  // remember the element that opened it and focus that again.
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  const openContact = useCallback(() => {
+    openerRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    setOpen(true);
+  }, []);
+
+  const value = useMemo(() => ({ open, dialogId, openContact }), [open, dialogId, openContact]);
 
   return (
     <ContactDialogContext.Provider value={value}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent
+          id={dialogId}
+          className="max-w-md"
+          onCloseAutoFocus={(event) => {
+            const opener = openerRef.current;
+            if (opener?.isConnected) {
+              event.preventDefault();
+              opener.focus();
+            }
+          }}
+        >
           <DialogHeader>
             <DialogTitle>Get in touch</DialogTitle>
             <DialogDescription>

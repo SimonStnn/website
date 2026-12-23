@@ -43,11 +43,19 @@ flowchart TD
 
     Format --> FormatPass{Format Pass?}
     FormatPass -->|No| Fail2([❌ Build Failed])
-    FormatPass -->|Yes| Test[npm test]
+    FormatPass -->|Yes| Typecheck[npm run typecheck]
+
+    Typecheck --> TypePass{Types Pass?}
+    TypePass -->|No| Fail4([❌ Build Failed])
+    TypePass -->|Yes| Test[npm test]
 
     Test --> TestPass{Tests Pass?}
     TestPass -->|No| Fail3([❌ Build Failed])
-    TestPass -->|Yes| CISuccess([✅ CI Complete])
+    TestPass -->|Yes| NextBuild[npm run build]
+
+    NextBuild --> BuildPass{Build Pass?}
+    BuildPass -->|No| Fail5([❌ Build Failed])
+    BuildPass -->|Yes| CISuccess([✅ CI Complete])
 
     CISuccess --> CheckBranch{Branch is<br/>main-v2?}
     CheckBranch -->|No| End1([🏁 Workflow Complete])
@@ -81,6 +89,8 @@ flowchart TD
     style Fail1 fill:#e74c3c,color:#fff
     style Fail2 fill:#e74c3c,color:#fff
     style Fail3 fill:#e74c3c,color:#fff
+    style Fail4 fill:#e74c3c,color:#fff
+    style Fail5 fill:#e74c3c,color:#fff
 ```
 
 ### Pipeline Stages
@@ -128,7 +138,8 @@ graph TD
 **File:** `.github/workflows/ci.yml`
 
 ```yaml
-name: CI
+# .github/workflows/website.build.yml
+name: Website Build
 
 on:
   push:
@@ -137,6 +148,8 @@ on:
 jobs:
   continuous-integration:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -147,6 +160,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+        env:
+          # On Linux the resume PDF (postbuild) uses @sparticuz/chromium,
+          # so puppeteer's own browser download is not needed
+          PUPPETEER_SKIP_DOWNLOAD: "true"
 
       - name: Run linter
         run: |
@@ -156,25 +173,45 @@ jobs:
         run: |
           npm run format:check
 
+      - name: Run type check
+        run: |
+          npm run typecheck
+
       - name: Run tests
         run: |
           npm test
+
+      - name: Build (incl. resume PDF generation)
+        run: |
+          npm run build
 
   build-and-push:
     needs: continuous-integration
     if: github.ref == 'refs/heads/main-v2'
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       packages: write
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: true
       - name: Extract version
         run: |
           VERSION=$(node -p "require('./package.json').version")
           MAJOR=$(echo $VERSION | cut -d. -f1)
           MINOR=$(echo $VERSION | cut -d. -f1-2)
+
+          git fetch --tags --quiet
+
+          # Check if the tag already exists
+          if git tag --list | grep -q "^v${VERSION}$"; then
+            echo "Error: Tag v${VERSION} already exists"
+            exit 1
+          fi
+
           echo "VERSION=$VERSION" >> $GITHUB_ENV
           echo "MAJOR=$MAJOR" >> $GITHUB_ENV
           echo "MINOR=$MINOR" >> $GITHUB_ENV
@@ -195,6 +232,14 @@ jobs:
             ghcr.io/simonstnn/website:${{ env.MINOR }}
             ghcr.io/simonstnn/website:${{ env.VERSION }}
             ghcr.io/simonstnn/website:${{ github.sha }}
+      - name: Create and push git tag
+        run: |
+          TAG_REF=v${{ env.VERSION }}
+          echo "Creating tag $TAG_REF"
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git tag -a "$TAG_REF" -m "Release $TAG_REF"
+          git push origin "$TAG_REF"
 ```
 
 ### Trigger Configuration
@@ -286,9 +331,15 @@ continuous-integration:
       run: npm run lint
     - name: Run format check
       run: npm run format:check
+    - name: Run type check
+      run: npm run typecheck
     - name: Run tests
       run: npm test
+    - name: Build (incl. resume PDF generation)
+      run: npm run build
 ```
+
+`npm ci` runs with `PUPPETEER_SKIP_DOWNLOAD=true`: on Linux the resume PDF (`postbuild`) uses `@sparticuz/chromium`.
 
 #### Step-by-Step
 
@@ -389,12 +440,12 @@ steps:
 
 **What it checks:**
 
-- ESLint rules (next/core-web-vitals, next/typescript)
-- TypeScript errors
-- Code style violations
+- ESLint rules (next/core-web-vitals, next/typescript, prettier)
 - Unused imports and variables
 
-**Configuration:** `.eslintrc.json`
+`eslint .` does not type-check; type errors are caught by the type check step.
+
+**Configuration:** `eslint.config.mjs` (flat config)
 
 ##### 5. Run Format Check
 
@@ -417,9 +468,25 @@ steps:
 - Prettier rules compliance
 - Does NOT modify files
 
-**Configuration:** `.prettierrc`
+**Configuration:** `.prettierrc.json`
 
-##### 6. Run Tests
+##### 6. Run Type Check
+
+```yaml
+- name: Run type check
+  run: npm run typecheck
+```
+
+**Executes:**
+
+```bash
+# From package.json
+"typecheck": "tsc --noEmit && tsc -p tsconfig.test.json"
+```
+
+Type-checks the app (`tsconfig.json`) and the tests (`tsconfig.test.json`). Jest does not type-check.
+
+##### 7. Run Tests
 
 ```yaml
 - name: Run tests
@@ -435,12 +502,19 @@ steps:
 
 **What it runs:**
 
-- Unit tests
-- Integration tests
-- Coverage collection
-- Snapshot testing
+- All Jest tests in `tests/` (jsdom environment)
+- Coverage is not collected in CI (`npm test` runs plain `jest`)
 
-**Configuration:** `jest.config.js`
+**Configuration:** `jest.config.js` (setup in `jest.setup.js`)
+
+##### 8. Build
+
+```yaml
+- name: Build (incl. resume PDF generation)
+  run: npm run build
+```
+
+Runs `next build`; the `postbuild` script then generates `public/download/resume.pdf` from `/resume`.
 
 ---
 

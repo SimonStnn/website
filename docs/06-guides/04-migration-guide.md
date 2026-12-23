@@ -24,16 +24,16 @@ This portfolio website follows semantic versioning (MAJOR.MINOR.PATCH). This gui
 - Migrate content structure changes
 - Handle breaking changes
 
-### Current Version: 2.2.0
+### Current Version: 2.6.3
 
 **Major versions:**
 
 - **v1.x** - Initial version with Pages Router
-- **v2.x** - Current version with App Router (Next.js 15)
+- **v2.x** - Current version with App Router (Next.js 16)
 
 **Branch strategy:**
 
-- `main-v2` - Current production branch (Next.js 15, App Router)
+- `main-v2` - Current production branch (Next.js 16, App Router)
 - `main` - Legacy v1 branch (archived)
 
 ## Version Migration
@@ -92,40 +92,17 @@ app/
         └── page.tsx
 content/
 └── projects/
-    ├── project-1.json
-    └── project-2.json
+    ├── project.md.template
+    ├── project-1.md
+    └── project-2.md
 ```
 
-**Migration script:**
+In v2 every project is a Markdown file with YAML frontmatter (`content/projects/<slug>.md`); the file name is the slug. Convert each entry of the old `projects.json` into such a file: copy `content/projects/project.md.template`, move the fields into the frontmatter and put the long description in the Markdown body. See [Adding Projects](../03-content/06-adding-projects.md) for the format.
+
+Copy the project images:
 
 ```bash
-# Create migration script
-cat > migrate-content.sh << 'EOF'
-#!/bin/bash
-
-# Migrate projects from single JSON to individual files
-if [ -f "../website-v1/data/projects.json" ]; then
-  echo "Migrating projects..."
-
-  # Parse JSON and create individual files
-  jq -c '.[]' ../website-v1/data/projects.json | while read project; do
-    slug=$(echo $project | jq -r '.slug')
-    echo $project | jq '.' > content/projects/${slug}.json
-    echo "Created content/projects/${slug}.json"
-  done
-fi
-
-# Migrate images
-if [ -d "../website-v1/public/images/projects" ]; then
-  echo "Migrating project images..."
-  cp -r ../website-v1/public/images/projects/* public/images/projects/
-fi
-
-echo "Migration complete!"
-EOF
-
-chmod +x migrate-content.sh
-./migrate-content.sh
+cp -r ../website-v1/public/images/projects/* public/images/projects/
 ```
 
 #### Step 4: Update Environment Variables
@@ -314,7 +291,7 @@ import Image from 'next/image';
 npm list next
 ```
 
-**Update to latest 15.x:**
+**Update to latest 16.x:**
 
 ```bash
 npm install next@latest react@latest react-dom@latest
@@ -323,7 +300,7 @@ npm install next@latest react@latest react-dom@latest
 **Update to specific version:**
 
 ```bash
-npm install next@15.5.9 react@19.0.0 react-dom@19.0.0
+npm install next@16.4.6 react@19.3.1 react-dom@19.3.1
 ```
 
 **Test after update:**
@@ -484,44 +461,15 @@ npm run format
 
 ### Migrating Project Data
 
-**From single JSON file to individual files:**
-
-```bash
-# Python script for migration
-cat > migrate_projects.py << 'EOF'
-import json
-import os
-
-# Read old format
-with open('../old-site/data/projects.json', 'r') as f:
-    projects = json.load(f)
-
-# Create projects directory
-os.makedirs('content/projects', exist_ok=True)
-
-# Write individual files
-for project in projects:
-    slug = project['slug']
-    filename = f'content/projects/{slug}.json'
-
-    with open(filename, 'w') as f:
-        json.dump(project, f, indent=2)
-
-    print(f'Created {filename}')
-
-print(f'Migrated {len(projects)} projects')
-EOF
-
-python3 migrate_projects.py
-```
+**From a single JSON file to one Markdown file per project:** create `content/projects/<slug>.md` for each project, with the fields (`title`, `shortDescription`, `technologies`, `images`, `demoUrl`, `githubUrl`, `order`) in the YAML frontmatter and the description as the Markdown body. See [Adding Projects](../03-content/06-adding-projects.md).
 
 ### Updating Image Paths
 
 **If image paths changed:**
 
 ```bash
-# Update image references in JSON files
-find content/projects -name "*.json" -type f -exec sed -i 's|/static/images/|/images/projects/|g' {} +
+# Update image references in the project frontmatter
+find content/projects -name "*.md" -type f -exec sed -i 's|/static/images/|/images/projects/|g' {} +
 
 # Move images to new location
 mkdir -p public/images/projects
@@ -530,32 +478,7 @@ mv public/static/images/projects/* public/images/projects/
 
 ### Adding New Fields
 
-**Add missing fields to existing projects:**
-
-```bash
-# Node.js script to add 'order' field
-cat > add_order_field.js << 'EOF'
-const fs = require('fs');
-const path = require('path');
-
-const projectsDir = 'content/projects';
-const files = fs.readdirSync(projectsDir);
-
-files.forEach((file, index) => {
-  const filePath = path.join(projectsDir, file);
-  const project = JSON.parse(fs.readFileSync(filePath, 'utf8'));
-
-  // Add order field if missing
-  if (!project.order) {
-    project.order = index + 1;
-    fs.writeFileSync(filePath, JSON.stringify(project, null, 2));
-    console.log(`Added order ${project.order} to ${file}`);
-  }
-});
-EOF
-
-node add_order_field.js
-```
+New fields are added to the frontmatter of each `content/projects/<slug>.md` file, for example `order: 1` to feature a project on the home page (1-6). Fields that are not read by `lib/projects.ts` are ignored.
 
 ## Configuration Changes
 

@@ -6,25 +6,16 @@ jest.mock("next/image", () => ({
   default: () => "mocked image",
 }));
 
-// Suppress expected console errors/warnings and fail on unexpected ones
+// Fail on any console.error/console.warn. No global allowlist: a test that expects one must
+// spy on it explicitly, e.g. `jest.spyOn(console, "error").mockImplementationOnce(() => {})`.
+// Use mockImplementationOnce (not mockImplementation + mockRestore): jest.spyOn returns this
+// same guard spy, so restoring it would remove the guard for the rest of the file.
 beforeAll(() => {
-  jest.spyOn(console, "error").mockImplementation((...args) => {
-    const message = args.join(" ");
-    if (
-      !message.includes("Error parsing JSON for") &&
-      !message.includes("Invalid JSON structure for") &&
-      !message.includes("Error reading or parsing markdown for")
-    ) {
-      throw new Error(`Unexpected console.error: ${message}`);
-    }
-    // Suppress expected errors by not calling original
-  });
-
-  jest.spyOn(console, "warn").mockImplementation((...args) => {
-    const message = args.join(" ");
-    // No global allowlist: tests that expect a warning must spy on it explicitly.
-    throw new Error(`Unexpected console.warn: ${message}`);
-  });
+  for (const method of ["error", "warn"]) {
+    jest.spyOn(console, method).mockImplementation((...args) => {
+      throw new Error(`Unexpected console.${method}: ${args.join(" ")}`);
+    });
+  }
 });
 
 afterAll(() => {

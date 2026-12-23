@@ -56,7 +56,11 @@ describe("EmailCopyButton", () => {
     (navigator.clipboard.writeText as jest.Mock).mockResolvedValue(undefined);
   });
 
+  // Timer spies are restored here (before real timers come back) so a failing test cannot leak them.
+  const timerSpies: jest.SpyInstance[] = [];
+
   afterEach(() => {
+    timerSpies.splice(0).forEach((spy) => spy.mockRestore());
     jest.useRealTimers();
   });
 
@@ -99,16 +103,22 @@ describe("EmailCopyButton", () => {
 
   it("clears the pending reset timeout on unmount", async () => {
     jest.useFakeTimers();
-    const clearSpy = jest.spyOn(global, "clearTimeout");
+    timerSpies.push(jest.spyOn(global, "setTimeout"), jest.spyOn(global, "clearTimeout"));
+    const [setSpy, clearSpy] = timerSpies;
     const { unmount } = render(<EmailCopyButton />);
 
     fireEvent.click(screen.getByRole("button"));
     await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
 
+    // waitFor schedules and clears its own timers, so look up the component's 2 s reset timer.
+    const resetCall = setSpy.mock.calls.findIndex(([, delay]) => delay === 2000);
+    expect(resetCall).toBeGreaterThanOrEqual(0);
+    const resetTimerId = setSpy.mock.results[resetCall].value;
+    expect(clearSpy).not.toHaveBeenCalledWith(resetTimerId);
+
     unmount();
-    expect(clearSpy).toHaveBeenCalled();
+    expect(clearSpy).toHaveBeenCalledWith(resetTimerId);
     expect(jest.getTimerCount()).toBe(0);
-    clearSpy.mockRestore();
   });
 
   it("changes tooltip to 'Email Copied!' after click", async () => {

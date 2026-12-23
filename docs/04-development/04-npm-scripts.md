@@ -49,7 +49,7 @@ npm run prepare          # Install Husky hooks (auto-run)
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9 (turbo)
+  ▲ Next.js 16.4.6 (Turbopack)
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -104,7 +104,7 @@ HOST=0.0.0.0 npm run dev
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
 
    Creating an optimized production build ...
  ✓ Compiled successfully
@@ -220,7 +220,7 @@ npm start
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
   - Local:        http://localhost:3000
 
  ✓ Ready in 245ms
@@ -471,9 +471,10 @@ echo $?  # 0 if formatted, 1 if not
 **CI integration:**
 
 ```yaml
-# .github/workflows/ci.yml
-- name: Check formatting
-  run: npm run format:check
+# .github/workflows/website.build.yml
+- name: Run format check
+  run: |
+    npm run format:check
 ```
 
 **See also:** [CI Check](#npm-run-cicheck)
@@ -490,7 +491,7 @@ echo $?  # 0 if formatted, 1 if not
 
 **Command:** `npm run lint && npm run format:check && npm run typecheck`
 
-**Description:** Runs all code quality checks (linting, formatting, type-checking). Simulates CI pipeline locally.
+**Description:** Runs the static checks (linting, formatting, type-checking). This is a subset of CI: the `website.build.yml` workflow runs `lint`, `format:check`, `typecheck`, `test` and `build`, so also run `npm test` and `npm run build` to reproduce a full CI run locally.
 
 **When to use:**
 
@@ -501,8 +502,8 @@ echo $?  # 0 if formatted, 1 if not
 **Output:**
 
 ```
-> portfolio-stijnen-simon@2.2.0 ci:check
-> npm run lint && npm run format:check
+> portfolio-stijnen-simon@2.6.3 ci:check
+> npm run lint && npm run format:check && npm run typecheck
 
 ✔ No ESLint warnings or errors
 
@@ -514,6 +515,7 @@ All matched files use Prettier code style!
 
 1. **ESLint:** Code quality, potential bugs
 2. **Prettier:** Code formatting consistency
+3. **TypeScript:** Type errors in the app and the tests (`npm run typecheck`)
 
 **Example usage:**
 
@@ -864,7 +866,7 @@ NODE_ENV=test npm test -- --coverage
 ### Before Committing
 
 ```bash
-npm run ci:check    # Lint + format check
+npm run ci:check    # Lint + format check + typecheck
 npm test            # Run tests
 ```
 

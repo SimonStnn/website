@@ -17,7 +17,7 @@ This comprehensive guide covers all SEO implementations in the portfolio website
 
 ## Overview
 
-The portfolio implements comprehensive SEO best practices using Next.js 15's built-in features and modern SEO techniques.
+The portfolio implements comprehensive SEO best practices using Next.js 16's built-in features and modern SEO techniques.
 
 **SEO Features:**
 

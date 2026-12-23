@@ -65,10 +65,29 @@ services:
     container_name: personal-website
     build:
       context: .
+      # NEXT_PUBLIC_* values are baked into the client bundle at build time.
+      # Compose reads them from the shell or from .env (which itself stays out of the image).
+      args:
+        NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-}
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        # ... one entry per NEXT_PUBLIC_* variable ...
+        NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
+        NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
     restart: unless-stopped
     ports:
       - "3000:3000"
+
+  docs:
+    container_name: personal-website-docs
+    build:
+      context: .
+      dockerfile: config/mkdocs/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8000:80"
 ```
+
+> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t personal-website .`. Empty values fall back to the defaults in `lib/config.ts`.
 
 ### Line-by-Line Explanation
 

@@ -20,7 +20,7 @@
 
 ## Introduction
 
-This portfolio website is built with **Next.js 15** using the App Router architecture and features a rich component library combining custom components with [shadcn/ui](https://ui.shadcn.com/) primitives. All components follow TypeScript-first patterns with strict typing and use Tailwind CSS for styling.
+This portfolio website is built with **Next.js 16** using the App Router architecture and features a rich component library combining custom components with [shadcn/ui](https://ui.shadcn.com/) primitives. All components follow TypeScript-first patterns with strict typing and use Tailwind CSS for styling.
 
 The component system is organized into distinct categories, each serving specific purposes within the application architecture.
 
@@ -239,7 +239,7 @@ Consent components implement GDPR-compliant cookie consent:
 
 Meta components handle SEO, analytics, and structured data:
 
-- **Analytics** (`meta/analytics.tsx`): Consent-gated Google Analytics 4, GTM, Vercel Analytics, and Speed Insights — only loads when user has accepted cookies
+- **Analytics** (`meta/analytics.tsx`): Google Analytics 4, GTM, Vercel Analytics, and Speed Insights; rendered when both GA and GTM IDs are set and the app is not in development. **Known issue:** it does not check cookie consent yet (see [Consent System](./16-consent-system.md))
 - **Structured Data** (`meta/structured-data.tsx`): JSON-LD schemas
 - **Project Structured Data** (`meta/project-structured-data.tsx`): Project-specific schemas
 

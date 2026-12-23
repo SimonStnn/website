@@ -49,7 +49,8 @@ All configuration files live at the project root. This document provides a compl
 
 ### Complete Configuration
 
-```1:37:/workspaces/website/next.config.ts
+```typescript
+// next.config.ts
 import type { NextConfig } from "next";
 import bundleAnalyzer from "@next/bundle-analyzer";
 
@@ -69,6 +70,16 @@ const commonDomains = [
 const domains = ["localhost", siteUrlDomain, ...commonDomains];
 
 const nextConfig: NextConfig = {
+  outputFileTracingExcludes: {
+    "*": ["public/**"],
+  },
+  // The banner route reads these at request time, so keep them in the server trace.
+  outputFileTracingIncludes: {
+    "/api/github-banner.svg": [
+      "./public/fonts/domine-latin.woff2",
+      "./public/images/github-banner-portrait.webp",
+    ],
+  },
   images: {
     remotePatterns: domains.map((domain) => ({
       protocol: "https",
@@ -79,6 +90,32 @@ const nextConfig: NextConfig = {
   },
   // For Docker deployment - creates a standalone build
   output: "standalone",
+  poweredByHeader: false,
+  async headers() {
+    // No Content-Security-Policy here on purpose: GTM/GA/Vercel and inline scripts need a
+    // dedicated policy. Routes that set their own CSP (e.g. /api/github-banner.svg) keep it.
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
+  // async redirects() {
+  //   return [
+  //     {
+  //       source: "/resume",
+  //       destination: "/download/resume.pdf",
+  //       permanent: true,
+  //     },
+  //   ];
+  // },
 };
 
 const withBundleAnalyzer = bundleAnalyzer({
@@ -127,6 +164,26 @@ output: "standalone";
 - Copies only production dependencies
 - Creates a minimal Node.js server
 - Reduces Docker image size
+
+#### Output File Tracing
+
+`outputFileTracingExcludes` keeps `public/**` out of the standalone server trace (the
+`Dockerfile` copies `public/` separately). `outputFileTracingIncludes` adds the font and
+portrait image that `/api/github-banner.svg` reads at request time.
+
+#### Security Headers
+
+`poweredByHeader: false` removes the `X-Powered-By` header. `headers()` adds to every route:
+
+| Header                      | Value                                      |
+| --------------------------- | ------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                  |
+| `X-Frame-Options`           | `DENY`                                     |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`          |
+| `Strict-Transport-Security` | `max-age=63072000`                         |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` |
+
+There is no global Content-Security-Policy (see the comment in `next.config.ts`).
 
 #### Bundle Analyzer
 
@@ -733,6 +790,8 @@ Husky + lint-staged, Puppeteer (+ `@sparticuz/chromium` in CI) and `tsx` for the
 2. Build Next.js application
 3. Copy standalone output
 4. Run production server
+
+**`NEXT_PUBLIC_*` in Docker builds:** these values are inlined into the client bundle at build time. `.env` is excluded from the build context by `.dockerignore` (so server secrets are not baked into the image); instead the `Dockerfile` builder stage declares `ARG`/`ENV` for each `NEXT_PUBLIC_*` variable and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). Empty values fall back to the defaults in `lib/config.ts`.
 
 ### docker-compose.yml
 

@@ -20,21 +20,21 @@ Answers to common questions about the portfolio website architecture, developmen
 
 **Stack:**
 
-- **Framework:** Next.js 15 with App Router
-- **Language:** TypeScript 5
+- **Framework:** Next.js 16 with App Router (React 19)
+- **Language:** TypeScript 6
 - **Styling:** Tailwind CSS 4
 - **UI Components:** shadcn/ui (Radix UI + Tailwind)
-- **Content:** JSON files
+- **Content:** Markdown files with YAML frontmatter (projects) and JSON files (achievements)
 - **Deployment:** Docker + Docker Compose
 - **Testing:** Jest with React Testing Library
 
 **Why these choices?**
 
-- Next.js 15 for modern React with built-in SSR/SSG
+- Next.js 16 for modern React with built-in SSR/SSG
 - TypeScript for type safety and better DX
 - Tailwind CSS for rapid, consistent styling
 - shadcn/ui for accessible, customizable components
-- JSON for simple, git-friendly content management
+- Markdown and JSON files for simple, git-friendly content management
 
 ### Is this portfolio open source?
 
@@ -71,8 +71,8 @@ See [Contributing Guide](./01-contributing.md) for setup instructions.
 
 **v2 (Current):**
 
-- Next.js 15 with App Router
-- Individual JSON files per project
+- Next.js 16 with App Router
+- One Markdown file (YAML frontmatter + body) per project
 - Advanced SEO with metadata API
 - Structured data (JSON-LD)
 - LLM discovery endpoint (/llms.txt)
@@ -85,7 +85,7 @@ See [Migration Guide](./04-migration-guide.md) for upgrading.
 
 ### Why do I need Node.js 20+?
 
-Next.js 15 requires Node.js 20 or higher for:
+Next.js 16 requires Node.js 20.9 or higher for:
 
 - Modern JavaScript features (ES2023+)
 - Better performance
@@ -261,34 +261,15 @@ npm test -- project-card.test.tsx
 
 ### How do I add a new project?
 
-**Step-by-step:**
+Projects are Markdown files with YAML frontmatter. In short:
 
-1. Create JSON file in `content/projects/`:
+1. Copy the template (use kebab-case for the slug):
 
 ```bash
-# Use kebab-case for slug
-touch content/projects/my-new-project.json
+cp content/projects/project.md.template content/projects/my-new-project.md
 ```
 
-2. Add project data:
-
-```json
-{
-  "title": "My New Project",
-  "shortDescription": "Brief one-line description",
-  "description": "Detailed description explaining what the project does, technologies used, and key features.",
-  "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
-  "images": [
-    {
-      "src": "/images/projects/my-new-project/screenshot.jpg",
-      "alt": "Main dashboard screenshot"
-    }
-  ],
-  "demoUrl": "https://demo.example.com",
-  "githubUrl": "https://github.com/username/repo",
-  "order": 7
-}
-```
+2. Fill in the frontmatter (`title` is required; `shortDescription`, `technologies`, `images`, `demoUrl`, `githubUrl` and `order` are optional) and write the description as the Markdown body.
 
 3. Add images:
 
@@ -305,7 +286,7 @@ npm run dev
 # Your project should appear
 ```
 
-See [Content Guide](../03-content/06-adding-projects.md) for details.
+See [Adding Projects](../03-content/06-adding-projects.md) for the full guide.
 
 ### What image formats are supported?
 
@@ -366,18 +347,10 @@ The `order` field controls:
 - **Featured projects** - Projects with `order: 1-6` appear on the homepage
 - **Sort order** - Lower numbers appear first
 
-```json
-{
-  "order": 1 // Highest priority, appears first
-}
-
-{
-  "order": 6 // Still featured, appears sixth
-}
-
-{
-  // No order field = not featured, sorted alphabetically
-}
+```yaml
+order: 1 # Highest priority, appears first
+# order: 6 → still featured, appears sixth
+# no order field → not featured, sorted alphabetically
 ```
 
 **Featured projects section:**

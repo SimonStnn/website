@@ -560,7 +560,7 @@ npm run dev
 Terminal shows:
 
 ```
-  ▲ Next.js 15.5.9 (turbo)
+  ▲ Next.js 16.4.6 (Turbopack)
   - Local:        http://localhost:3000
   - Environments: .env          # Shows which files are loaded
 ```
@@ -628,6 +628,7 @@ Environment variables are loaded once at startup, not hot-reloaded.
   ```
 
 - Server-only variables are read at **runtime** (no rebuild needed)
+- In Docker, `.env` is not part of the build context (`.dockerignore`); `docker-compose.yml` passes the `NEXT_PUBLIC_*` values to the `Dockerfile` as build args instead. See [Docker Guide](../05-deployment/01-docker-guide.md#environment-variables).
 
 ## Security Best Practices
 

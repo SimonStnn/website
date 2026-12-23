@@ -45,6 +45,8 @@ API_URL=https://api.simonstijnen.com
 API_TIMEOUT=10000
 ```
 
+For Docker builds, `NEXT_PUBLIC_*` values must be available at build time: `docker-compose.yml` passes them as build args from the shell or `.env` (`.env` itself is excluded from the build context by `.dockerignore`). See [Docker Guide](./01-docker-guide.md#environment-variables).
+
 #### Security Variables
 
 ```bash
@@ -185,72 +187,21 @@ graph TD
 
 #### Next.js Configuration
 
-```typescript
-// next.config.ts
-const nextConfig: NextConfig = {
-  async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          // Prevent clickjacking
-          {
-            key: "X-Frame-Options",
-            value: "DENY",
-          },
-          // Prevent MIME sniffing
-          {
-            key: "X-Content-Type-Options",
-            value: "nosniff",
-          },
-          // Enable XSS protection
-          {
-            key: "X-XSS-Protection",
-            value: "1; mode=block",
-          },
-          // Referrer policy
-          {
-            key: "Referrer-Policy",
-            value: "strict-origin-when-cross-origin",
-          },
-          // Permissions policy
-          {
-            key: "Permissions-Policy",
-            value: "camera=(), microphone=(), geolocation=()",
-          },
-          // Content Security Policy
-          {
-            key: "Content-Security-Policy",
-            value: ContentSecurityPolicy.replace(/\s{2,}/g, " ").trim(),
-          },
-          // HSTS (if using HTTPS)
-          {
-            key: "Strict-Transport-Security",
-            value: "max-age=63072000; includeSubDomains; preload",
-          },
-        ],
-      },
-    ];
-  },
-};
+`next.config.ts` sets `poweredByHeader: false` and adds these headers to every route via
+`headers()`:
 
-// Content Security Policy
-const ContentSecurityPolicy = `
-  default-src 'self';
-  script-src 'self' 'unsafe-eval' 'unsafe-inline' https://vercel.live https://va.vercel-scripts.com;
-  style-src 'self' 'unsafe-inline';
-  img-src 'self' data: https: blob:;
-  font-src 'self' data:;
-  connect-src 'self' https://vitals.vercel-insights.com;
-  media-src 'self';
-  frame-src 'self';
-  object-src 'none';
-  base-uri 'self';
-  form-action 'self';
-  frame-ancestors 'none';
-  upgrade-insecure-requests;
-`;
-```
+| Header                      | Value                                      |
+| --------------------------- | ------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                  |
+| `X-Frame-Options`           | `DENY`                                     |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`          |
+| `Strict-Transport-Security` | `max-age=63072000`                         |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` |
+
+There is no global Content-Security-Policy yet: GTM/GA, Vercel Analytics and inline scripts
+need a dedicated policy. Routes that set their own CSP (such as `/api/github-banner.svg`) keep
+it. See [Configuration Reference](../01-architecture/06-configuration.md#security-headers) for
+the full file.
 
 ### Nginx Reverse Proxy Configuration
 

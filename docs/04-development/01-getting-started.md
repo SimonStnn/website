@@ -6,7 +6,7 @@
 
 ## Overview
 
-This guide will help you set up the Simon Stijnen Portfolio website for local development. The project is built with Next.js 15, uses the app router, and features Turbopack for fast development builds.
+This guide will help you set up the Simon Stijnen Portfolio website for local development. The project is built with Next.js 16, uses the app router, and features Turbopack for fast development builds.
 
 ## Prerequisites
 
@@ -104,12 +104,12 @@ npm install
 **What gets installed:**
 
 - **Production dependencies** (~46 packages):
-  - Next.js 15.5.9 with React 19
+  - Next.js 16.4.6 with React 19
   - shadcn/ui components (@radix-ui/\*)
   - Tailwind CSS utilities
   - Analytics packages (@vercel/analytics, @vercel/speed-insights)
 - **Development dependencies** (~70 packages):
-  - TypeScript 5.x
+  - TypeScript 6.x
   - Testing libraries (Jest, Testing Library)
   - Linting tools (ESLint, Prettier)
   - Build tools (Husky, lint-staged)
@@ -180,7 +180,7 @@ npm run dev
 **Expected output:**
 
 ```
-  ▲ Next.js 15.5.9 (turbo)
+  ▲ Next.js 16.4.6 (Turbopack)
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -221,7 +221,7 @@ npm start
 **Expected build output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
 
    Creating an optimized production build ...
  ✓ Compiled successfully
@@ -256,7 +256,7 @@ Press `Ctrl + C` in the terminal.
 
 ```
 /workspaces/website/
-├── app/                    # Next.js 15 app router pages
+├── app/                    # Next.js 16 app router pages
 │   ├── layout.tsx         # Root layout with providers
 │   ├── page.tsx           # Homepage
 │   ├── projects/          # Projects pages
@@ -398,7 +398,7 @@ Now that you have the project running, you can:
 - [Environment Variables](./03-environment-variables.md) - Complete .env reference
 - [NPM Scripts](./04-npm-scripts.md) - All available commands
 - [Testing Guide](./07-testing.md) - How to write and run tests
-- [Next.js 15 Documentation](https://nextjs.org/docs) - Official Next.js docs
+- [Next.js 16 Documentation](https://nextjs.org/docs) - Official Next.js docs
 - [Documentation Home](../index.md) - Documentation index
 
 ---

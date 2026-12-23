@@ -32,7 +32,7 @@ Achievements are JSON files in `content/achievements/` (see `lib/achievements.ts
 - **Build**: `npm run build` (standalone output for Docker); `postbuild` generates `public/download/resume.pdf` from `/resume` with Puppeteer
 - **Linting**: `npm run lint` (`eslint .`, flat config with next/core-web-vitals, next/typescript, prettier)
 - **Formatting**: `npm run format` (Prettier with Tailwind class sorting plugin)
-- **CI Check**: `npm run ci:check` (lint + format check)
+- **CI Check**: `npm run ci:check` (lint + format check + typecheck)
 - **Testing**: `npm test` (Jest with jsdom); type-check tests with `npx tsc -p tsconfig.test.json`
 - **Docker**: `docker compose up -d website` (port 3000), `docker compose up -d docs` (MkDocs, port 8000)
 - **Build Analysis**: `npm run build:analyze` (bundle analyzer, webpack)

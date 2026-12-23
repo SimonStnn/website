@@ -81,9 +81,38 @@ describe("getAchievements", () => {
         JSON.stringify({ title: "Valid", date: "2023-01-01", type: "certification" })
       )
       .mockReturnValueOnce("invalid");
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
 
     const achievements = await getAchievements();
 
     expect(achievements).toHaveLength(1);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Error parsing JSON for achievement invalid", {
+      error: expect.any(SyntaxError),
+      fileName: "invalid.json",
+    });
+  });
+
+  it.each([
+    ["an array", "[]"],
+    ["null", "null"],
+    ["a string", '"text"'],
+  ])("skips valid JSON that is %s and logs an invalid structure error", async (_, json) => {
+    mockedFs.existsSync.mockReturnValue(true);
+    mockReaddir(["valid.json", "wrong.json"]);
+    mockedFs.readFileSync
+      .mockReturnValueOnce(
+        JSON.stringify({ title: "Valid", date: "2023-01-01", type: "certification" })
+      )
+      .mockReturnValueOnce(json);
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
+
+    const achievements = await getAchievements();
+
+    expect(achievements.map((a) => a.slug)).toEqual(["valid"]);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Invalid JSON structure for achievement wrong", {
+      achievementData: JSON.parse(json),
+    });
   });
 });

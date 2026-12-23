@@ -86,18 +86,25 @@ describe("getProjects", () => {
   });
 
   it("skips invalid markdown files and logs errors", async () => {
+    const readError = new Error("Read error");
     mockReaddir(["valid.md", "invalid.md"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(mkMd({ title: "Valid" }, "Body"))
       // Simulate a readFileSync that throws on the second call
       .mockImplementationOnce(() => {
-        throw new Error("Read error");
+        throw readError;
       });
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
 
     const projects = await getProjects();
 
     expect(projects).toHaveLength(1);
     expect(projects[0].title).toBe("Valid");
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Error reading or parsing markdown for project invalid", {
+      error: readError,
+      fileName: "invalid.md",
+    });
   });
 
   it("only reads .md files, ignores others", async () => {

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import ProjectsPage, { metadata } from "@/app/projects/page";
 import { getProjects } from "@/lib/projects";
 import { makeProject } from "@/tests/fixtures/project";
@@ -33,12 +33,23 @@ describe("Projects Page", () => {
 
     render(await ProjectsPage());
 
-    expect(screen.getByRole("heading", { name: "Featured Projects" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Other Projects" })).toBeInTheDocument();
-    expect(screen.getByText("Featured Project")).toBeInTheDocument();
-    expect(screen.getByText("Other Project")).toBeInTheDocument();
-    expect(screen.getByText("Late Project")).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "View Details" })).toHaveLength(3);
+    // Each section is the <div> that wraps its h2 and the card grid.
+    const featured = within(
+      screen.getByRole("heading", { level: 2, name: "Featured Projects" }).parentElement!
+    );
+    const other = within(
+      screen.getByRole("heading", { level: 2, name: "Other Projects" }).parentElement!
+    );
+
+    expect(featured.getByText("Featured Project")).toBeInTheDocument();
+    expect(featured.queryByText("Other Project")).not.toBeInTheDocument();
+    expect(featured.queryByText("Late Project")).not.toBeInTheDocument();
+    expect(featured.getAllByRole("link", { name: "View Details" })).toHaveLength(1);
+
+    expect(other.getByText("Other Project")).toBeInTheDocument();
+    expect(other.getByText("Late Project")).toBeInTheDocument();
+    expect(other.queryByText("Featured Project")).not.toBeInTheDocument();
+    expect(other.getAllByRole("link", { name: "View Details" })).toHaveLength(2);
   });
 
   it("does not render sections when no projects", async () => {

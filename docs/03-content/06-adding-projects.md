@@ -120,7 +120,9 @@ images:
 ```
 
 Any `src` ending in `.mp4`, `.webm` or `.mov` is rendered as a `<video>` (`isVideoFile()` in
-`lib/utils.ts`). Only the first slide autoplays (muted, looped); the others load on demand.
+`lib/utils.ts`) by `components/autoplay-video.tsx`: each video is muted and looped, plays while at
+least 50% of it is visible and pauses otherwise. Only the first media item preloads metadata; the
+others use `preload="none"` and load when they are played.
 
 To add a video: upload it to the `media` release on GitHub (Releases → `media` → Edit →
 attach file), then use the download URL in the frontmatter.
@@ -141,8 +143,12 @@ attach file), then use the download URL in the frontmatter.
 ```bash
 npm run dev       # check /projects/<slug>, the home page and the skills table
 npm test          # unit tests
-npm run build     # catches frontmatter/markdown errors; also regenerates the resume PDF
+npm run build     # also regenerates the resume PDF
 ```
+
+Frontmatter or Markdown errors do **not** fail the build: `getProjects()` logs a `console.error`
+(for example `Missing or invalid 'title' field for project <slug>`) and skips the file. Check the
+dev server or build log, and check that the project appears on `/projects`.
 
 ---
 

@@ -44,6 +44,7 @@ describe("proxy", () => {
   const originalEnv = process.env;
   const originalFetch = global.fetch;
   let fetchMock: jest.Mock;
+  let timeoutSpy: jest.SpyInstance<AbortSignal, [number]> | undefined;
 
   beforeEach(() => {
     // Clears recorded calls only; the strict console guard from jest.setup.js stays in place.
@@ -58,6 +59,9 @@ describe("proxy", () => {
   afterEach(() => {
     process.env = originalEnv;
     global.fetch = originalFetch;
+    // Restore only the AbortSignal spy; restoreAllMocks would also drop the console guard.
+    timeoutSpy?.mockRestore();
+    timeoutSpy = undefined;
   });
 
   it("returns a response with the dev header", () => {
@@ -90,6 +94,7 @@ describe("proxy", () => {
     fetchMock.mockImplementationOnce(
       () => new Promise<Response>((resolve) => (resolveFetch = resolve))
     );
+    timeoutSpy = jest.spyOn(AbortSignal, "timeout");
     const { proxy } = loadProxy();
     const event = createEvent();
 
@@ -106,6 +111,10 @@ describe("proxy", () => {
         signal: expect.any(AbortSignal),
       })
     );
+    // The webhook is bounded by a 3 s timeout signal, and that signal is the one fetch receives.
+    expect(timeoutSpy).toHaveBeenCalledTimes(1);
+    expect(timeoutSpy).toHaveBeenCalledWith(3000);
+    expect(fetchMock.mock.calls[0][1].signal).toBe(timeoutSpy.mock.results[0].value);
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.content).toContain("https://example.com/test");
 
@@ -127,6 +136,22 @@ describe("proxy", () => {
 
     expect(error).toHaveBeenCalledTimes(1);
     expect(error).toHaveBeenCalledWith("Error sending to webhook:", networkError);
+  });
+
+  it("logs a webhook timeout and does not rethrow it", async () => {
+    process.env.WEBHOOK_ENABLED = "true";
+    process.env.WEBHOOK_URL = "https://webhook.example.com";
+    const timeoutError = new DOMException("The operation timed out.", "TimeoutError");
+    fetchMock.mockRejectedValueOnce(timeoutError);
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
+    const { proxy } = loadProxy();
+    const event = createEvent();
+
+    expect(() => proxy(createRequest("https://example.com"), event)).not.toThrow();
+    await expect(event.waitUntil.mock.calls[0][0]).resolves.toBeUndefined();
+
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Error sending to webhook:", timeoutError);
   });
 
   it("skips webhook and logs an error when URL is invalid", () => {

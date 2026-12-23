@@ -64,7 +64,7 @@ Detailed explanation of how data moves through the application:
 
 **Master the App Router**
 
-Deep dive into Next.js 15 App Router implementation:
+Deep dive into Next.js 16 App Router implementation:
 
 - File-based routing structure
 - Static generation patterns
@@ -228,7 +228,7 @@ graph TB
 graph LR
     subgraph "Frontend"
         React[React 19]
-        Next[Next.js 15]
+        Next[Next.js 16]
         Tailwind[Tailwind CSS 4]
     end
 
@@ -243,7 +243,7 @@ graph LR
     end
 
     subgraph "Development"
-        TypeScript[TypeScript 5]
+        TypeScript[TypeScript 6]
         ESLint[ESLint]
         Jest[Jest]
     end

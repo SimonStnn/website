@@ -120,12 +120,12 @@ grep -h "^technologies:" content/projects/*.md
 
 ## Common Issues
 
-| Problem                    | Cause / fix                                                                       |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| Skill shows up twice       | Two spellings with different IDs (`Node.js` vs `NodeJS`). Unify the spelling.     |
-| Unexpected skill name      | Same ID, different spelling: the first project in sort order determines the name. |
-| `C`, `C++` and `C#` merged | All produce the ID `c` (see [Skill IDs](#skill-ids)).                             |
-| Skill missing              | Project file is skipped (no `title`, YAML error): check the build/dev log.        |
+| Problem                    | Cause / fix                                                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Skill shows up twice       | Two spellings with different IDs (`TS` → `ts` vs `TypeScript` → `typescript`). Unify the spelling.                         |
+| Unexpected skill name      | Same ID, different spelling (`Node.js` and `NodeJS` both → `nodejs`): the first project in sort order determines the name. |
+| `C`, `C++` and `C#` merged | All produce the ID `c` (see [Skill IDs](#skill-ids)).                                                                      |
+| Skill missing              | Project file is skipped (no `title`, YAML error): check the build/dev log.                                                 |
 
 ---
 

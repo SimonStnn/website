@@ -103,6 +103,10 @@ not a video. It is used as:
 Without such an image both fall back to `defaultOgImage` (`/images/og.jpg`, 1200×630). Put
 the image that should appear in link previews first (ignoring videos).
 
+Project cards do not use `getPrimaryImage()` or the `/images/og.jpg` fallback:
+`components/project-card.tsx` takes the first non-video item itself and shows a
+"[Project Image]" placeholder when there is none.
+
 ---
 
 ## External Images
