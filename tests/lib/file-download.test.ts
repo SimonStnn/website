@@ -128,7 +128,7 @@ describe("createFileDownloadResponse", () => {
   });
 
   it("returns 500 on read error", () => {
-    const consoleSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const consoleSpy = jest.spyOn(console, "error").mockImplementationOnce(() => {});
     mockedFs.existsSync.mockReturnValue(true);
     mockedFs.readFileSync.mockImplementation(() => {
       throw new Error("Read error");
@@ -137,7 +137,7 @@ describe("createFileDownloadResponse", () => {
     createFileDownloadResponse({ filePath: "test.pdf" });
 
     expect(MockedNextResponse).toHaveBeenCalledWith("Error serving file", { status: 500 });
+    expect(consoleSpy).toHaveBeenCalledTimes(1);
     expect(consoleSpy).toHaveBeenCalledWith("Error serving file:", expect.any(Error));
-    consoleSpy.mockRestore();
   });
 });

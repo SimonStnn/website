@@ -1,7 +1,6 @@
 import { getSkills, generateSkillId } from "@/lib/skills";
 import { getProjects } from "@/lib/projects";
-
-/* eslint-disable @typescript-eslint/no-explicit-any */
+import { makeProject } from "@/tests/fixtures/project";
 
 // Mock getProjects
 jest.mock("@/lib/projects", () => ({
@@ -43,36 +42,40 @@ describe("getSkills", () => {
   });
 
   it("aggregates skills from projects", async () => {
-    const mockProjects = [
-      {
-        slug: "proj1",
-        technologies: ["React", "TypeScript"],
-      },
-      {
-        slug: "proj2",
-        technologies: ["React", "Node.js"],
-      },
-    ] as any;
-
-    mockedGetProjects.mockResolvedValue(mockProjects);
+    mockedGetProjects.mockResolvedValue([
+      makeProject({ slug: "proj1", technologies: ["React", "TypeScript"] }),
+      makeProject({ slug: "proj2", technologies: ["React", "Node.js"] }),
+    ]);
 
     const skills = await getSkills();
 
     expect(skills).toHaveLength(3);
     const reactSkill = skills.find((s) => s.name === "React");
-    expect(reactSkill?.projects).toHaveLength(2);
     expect(reactSkill?.id).toBe("react");
+    expect(reactSkill?.projects.map((p) => p.slug)).toEqual(["proj1", "proj2"]);
+  });
+
+  it("stores only slug, title and order per project (no markdown/HTML)", async () => {
+    mockedGetProjects.mockResolvedValue([
+      makeProject({
+        slug: "proj1",
+        title: "Project 1",
+        order: 2,
+        technologies: ["React"],
+        content: "# Big markdown body",
+        contentHtml: "<h1>Big markdown body</h1>",
+      }),
+    ]);
+
+    const [skill] = await getSkills();
+
+    expect(skill.projects).toEqual([{ slug: "proj1", title: "Project 1", order: 2 }]);
   });
 
   it("deduplicates projects for same skill", async () => {
-    const mockProjects = [
-      {
-        slug: "proj1",
-        technologies: ["React", "React"],
-      },
-    ] as any;
-
-    mockedGetProjects.mockResolvedValue(mockProjects);
+    mockedGetProjects.mockResolvedValue([
+      makeProject({ slug: "proj1", technologies: ["React", "React"] }),
+    ]);
 
     const skills = await getSkills();
 
@@ -80,18 +83,30 @@ describe("getSkills", () => {
     expect(reactSkill?.projects).toHaveLength(1);
   });
 
-  it("sorts skills alphabetically", async () => {
-    const mockProjects = [
-      {
-        slug: "proj1",
-        technologies: ["Z", "A"],
-      },
-    ] as any;
+  it("merges technologies that map to the same id under the first name", async () => {
+    mockedGetProjects.mockResolvedValue([
+      makeProject({ slug: "proj1", technologies: ["Node.js"] }),
+      makeProject({ slug: "proj2", technologies: ["NodeJS"] }),
+    ]);
 
-    mockedGetProjects.mockResolvedValue(mockProjects);
+    const skills = await getSkills();
+
+    expect(skills).toHaveLength(1);
+    expect(skills[0]).toMatchObject({ id: "nodejs", name: "Node.js" });
+    expect(skills[0].projects.map((p) => p.slug)).toEqual(["proj1", "proj2"]);
+  });
+
+  it("sorts skills alphabetically", async () => {
+    mockedGetProjects.mockResolvedValue([makeProject({ slug: "proj1", technologies: ["Z", "A"] })]);
 
     const skills = await getSkills();
 
     expect(skills.map((s) => s.name)).toEqual(["A", "Z"]);
+  });
+
+  it("returns an empty list without projects", async () => {
+    mockedGetProjects.mockResolvedValue([]);
+
+    expect(await getSkills()).toEqual([]);
   });
 });

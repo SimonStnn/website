@@ -14,66 +14,16 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { ThemeToggle } from "@/components/theme-toggle";
-import {
-  Menu,
-  Home,
-  User,
-  Briefcase,
-  FolderOpen,
-  Star,
-  LayoutGrid,
-  Zap,
-  Trophy,
-  Mail,
-} from "lucide-react";
+import { Menu, Mail } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 import { Separator } from "@/components/ui/separator";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { useContactDialog } from "@/components/contact-dialog";
+import { mainNavigation } from "@/lib/navigation";
 
 interface HeaderProps {
   className?: string;
 }
-
-interface NavigationItem {
-  label: string;
-  href?: string;
-  action?: "contact";
-  icon?: React.ElementType;
-  items?: {
-    label: string;
-    href: string;
-    description?: string;
-    icon?: React.ElementType;
-  }[];
-}
-
-const navigationItems: NavigationItem[] = [
-  { href: "/#home", label: "Home", icon: Home },
-  { href: "/#about", label: "About", icon: User },
-  { href: "/#experience", label: "Experience", icon: Briefcase },
-  {
-    label: "Projects",
-    icon: FolderOpen,
-    items: [
-      {
-        label: "Featured Projects",
-        href: "/#projects",
-        icon: Star,
-        description: "Browse my featured projects.",
-      },
-      {
-        label: "All Projects",
-        href: "/projects",
-        icon: LayoutGrid,
-        description: "Browse all my projects.",
-      },
-    ],
-  },
-  { href: "/#skills", label: "Skills", icon: Zap },
-  { href: "/#achievements", label: "Achievements", icon: Trophy },
-  { action: "contact", label: "Contact", icon: Mail },
-];
 
 export function Header({ className }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -101,7 +51,7 @@ export function Header({ className }: HeaderProps) {
       {/* Desktop Navigation */}
       <NavigationMenu className="hidden md:flex md:w-full md:grow md:justify-end" viewport={false}>
         <NavigationMenuList>
-          {navigationItems.map((item) => (
+          {mainNavigation.map((item) => (
             <NavigationMenuItem key={item.label}>
               {item.href ? (
                 // Simple link
@@ -185,7 +135,7 @@ export function Header({ className }: HeaderProps) {
             <Separator />
             <nav className="flex-1 overflow-y-auto px-3 py-4">
               <div className="flex flex-col gap-0.5">
-                {navigationItems.map((item) => (
+                {mainNavigation.map((item) => (
                   <div key={item.label}>
                     {item.href ? (
                       <Link

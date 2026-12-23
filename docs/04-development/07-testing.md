@@ -15,7 +15,6 @@ The project uses:
 - **Jest 30** - Test runner and assertion library
 - **Testing Library** - React component testing utilities
 - **jsdom** - Browser environment simulation
-- **@testing-library/user-event** - User interaction simulation
 - **@testing-library/jest-dom** - Custom Jest matchers for DOM
 
 ## Jest Configuration
@@ -199,7 +198,7 @@ jest.mock("next/image", () => ({
 ```typescript
 // components/project-card.test.tsx
 import { render, screen } from "@testing-library/react";
-import { ProjectCard } from "./project-card";
+import { ProjectCard } from "@/components/project-card";
 
 describe("ProjectCard", () => {
   const mockProject = {
@@ -234,26 +233,35 @@ describe("ProjectCard", () => {
 
 **Testing user interactions:**
 
+Shortened from `tests/components/email-copy-button.test.tsx`:
+
 ```typescript
-import { render, screen } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
-import { ThemeToggle } from "./theme-toggle";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import type { MockProps } from "@/tests/fixtures/mock-props";
+import { EmailCopyButton } from "@/components/email-copy-button";
+import { siteConfig } from "@/lib/config";
 
-describe("ThemeToggle", () => {
-  it("toggles theme on click", async () => {
-    const user = userEvent.setup();
-    render(<ThemeToggle />);
+// jsdom has no clipboard API
+Object.assign(navigator, {
+  clipboard: { writeText: jest.fn().mockResolvedValue(undefined) },
+});
 
-    const button = screen.getByRole("button", { name: /toggle theme/i });
+// Render the Radix tooltip as plain markup so its content is always in the DOM
+jest.mock("@/components/ui/tooltip", () => ({
+  Tooltip: ({ children }: MockProps) => <div>{children}</div>,
+  TooltipTrigger: ({ children }: MockProps) => <div>{children}</div>,
+  TooltipContent: ({ children }: MockProps) => <div>{children}</div>,
+}));
 
-    // Initial state
-    expect(button).toHaveAttribute("aria-pressed", "false");
+describe("EmailCopyButton", () => {
+  it("copies the email address and confirms it", async () => {
+    render(<EmailCopyButton />);
+    expect(screen.getByText("Copy Email")).toBeInTheDocument();
 
-    // Click button
-    await user.click(button);
+    fireEvent.click(screen.getByRole("button", { name: "Copy email address" }));
 
-    // State changed
-    expect(button).toHaveAttribute("aria-pressed", "true");
+    expect(navigator.clipboard.writeText).toHaveBeenCalledWith(siteConfig.author.email);
+    await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
   });
 });
 ```
@@ -262,7 +270,7 @@ describe("ThemeToggle", () => {
 
 ```typescript
 import { render, screen, waitFor } from "@testing-library/react";
-import { ProjectsList } from "./projects-list";
+import { ProjectsList } from "@/components/projects-list";
 
 describe("ProjectsList", () => {
   it("loads and displays projects", async () => {
@@ -289,7 +297,7 @@ describe("ProjectsList", () => {
 
 ```typescript
 // lib/utils.test.ts
-import { cn, formatDate, isVideoFile } from "./utils";
+import { cn, formatDate, isVideoFile } from "@/lib/utils";
 
 describe("cn utility", () => {
   it("merges class names", () => {
@@ -334,7 +342,7 @@ describe("isVideoFile", () => {
 
 ```typescript
 // lib/projects.test.ts
-import { getProjects, getProjectBySlug } from "./projects";
+import { getProjects, getProjectBySlug } from "@/lib/projects";
 
 describe("getProjects", () => {
   it("returns all projects", () => {

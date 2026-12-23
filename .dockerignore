@@ -20,3 +20,7 @@ out
 Dockerfile
 docker-compose.yml
 .dockerignore
+
+# Environment files (keep local secrets out of the image)
+.env*
+!.env.example

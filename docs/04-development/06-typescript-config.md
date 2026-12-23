@@ -365,26 +365,15 @@ enum Colors {
 
 ```typescript
 // Import JSON files directly
-import packageJson from "./package.json";
-import projectData from "./content/projects/my-project.json";
+import packageJson from "@/package.json";
 
 console.log(packageJson.version); // Type-safe
-console.log(projectData.title); // Type-safe
 
 // TypeScript infers types from JSON structure
-type ProjectData = typeof projectData;
+type PackageJson = typeof packageJson;
 ```
 
-**Use case in project:**
-
-```typescript
-// lib/projects.ts
-import myProject from "@/content/projects/my-project.json";
-
-// JSON is typed based on content
-const title: string = myProject.title; // ✅ Type-safe
-const invalid = myProject.nonExistent; // ❌ Error: Property doesn't exist
-```
+**Note:** content is not imported this way. Projects are Markdown files read at build time by `lib/projects.ts`, and achievements are JSON files read with `fs` and `JSON.parse` in `lib/achievements.ts`.
 
 ### Type Libraries
 
@@ -738,7 +727,7 @@ npm run build
 **Output includes type checking:**
 
 ```
-▲ Next.js 15.5.9
+▲ Next.js 16.4.6
 Creating an optimized production build ...
 ✓ Compiled successfully
 ✓ Linting and checking validity of types  # <-- Type checking

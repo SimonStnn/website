@@ -1,11 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import type { MockProps } from "@/tests/fixtures/mock-props";
 import { Timeline, TimelineItem } from "@/components/timeline";
 
 /* eslint-disable react/display-name, @next/next/no-img-element */
 
 // Mock Next.js components
 jest.mock("next/link", () => {
-  return ({ children, href, target, rel, className }: Record<string, unknown>) => (
+  return ({ children, href, target, rel, className }: MockProps) => (
     <a href={href} target={target} rel={rel} className={className}>
       {children}
     </a>
@@ -13,7 +14,7 @@ jest.mock("next/link", () => {
 });
 
 jest.mock("next/image", () => {
-  return ({ src, alt, width, height, className }: Record<string, unknown>) => (
+  return ({ src, alt, width, height, className }: MockProps) => (
     <img src={src} alt={alt} width={width} height={height} className={className} />
   );
 });
@@ -25,7 +26,7 @@ jest.mock("lucide-react", () => ({
 
 // Mock UI components
 jest.mock("@/components/ui/button", () => ({
-  Button: ({ children, className, asChild }: Record<string, unknown>) =>
+  Button: ({ children, className, asChild }: MockProps) =>
     asChild ? children : <button className={className}>{children}</button>,
 }));
 

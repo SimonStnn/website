@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
 import { siteConfig } from "@/lib/config";
+import { pageMetadata } from "@/lib/metadata";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description: "How this website uses cookies and analytics, and how to manage your preferences.",
+  ...pageMetadata({
+    title: "Privacy Policy",
+    description: "How this website uses cookies and analytics, and how to manage your preferences.",
+    path: "/privacy",
+  }),
   robots: { index: false },
 };
 

@@ -60,9 +60,9 @@ lib/
 └── skills.ts           # Skill generation
 
 content/
-├── projects/           # Project JSON files
-│   ├── project-1.json
-│   └── project-2.json
+├── projects/           # Project Markdown files (YAML frontmatter + body)
+│   ├── project-1.md
+│   └── project-2.md
 └── achievements/       # Achievement JSON files
     └── achievement-1.json
 ```

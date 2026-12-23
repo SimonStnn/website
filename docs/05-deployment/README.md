@@ -221,7 +221,7 @@ flowchart LR
 ### Core Technologies
 
 - **Runtime:** Node.js 24 (LTS)
-- **Framework:** Next.js 15.1.6
+- **Framework:** Next.js 16.4.6
 - **Container:** Docker + Docker Compose
 - **Base Image:** Alpine Linux (minimal)
 - **Registry:** GitHub Container Registry (GHCR)

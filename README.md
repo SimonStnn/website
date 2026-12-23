@@ -51,7 +51,7 @@ npm run format
 npm run format:check
 ```
 
-See the [Linting & Formatting documentation](04-development/08-linting-formatting.md) for more details.
+See the [Linting & Formatting documentation](docs/04-development/08-linting-formatting.md) for more details.
 
 ## Learn More
 
@@ -76,7 +76,7 @@ This project includes Docker configuration for containerized deployment:
 
 ```bash
 # Run in production mode
-docker-compose up website-prod -d
+docker compose up website -d
 ```
 
-For detailed information about Docker deployment, see the [Docker documentation](05-deployment/01-docker-guide.md).
+For detailed information about Docker deployment, see the [Docker documentation](docs/05-deployment/01-docker-guide.md).

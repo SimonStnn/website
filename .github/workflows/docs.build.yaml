@@ -159,6 +159,7 @@ jobs:
     if: github.event_name != 'pull_request'
     needs: build
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
@@ -182,6 +183,11 @@ jobs:
 
       - name: Install MkDocs and dependencies
         run: pip install --no-cache-dir mkdocs-material mkdocs-pdf
+
+      # mkdocs.yml uses docs_dir ../../docs and extra_css stylesheets/extra.css;
+      # copy the stylesheets into docs/ like config/mkdocs/Dockerfile does
+      - name: Copy stylesheets into docs
+        run: mkdir -p docs/stylesheets && cp -r config/mkdocs/stylesheets/. docs/stylesheets/
 
       - name: Build documentation
         run: mkdocs build --config-file config/mkdocs/mkdocs.yml

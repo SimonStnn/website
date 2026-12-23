@@ -21,7 +21,7 @@ npm run dev
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9 (turbo)
+  ▲ Next.js 16.4.6 (Turbopack)
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -143,31 +143,26 @@ npm run ci:check
 
 ### Adding a New Project
 
-**Step 1: Create JSON file**
+**Step 1: Create the Markdown file** from the template (kebab-case slug):
 
 ```bash
-# Create project JSON
-touch content/projects/my-new-project.json
+cp content/projects/project.md.template content/projects/my-new-project.md
 ```
 
-**Step 2: Add content**
+**Step 2: Fill in the frontmatter and body**
 
-```json
-{
-  "title": "My New Project",
-  "shortDescription": "A brief description for cards",
-  "description": "Detailed project description with **markdown** support",
-  "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
-  "images": [
-    {
-      "src": "/images/projects/my-new-project/screenshot.png",
-      "alt": "Project screenshot"
-    }
-  ],
-  "demoUrl": "https://example.com",
-  "githubUrl": "https://github.com/username/repo",
-  "order": 7
-}
+```markdown
+---
+title: "My New Project"
+shortDescription: "A brief description for cards"
+technologies: ["Next.js", "TypeScript", "Tailwind CSS"]
+images:
+  - src: /images/projects/my-new-project/screenshot.webp
+    alt: "Project screenshot"
+githubUrl: "https://github.com/username/repo"
+---
+
+Detailed project description in **Markdown**.
 ```
 
 **Step 3: Add images**
@@ -631,7 +626,7 @@ export function MyComponent({ title, onSubmit }: MyComponentProps) {
 - **Components:** PascalCase (`ProjectCard.tsx`, `NavigationMenu.tsx`)
 - **Utilities:** kebab-case (`get-projects.ts`, `format-date.ts`)
 - **Pages:** kebab-case (`app/about/page.tsx`, `app/projects/[slug]/page.tsx`)
-- **Content slugs:** kebab-case (`my-awesome-project.json`)
+- **Content slugs:** kebab-case (`my-awesome-project.md`)
 
 ## See Also
 

@@ -9,8 +9,24 @@ import { Mail as MailIcon } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 import { EmailCopyButton } from "@/components/email-copy-button";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
+import { footerLegalLinks, footerNavigation, type NavLink } from "@/lib/navigation";
+
 interface FooterProps {
   className?: string;
+}
+
+function FooterNavLink({ link, size }: { link: NavLink; size?: "sm" }) {
+  return (
+    <Button variant="link" size={size} asChild>
+      <Link
+        href={link.href}
+        {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
+      >
+        {link.label}
+      </Link>
+    </Button>
+  );
 }
 
 export function Footer({ className }: FooterProps) {
@@ -38,81 +54,22 @@ export function Footer({ className }: FooterProps) {
         <div className="hidden md:block">
           <h3 className="mb-3 font-semibold">Navigate</h3>
           <ul className="space-y-0 text-sm">
+            {footerNavigation.map((link) => (
+              <li key={link.href}>
+                <FooterNavLink link={link} />
+              </li>
+            ))}
+          </ul>
+          <Separator className="bg-border-foreground my-1" />
+          <ul className="space-y-0 text-sm">
             <li>
-              <Button variant="link" asChild>
-                <Link
-                  href="/#about"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  About
-                </Link>
-              </Button>
-            </li>
-            <li>
-              <Button variant="link" asChild>
-                <Link
-                  href="/#experience"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  Experience
-                </Link>
-              </Button>
-            </li>
-            <li>
-              <Button variant="link" asChild>
-                <Link
-                  href="/#projects"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  Projects
-                </Link>
-              </Button>
-            </li>
-            <li>
-              <Button variant="link" asChild>
-                <Link
-                  href="/#achievements"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  Achievements
-                </Link>
-              </Button>
-            </li>
-            <li>
-              <Button variant="link" asChild>
-                <Link
-                  href="https://docs.simon.stijnen.be/"
-                  target="_blank"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  Documentation
-                </Link>
-              </Button>
-            </li>
-            <Separator className="bg-border-foreground my-1" />
-            <li>
-              <Button variant="link" size="sm" asChild>
-                <Link
-                  href="/privacy"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                >
-                  Privacy
-                </Link>
-              </Button>
+              <FooterNavLink link={footerLegalLinks.privacy} size="sm" />
             </li>
             <li>
               <CookieSettingsButton />
             </li>
             <li>
-              <Button variant="link" size="sm" asChild>
-                <Link
-                  href="/sitemap.xml"
-                  className="text-primary-foreground/80 hover:text-primary-foreground w-full justify-start !p-0 transition-colors"
-                  target="_blank"
-                >
-                  Sitemap
-                </Link>
-              </Button>
+              <FooterNavLink link={footerLegalLinks.sitemap} size="sm" />
             </li>
           </ul>
         </div>
@@ -157,12 +114,15 @@ export function Footer({ className }: FooterProps) {
                 className="text-primary-foreground/80 hover:text-primary-foreground grow justify-start !px-0"
                 asChild
               >
-                <SocialLink
+                {/* Plain link: SocialLink always opens a new tab, which is wrong for mailto: */}
+                <a
                   href={`mailto:${siteConfig.author.email}`}
-                  ariaLabel="Email"
-                  label="Email"
-                  icon={MailIcon}
-                />
+                  aria-label="Email"
+                  className="hover:text-primary transition-colors"
+                >
+                  <MailIcon className="size-6" />
+                  <span>Email</span>
+                </a>
               </Button>
               <EmailCopyButton className="text-primary-foreground/80 hover:text-primary-foreground" />
             </li>

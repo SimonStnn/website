@@ -1,4 +1,4 @@
-import { cn, isVideoFile } from "@/lib/utils";
+import { cn, getPrimaryImage, isFeaturedProject, isVideoFile } from "@/lib/utils";
 
 describe("cn", () => {
   it("merges class names correctly", () => {
@@ -38,5 +38,48 @@ describe("isVideoFile", () => {
 
   it("is case insensitive", () => {
     expect(isVideoFile("video.MP4")).toBe(true);
+  });
+});
+
+describe("isFeaturedProject", () => {
+  it.each([1, 3, 6])("returns true for order %i", (order) => {
+    expect(isFeaturedProject({ order })).toBe(true);
+  });
+
+  it.each([0, 7, -1])("returns false for order %i", (order) => {
+    expect(isFeaturedProject({ order })).toBe(false);
+  });
+
+  it("returns false without an order", () => {
+    expect(isFeaturedProject({})).toBe(false);
+    expect(isFeaturedProject({ order: undefined })).toBe(false);
+  });
+});
+
+describe("getPrimaryImage", () => {
+  it("returns the first non-video item", () => {
+    const images = [
+      { src: "/a.mp4", alt: "Video" },
+      { src: "/b.jpg", alt: "First image" },
+      { src: "/c.png", alt: "Second image" },
+    ];
+    expect(getPrimaryImage(images)).toBe(images[1]);
+  });
+
+  it("returns the first item when it is an image", () => {
+    const images = [
+      { src: "/a.jpg", alt: "A" },
+      { src: "/b.webm", alt: "B" },
+    ];
+    expect(getPrimaryImage(images)).toBe(images[0]);
+  });
+
+  it("returns undefined when there are only videos", () => {
+    expect(getPrimaryImage([{ src: "/a.MP4" }, { src: "/b.mov" }])).toBeUndefined();
+  });
+
+  it("returns undefined for an empty or missing list", () => {
+    expect(getPrimaryImage([])).toBeUndefined();
+    expect(getPrimaryImage(undefined)).toBeUndefined();
   });
 });

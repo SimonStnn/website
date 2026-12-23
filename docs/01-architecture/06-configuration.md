@@ -49,7 +49,8 @@ All configuration files live at the project root. This document provides a compl
 
 ### Complete Configuration
 
-```1:37:/workspaces/website/next.config.ts
+```typescript
+// next.config.ts
 import type { NextConfig } from "next";
 import bundleAnalyzer from "@next/bundle-analyzer";
 
@@ -69,6 +70,16 @@ const commonDomains = [
 const domains = ["localhost", siteUrlDomain, ...commonDomains];
 
 const nextConfig: NextConfig = {
+  outputFileTracingExcludes: {
+    "*": ["public/**"],
+  },
+  // The banner route reads these at request time, so keep them in the server trace.
+  outputFileTracingIncludes: {
+    "/api/github-banner.svg": [
+      "./public/fonts/domine-latin.woff2",
+      "./public/images/github-banner-portrait.webp",
+    ],
+  },
   images: {
     remotePatterns: domains.map((domain) => ({
       protocol: "https",
@@ -79,6 +90,32 @@ const nextConfig: NextConfig = {
   },
   // For Docker deployment - creates a standalone build
   output: "standalone",
+  poweredByHeader: false,
+  async headers() {
+    // No Content-Security-Policy here on purpose: GTM/GA/Vercel and inline scripts need a
+    // dedicated policy. Routes that set their own CSP (e.g. /api/github-banner.svg) keep it.
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
+  // async redirects() {
+  //   return [
+  //     {
+  //       source: "/resume",
+  //       destination: "/download/resume.pdf",
+  //       permanent: true,
+  //     },
+  //   ];
+  // },
 };
 
 const withBundleAnalyzer = bundleAnalyzer({
@@ -127,6 +164,26 @@ output: "standalone";
 - Copies only production dependencies
 - Creates a minimal Node.js server
 - Reduces Docker image size
+
+#### Output File Tracing
+
+`outputFileTracingExcludes` keeps `public/**` out of the standalone server trace (the
+`Dockerfile` copies `public/` separately). `outputFileTracingIncludes` adds the font and
+portrait image that `/api/github-banner.svg` reads at request time.
+
+#### Security Headers
+
+`poweredByHeader: false` removes the `X-Powered-By` header. `headers()` adds to every route:
+
+| Header                      | Value                                      |
+| --------------------------- | ------------------------------------------ |
+| `X-Content-Type-Options`    | `nosniff`                                  |
+| `X-Frame-Options`           | `DENY`                                     |
+| `Referrer-Policy`           | `strict-origin-when-cross-origin`          |
+| `Strict-Transport-Security` | `max-age=63072000`                         |
+| `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` |
+
+There is no global Content-Security-Policy (see the comment in `next.config.ts`).
 
 #### Bundle Analyzer
 
@@ -649,102 +706,53 @@ npm test -- --coverage      # With coverage report
 
 ### Scripts
 
-```14:26:/workspaces/website/package.json
+```json
   "scripts": {
-    "dev": "next dev --turbopack",
+    "dev": "next dev",
     "build": "next build",
-    "build:analyze": "ANALYZE=true next build",
+    "postbuild": "tsx scripts/generate-resume-pdf.ts",
+    "build:analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ci:check": "npm run lint && npm run format:check",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json",
+    "ci:check": "npm run lint && npm run format:check && npm run typecheck",
     "test": "jest",
     "test:watch": "jest --watch",
     "prepare": "husky"
   },
 ```
 
-| Script          | Purpose                                 |
-| --------------- | --------------------------------------- |
-| `dev`           | Start development server with Turbopack |
-| `build`         | Build production bundle                 |
-| `build:analyze` | Build with bundle analyzer              |
-| `start`         | Start production server                 |
-| `lint`          | Run ESLint checks                       |
-| `format`        | Format all files with Prettier          |
-| `format:check`  | Check if files are formatted            |
-| `ci:check`      | Run all CI checks (lint + format)       |
-| `test`          | Run Jest tests                          |
-| `test:watch`    | Run tests in watch mode                 |
-| `prepare`       | Setup Husky git hooks                   |
+| Script          | Purpose                              |
+| --------------- | ------------------------------------ |
+| `dev`           | Start development server (Turbopack) |
+| `build`         | Build production bundle              |
+| `build:analyze` | Build with bundle analyzer           |
+| `start`         | Start production server              |
+| `lint`          | Run ESLint checks                    |
+| `format`        | Format all files with Prettier       |
+| `format:check`  | Check if files are formatted         |
+| `typecheck`     | Type-check app and tests             |
+| `ci:check`      | Run lint, format check and typecheck |
+| `test`          | Run Jest tests                       |
+| `test:watch`    | Run tests in watch mode              |
+| `prepare`       | Setup Husky git hooks                |
 
 ### Dependencies
 
-**Production Dependencies:**
+See `package.json` for the exact versions. Main dependencies:
 
-```27:46:/workspaces/website/package.json
-  "dependencies": {
-    "@radix-ui/react-dialog": "^1.1.14",
-    "@radix-ui/react-dropdown-menu": "^2.1.15",
-    "@radix-ui/react-navigation-menu": "^1.2.13",
-    "@radix-ui/react-separator": "^1.1.7",
-    "@radix-ui/react-slot": "^1.2.3",
-    "@radix-ui/react-tabs": "^1.1.12",
-    "@radix-ui/react-tooltip": "^1.2.7",
-    "@tanstack/react-table": "^8.21.3",
-    "@vercel/analytics": "^1.6.1",
-    "@vercel/speed-insights": "^1.3.1",
-    "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "embla-carousel-react": "^8.6.0",
-    "lucide-react": "^0.513.0",
-    "next": "^15.5.9",
-    "next-themes": "^0.4.6",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "tailwind-merge": "^3.3.0"
-  },
-```
+- **Next.js 16**, **React 19** - framework and UI library
+- **Tailwind CSS 4**, **Radix UI** / shadcn/ui - styling and accessible primitives
+- **gray-matter**, **remark** / **rehype** - Markdown content parsing and rendering
+- **three** + **@react-three/fiber** - animated hero background (loaded lazily)
+- **@tanstack/react-table** - skills table
+- **embla-carousel-react** - project media carousel
+- **next-themes**, **lucide-react**, **Vercel Analytics / Speed Insights**
 
-**Key Dependencies:**
-
-- **Next.js 15** - Framework
-- **React 19** - UI library
-- **Radix UI** - Accessible primitives
-- **@tanstack/react-table** - Data tables
-- **Vercel Analytics** - Analytics tracking
-- **next-themes** - Theme management
-- **Lucide React** - Icon library
-
-**Development Dependencies:**
-
-```48:71:/workspaces/website/package.json
-  "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@next/bundle-analyzer": "^16.1.3",
-    "@tailwindcss/postcss": "^4",
-    "@testing-library/jest-dom": "^6.9.1",
-    "@testing-library/react": "^16.3.1",
-    "@testing-library/user-event": "^14.6.1",
-    "@types/jest": "^30.0.0",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "15.3.3",
-    "eslint-config-prettier": "^10.1.5",
-    "husky": "^9.1.7",
-    "jest": "^30.2.0",
-    "jest-environment-jsdom": "^30.2.0",
-    "lint-staged": "^16.1.0",
-    "prettier": "^3.5.3",
-    "prettier-plugin-tailwindcss": "^0.6.12",
-    "tailwindcss": "^4",
-    "tw-animate-css": "^1.3.4",
-    "typescript": "^5"
-  }
-```
+Development: TypeScript 6, ESLint 9 + Prettier, Jest 30 with jsdom and Testing Library,
+Husky + lint-staged, Puppeteer (+ `@sparticuz/chromium` in CI) and `tsx` for the resume PDF.
 
 ### Lint-Staged Configuration
 
@@ -783,20 +791,24 @@ npm test -- --coverage      # With coverage report
 3. Copy standalone output
 4. Run production server
 
+**`NEXT_PUBLIC_*` in Docker builds:** these values are inlined into the client bundle at build time. `.env` is excluded from the build context by `.dockerignore` (so server secrets are not baked into the image); instead the `Dockerfile` builder stage declares `ARG`/`ENV` for each `NEXT_PUBLIC_*` variable and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). Empty values fall back to the defaults in `lib/config.ts`.
+
 ### docker-compose.yml
 
-**Purpose:** Orchestrate development and production containers.
+**Purpose:** Run the production website and the documentation site as containers.
 
 **Services:**
 
-- `website-dev` - Development server with hot reload
-- `website-prod` - Production server with standalone build
+- `website` - Production Next.js server (standalone build), port 3000
+- `docs` - MkDocs documentation site (`config/mkdocs/Dockerfile`), port 8000
+
+For development with hot reload, use `npm run dev` (or the dev container) instead of Docker Compose.
 
 **Usage:**
 
 ```bash
-docker-compose up website-dev   # Development
-docker-compose up website-prod  # Production
+docker compose up -d website   # Website on http://localhost:3000
+docker compose up -d docs      # Documentation on http://localhost:8000
 ```
 
 ---

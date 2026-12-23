@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Domine, Geist_Mono } from "next/font/google";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { ContactDialogProvider } from "@/components/contact-dialog";
@@ -8,23 +8,27 @@ import Analytics from "@/components/meta/analytics";
 import { PersonJsonLd } from "@/components/meta/structured-data";
 import { ThemeProvider } from "next-themes";
 import { siteConfig } from "@/lib/config";
+import { defaultOgImage, siteName } from "@/lib/metadata";
 import { ConsentProvider } from "@/components/consent/ConsentProvider";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// Self-hosted at build time by next/font (no render-blocking request to Google Fonts).
+const domine = Domine({
+  variable: "--font-domine",
   subsets: ["latin"],
 });
 
+// Only used for code blocks: don't preload it on every page.
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    template: `%s | Simon Stijnen`,
+    template: `%s | ${siteConfig.name}`,
     default: `${siteConfig.author.name}`,
   },
   description: siteConfig.description,
@@ -51,23 +55,16 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     url: siteConfig.url,
-    siteName: "Software Engineer & AI Portfolio",
+    siteName,
     title: `${siteConfig.name} | Software Engineer & AI`,
     description: siteConfig.description,
-    images: [
-      {
-        url: "/images/profile-meta.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Simon Stijnen - Software Engineer & AI Specialist",
-      },
-    ],
+    images: [defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
     title: `Software Engineer & AI | ${siteConfig.name}`,
     description: siteConfig.description,
-    images: ["/images/profile-meta.jpg"],
+    images: [defaultOgImage.url],
   },
   manifest: "/site.webmanifest",
   verification: {
@@ -86,7 +83,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="scroll-smooth"
+      className={`${domine.variable} ${geistMono.variable} scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -112,7 +109,7 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} selection:bg-primary/80 selection:text-accent flex min-h-screen flex-col antialiased`}
+        className={`selection:bg-primary/80 selection:text-accent flex min-h-screen flex-col antialiased`}
       >
         <ConsentProvider>
           <Analytics />

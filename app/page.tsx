@@ -1,18 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { getFeaturedProjects } from "@/lib/projects";
 import { getAchievements } from "@/lib/achievements";
 import { Button } from "@/components/ui/button";
 import ResumeDownloadButton from "@/components/cv/resume-download-button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+import { ContactButton } from "@/components/contact-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import ProjectCard from "@/components/project-card";
@@ -27,10 +20,14 @@ import { SkillsDataTable } from "@/components/skills-data-table";
 import { siteConfig } from "@/lib/config";
 import { getSkills } from "@/lib/skills";
 import { Separator } from "@/components/ui/separator";
-import Beams from "@/components/Beams";
+import { BeamsBackground } from "@/components/beams-background";
 import ShinyText from "@/components/ShinyText";
 import { workExperience, education } from "@/lib/data/experience";
 import { softSkills } from "@/lib/data/resume";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default async function Home() {
   const projects = await getFeaturedProjects();
@@ -40,32 +37,16 @@ export default async function Home() {
   return (
     <div className="relative flex min-h-screen flex-col">
       {/* Hero Section */}
-      <div
-        style={{
-          width: "100%",
-          height: "600px",
-          position: "absolute",
-          top: 0,
-          left: 0,
-          zIndex: -20,
-          maskImage: `linear-gradient(to bottom, 
-            rgba(0,0,0,1) 0%,
-            rgba(0,0,0,1) 40%,
-            rgba(0,0,0,0) 100%
-            )`,
-        }}
-      >
-        <Beams
-          beamWidth={3}
-          beamHeight={30}
-          beamNumber={20}
-          lightColor="#ffffff"
-          speed={2}
-          noiseIntensity={1}
-          scale={0.2}
-          rotation={26}
-        />
-      </div>
+      <BeamsBackground
+        beamWidth={3}
+        beamHeight={30}
+        beamNumber={20}
+        lightColor="#ffffff"
+        speed={2}
+        noiseIntensity={1}
+        scale={0.2}
+        rotation={26}
+      />
       <div className="container mx-auto flex flex-col justify-center gap-4 px-6 py-10 md:flex-row md:items-center md:gap-12 lg:w-4/5">
         <aside className="">
           <div
@@ -154,50 +135,9 @@ export default async function Home() {
             <Button asChild size="lg" className="font-bold">
               <a href="#projects">View My Work</a>
             </Button>
-            <Dialog>
-              <DialogTrigger asChild>
-                <Button variant="secondary" size="lg" className="font-bold">
-                  Contact Me
-                </Button>
-              </DialogTrigger>
-              <DialogContent className="max-w-md">
-                <DialogHeader>
-                  <DialogTitle>Get in touch</DialogTitle>
-                  <DialogDescription>
-                    I&apos;m happy to discuss projects, collaboration or internships.
-                  </DialogDescription>
-                </DialogHeader>
-                <div className="mt-2 space-y-3">
-                  <div>
-                    <strong>Email:</strong>{" "}
-                    <Link
-                      className="text-primary underline"
-                      href={`mailto:${siteConfig.author.email}`}
-                    >
-                      {siteConfig.author.email}
-                    </Link>
-                  </div>
-                  <div>
-                    <strong>LinkedIn:</strong>{" "}
-                    <Link
-                      className="text-primary underline"
-                      href={siteConfig.social.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {siteConfig.social.linkedin}
-                    </Link>
-                  </div>
-                </div>
-                <DialogFooter>
-                  <div className="flex w-full justify-end gap-2">
-                    <Button asChild>
-                      <Link href={`mailto:${siteConfig.author.email}`}>Email me</Link>
-                    </Button>
-                  </div>
-                </DialogFooter>
-              </DialogContent>
-            </Dialog>
+            <ContactButton variant="secondary" size="lg" className="font-bold">
+              Contact Me
+            </ContactButton>
             <ResumeDownloadButton />
           </div>
         </section>
@@ -244,11 +184,9 @@ export default async function Home() {
             ))}
           </div>
           <div className="mt-12 text-center">
-            <Link href="/projects">
-              <Button variant="secondary" size="lg" className="w-full max-w-xl">
-                View All Projects
-              </Button>
-            </Link>
+            <Button asChild variant="secondary" size="lg" className="w-full max-w-xl">
+              <Link href="/projects">View All Projects</Link>
+            </Button>
           </div>
         </div>
       </section>

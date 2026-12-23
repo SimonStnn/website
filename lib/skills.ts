@@ -1,9 +1,13 @@
-import { getProjects, Project } from "@/lib/projects";
+import { getProjects } from "@/lib/projects";
+import type { Project } from "@/lib/projects";
+
+/** Minimal project info a skill needs; keeps markdown/HTML out of client payloads. */
+export type SkillProject = Pick<Project, "slug" | "title" | "order">;
 
 export interface Skill {
   id: string;
   name: string;
-  projects: Project[];
+  projects: SkillProject[];
 }
 
 export function generateSkillId(skillName: string): string {
@@ -22,21 +26,27 @@ export async function getSkills(): Promise<Skill[]> {
   const skillsMap = new Map<string, Skill>();
 
   projects.forEach((project) => {
+    const skillProject: SkillProject = {
+      slug: project.slug,
+      title: project.title,
+      order: project.order,
+    };
+
     project.technologies.forEach((tech) => {
       const skillId = generateSkillId(tech);
 
       if (skillsMap.has(skillId)) {
         // Add project to existing skill
         const existingSkill = skillsMap.get(skillId)!;
-        if (!existingSkill.projects.includes(project)) {
-          existingSkill.projects.push(project);
+        if (!existingSkill.projects.some((p) => p.slug === project.slug)) {
+          existingSkill.projects.push(skillProject);
         }
       } else {
         // Create new skill
         skillsMap.set(skillId, {
           id: skillId,
           name: tech,
-          projects: [project],
+          projects: [skillProject],
         });
       }
     });
@@ -47,14 +57,3 @@ export async function getSkills(): Promise<Skill[]> {
     return a.name.localeCompare(b.name);
   });
 }
-
-// export async function getSkillsForProject(projectName: string): Promise<Skill[]> {
-//   const skills = await getSkills();
-//   return skills.filter((skill) => skill.projects.includes(projectName));
-// }
-
-// export async function getAllProjects(): Promise<string[]> {
-//   const skills = await getSkills();
-//   const allProjects = skills.flatMap((skill) => skill.projects);
-//   return Array.from(new Set(allProjects));
-// }

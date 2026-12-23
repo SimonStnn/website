@@ -888,7 +888,7 @@ jq -r '.link' content/achievements/my-achievement.json
 
 ## See Also
 
-- [JSON Schema Reference](./02-json-schema.md) - Complete achievement schema
+- [Content Schema Reference](./02-json-schema.md) - Complete achievement schema
 - [TypeScript Interfaces](./03-typescript-interfaces.md) - Achievement interface details
 - [Image Handling Guide](./08-image-handling.md) - Logo optimization
 - [Data Fetching API](./04-data-fetching.md) - How achievements are loaded

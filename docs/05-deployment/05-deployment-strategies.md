@@ -871,7 +871,7 @@ graph LR
     style C fill:#e74c3c,color:#fff
 ```
 
-**Note:** Next.js 15 with App Router is not fully compatible with AWS Lambda. Consider using [OpenNext](https://open-next.js.org/) or AWS Amplify for better Next.js support.
+**Note:** Next.js 16 with App Router is not fully compatible with AWS Lambda. Consider using [OpenNext](https://open-next.js.org/) or AWS Amplify for better Next.js support.
 
 ---
 

@@ -343,7 +343,7 @@ export default nextConfig;
 
 ### Custom Headers
 
-**Add security headers:**
+`next.config.ts` already sets `poweredByHeader: false` and a set of security headers (see [Configuration Reference](../01-architecture/06-configuration.md#security-headers)). Generic example:
 
 ```typescript
 const nextConfig: NextConfig = {
@@ -552,7 +552,7 @@ npm run build
 **Output should show:**
 
 ```
-▲ Next.js 15.5.9
+▲ Next.js 16.4.6
 Creating an optimized production build ...
 ✓ Compiled successfully
 ```

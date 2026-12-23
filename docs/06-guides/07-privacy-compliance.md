@@ -2,7 +2,9 @@
 
 **Navigation:** [Home](../index.md) → [Guides](./index.md) → Privacy & Compliance
 
-This guide explains the legal framework for analytics on this site and how the consent system satisfies EU requirements.
+This guide explains the legal framework for analytics on this site and how the consent system is meant to satisfy EU requirements.
+
+> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4, GTM, Vercel Analytics and Speed Insights whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
 
 ## Table of Contents
 
@@ -45,7 +47,7 @@ All four analytics tools on this site require consent:
 
 - **ConsentProvider** wraps the entire app and tracks consent state (`null / 'accepted' / 'declined'`) in `localStorage`
 - **CookieBanner** appears on first visit and shows equal-prominence Accept / Decline buttons
-- **Analytics component** is consent-gated: returns `null` until consent is `'accepted'`; scripts are never in the initial HTML
+- **Analytics component** is **not** consent-gated yet: it renders whenever the GA and GTM IDs are set outside development (known issue above)
 - **CookieSettingsButton** in the footer lets users change their preference at any time
 - **Privacy policy** at `/privacy` covers all GDPR-required disclosures
 

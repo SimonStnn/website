@@ -1,7 +1,8 @@
 import { ProjectJsonLd, BreadcrumbJsonLd } from "@/components/meta/structured-data";
 import { siteConfig } from "@/lib/config";
 import type { ProjectImage } from "@/lib/projects";
-import { isVideoFile } from "@/lib/utils";
+import { defaultOgImage } from "@/lib/metadata";
+import { getPrimaryImage } from "@/lib/utils";
 
 interface ProjectStructuredDataProps {
   title: string;
@@ -19,16 +20,9 @@ export default function ProjectStructuredData({
   images,
 }: ProjectStructuredDataProps) {
   const domain = siteConfig.url;
-  const firstImage = images?.find((image) => {
-    const src = typeof image === "string" ? image : image.src;
-    return !isVideoFile(src);
-  });
-  const imageSrc = firstImage
-    ? typeof firstImage === "string"
-      ? firstImage
-      : firstImage.src
-    : `/images/projects/${slug}.jpg`;
-  const imagePath = `${domain}${imageSrc}`;
+  // Same image as the page’s og:image. new URL keeps absolute (external) sources intact.
+  const imageSrc = getPrimaryImage(images)?.src ?? defaultOgImage.url;
+  const imagePath = new URL(imageSrc, domain).toString();
 
   return (
     <>

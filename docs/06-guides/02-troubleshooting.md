@@ -115,7 +115,7 @@ sudo sysctl -p
 
 ```bash
 npm run dev
-# Uses --turbopack flag by default
+# Runs plain `next dev`; Turbopack is the default bundler in Next.js 16
 ```
 
 3. **Check for TypeScript errors:**
@@ -337,7 +337,7 @@ export async function generateStaticParams() {
 **Symptoms:**
 
 ```bash
-docker-compose up website-prod
+docker compose up website
 # Error: failed to solve with frontend dockerfile.v0
 ```
 
@@ -364,7 +364,7 @@ CMD ["npm", "start"]
 ```yaml
 version: "3.8"
 services:
-  website-prod:
+  website:
     build:
       context: .
       dockerfile: Dockerfile
@@ -377,8 +377,8 @@ services:
 3. **Rebuild without cache:**
 
 ```bash
-docker-compose build --no-cache website-prod
-docker-compose up website-prod
+docker compose build --no-cache website
+docker compose up website
 ```
 
 ### Issue: Deployed site shows 404 errors
@@ -402,7 +402,7 @@ const nextConfig = {
 2. **Verify file structure in build:**
 
 ```bash
-docker-compose exec website-prod ls -la /app/.next/standalone
+docker compose exec website ls -la /app/.next/standalone
 ```
 
 3. **Check server configuration** - Ensure all routes are handled by Next.js
@@ -431,14 +431,14 @@ SITE_URL="https://example.com"
 ```bash
 npm run build
 # or
-docker-compose build website-prod
+docker compose build website
 ```
 
 3. **Verify in Docker Compose:**
 
 ```yaml
 services:
-  website-prod:
+  website:
     environment:
       - NEXT_PUBLIC_SITE_URL=https://example.com
       - NODE_ENV=production
@@ -450,38 +450,22 @@ services:
 
 **Symptoms:**
 
-- Created `my-project.json`
+- Created `my-project.md`
 - Project doesn't appear on `/projects` page
 
 **Checklist:**
 
-1. **File location correct?**
+1. **File location and extension correct?** Only `*.md` files are read.
 
 ```bash
-content/projects/my-project.json  # ✅ Correct
-content/my-project.json          # ❌ Wrong location
+content/projects/my-project.md    # ✅ Correct
+content/projects/my-project.json  # ❌ Ignored (wrong extension)
+content/my-project.md             # ❌ Wrong location
 ```
 
-2. **Valid JSON?**
+2. **Valid frontmatter with a `title`?** Files with invalid YAML or a missing `title` are skipped and an error is logged in the dev server / build output (see [Frontmatter parsing errors](#issue-frontmatter-parsing-errors)).
 
-```bash
-# Test JSON validity
-cat content/projects/my-project.json | jq .
-```
-
-3. **Required fields present?**
-
-```json
-{
-  "title": "Project Title",
-  "shortDescription": "Brief description",
-  "description": "Long description",
-  "technologies": ["Next.js"],
-  "images": []
-}
-```
-
-4. **Restart development server:**
+3. **Restart development server:**
 
 ```bash
 # Stop server (Ctrl+C)
@@ -497,17 +481,12 @@ npm run dev
 
 **Solution:**
 
-1. **Check image path:**
+1. **Check image path** in the frontmatter:
 
-```json
-{
-  "images": [
-    {
-      "src": "/images/projects/my-project/screenshot.jpg",
-      "alt": "Screenshot description"
-    }
-  ]
-}
+```yaml
+images:
+  - src: /images/projects/my-project/screenshot.jpg
+    alt: "Screenshot description"
 ```
 
 2. **Verify file exists:**
@@ -532,22 +511,16 @@ chmod 644 public/images/projects/my-project/*.jpg
 
 **Symptoms:**
 
-- Set `"order": 1` but project appears in wrong position
+- Set `order: 1` but project appears in wrong position
 
 **Solution:**
 
 1. **Check order values:**
 
-```json
-// Featured projects: order 1-6
-{
-  "order": 1  // Will appear first
-}
-
-// Non-featured projects: no order field or order > 6
-{
-  // No order field - sorted alphabetically
-}
+```yaml
+# Featured projects: order 1-6
+order: 1 # Will appear first
+# Non-featured projects: no order field (sorted alphabetically) or order > 6
 ```
 
 2. **Verify in code:**
@@ -788,53 +761,22 @@ const secret = process.env.SECRET_KEY; // Undefined!
 
 ## Database/Content Issues
 
-### Issue: JSON parsing errors
+### Issue: Frontmatter parsing errors
 
-**Symptoms:**
+**Symptoms:** a project is missing from the site and the dev server or build log shows one of:
 
 ```bash
-Error parsing JSON for project my-project
+Error reading or parsing markdown for project my-project
+Missing or invalid 'title' field for project my-project
 ```
+
+`getProjects()` in `lib/projects.ts` logs the error and skips the file; the build does not fail.
 
 **Solution:**
 
-1. **Validate JSON:**
-
-```bash
-cat content/projects/my-project.json | jq .
-# Should output formatted JSON or show error
-```
-
-2. **Common JSON mistakes:**
-
-```json
-// ❌ BAD: Trailing comma
-{
-  "title": "Project",
-  "technologies": ["React"],
-}
-
-// ✅ GOOD: No trailing comma
-{
-  "title": "Project",
-  "technologies": ["React"]
-}
-
-// ❌ BAD: Single quotes
-{
-  'title': 'Project'
-}
-
-// ✅ GOOD: Double quotes
-{
-  "title": "Project"
-}
-```
-
-3. **Use a JSON validator:**
-
-- Online: [jsonlint.com](https://jsonlint.com)
-- Editor: Install JSON validation extension
+1. Check that the frontmatter starts and ends with a `---` line and is valid YAML (watch indentation in `images` and quote values that contain `:`).
+2. Make sure `title` is a non-empty string.
+3. Compare with `content/projects/project.md.template` and see [Adding Projects](../03-content/06-adding-projects.md).
 
 ## Getting More Help
 

@@ -23,7 +23,7 @@ Before contributing, ensure you have:
 
 - Node.js 20+ installed
 - Git configured with your credentials
-- Familiarity with TypeScript, React, and Next.js 15
+- Familiarity with TypeScript, React, and Next.js 16
 - Understanding of the project architecture (see [Architecture Guide](../01-architecture/01-overview.md))
 
 ### Initial Setup
@@ -75,10 +75,10 @@ Visit `http://localhost:3000` to see the site running locally.
 
 Key directories to familiarize yourself with:
 
-- `app/` - Next.js 15 app router pages and layouts
+- `app/` - Next.js 16 app router pages and layouts
 - `components/` - React components (UI and business logic)
 - `lib/` - Data access functions and utilities
-- `content/` - JSON data for projects and achievements
+- `content/` - Markdown files for projects, JSON files for achievements
 - `public/` - Static assets (images, PDFs, etc.)
 - `middleware/` - Next.js middleware (webhook tracking)
 - `docs/` - Project documentation
@@ -148,25 +148,7 @@ export function generateSkillId(skillName: string): string {
 
 **Adding a new project:**
 
-1. Create JSON file in `content/projects/`:
-
-```json
-{
-  "title": "My New Project",
-  "shortDescription": "A brief one-line description",
-  "description": "A longer, detailed description explaining what the project does, the problem it solves, and technical highlights.",
-  "technologies": ["Next.js", "TypeScript", "Tailwind CSS"],
-  "images": [
-    {
-      "src": "/images/projects/my-project/screenshot.jpg",
-      "alt": "Screenshot showing the main dashboard"
-    }
-  ],
-  "demoUrl": "https://demo.example.com",
-  "githubUrl": "https://github.com/username/repo",
-  "order": 7
-}
-```
+1. Copy `content/projects/project.md.template` to `content/projects/my-project.md` and fill in the YAML frontmatter (`title` is required) and the Markdown body. See [Adding Projects](../03-content/06-adding-projects.md).
 
 2. Add images to `public/images/projects/my-project/`
 
@@ -289,7 +271,7 @@ import { cn } from '@/lib/utils';
 - **Components** - PascalCase: `ProjectCard.tsx`
 - **Utilities** - camelCase: `utils.ts`, `config.ts`
 - **Pages** - kebab-case: `[slug]/page.tsx`
-- **Content** - kebab-case: `my-project.json`
+- **Content** - kebab-case: `my-project.md` (projects), `my-achievement.json` (achievements)
 
 ## Git Workflow
 
@@ -464,12 +446,10 @@ Include practical examples in documentation:
 ```markdown
 ## Adding a New Project
 
-1. Create `my-project.json` in `content/projects/`:
+1. Copy `content/projects/project.md.template` to `content/projects/my-project.md` and set the frontmatter:
 
-\`\`\`json
-{
-"title": "My Project"
-}
+\`\`\`yaml
+title: "My Project"
 \`\`\`
 
 2. Add images to `public/images/projects/my-project/`

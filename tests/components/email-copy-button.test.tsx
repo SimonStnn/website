@@ -1,11 +1,12 @@
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
+import type { MockProps } from "@/tests/fixtures/mock-props";
 import { EmailCopyButton } from "@/components/email-copy-button";
 import { siteConfig } from "@/lib/config";
 
 // Mock clipboard API
 Object.assign(navigator, {
   clipboard: {
-    writeText: jest.fn(),
+    writeText: jest.fn().mockResolvedValue(undefined),
   },
 });
 
@@ -17,9 +18,16 @@ jest.mock("@/components/ui/button", () => ({
     className,
     size,
     variant,
-  }: Record<string, unknown>) {
+    "aria-label": ariaLabel,
+  }: MockProps) {
     return (
-      <button onClick={onClick} className={className} data-size={size} data-variant={variant}>
+      <button
+        onClick={onClick}
+        className={className}
+        aria-label={ariaLabel}
+        data-size={size}
+        data-variant={variant}
+      >
         {children}
       </button>
     );
@@ -27,13 +35,13 @@ jest.mock("@/components/ui/button", () => ({
 }));
 
 jest.mock("@/components/ui/tooltip", () => ({
-  Tooltip: function Tooltip({ children }: Record<string, unknown>) {
+  Tooltip: function Tooltip({ children }: MockProps) {
     return <div>{children}</div>;
   },
-  TooltipTrigger: function TooltipTrigger({ children }: Record<string, unknown>) {
+  TooltipTrigger: function TooltipTrigger({ children }: MockProps) {
     return <div>{children}</div>;
   },
-  TooltipContent: function TooltipContent({ children }: Record<string, unknown>) {
+  TooltipContent: function TooltipContent({ children }: MockProps) {
     return <div>{children}</div>;
   },
 }));
@@ -45,6 +53,20 @@ jest.mock("lucide-react", () => ({
 describe("EmailCopyButton", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    (navigator.clipboard.writeText as jest.Mock).mockResolvedValue(undefined);
+  });
+
+  // Timer spies are restored here (before real timers come back) so a failing test cannot leak them.
+  const timerSpies: jest.SpyInstance[] = [];
+
+  afterEach(() => {
+    timerSpies.splice(0).forEach((spy) => spy.mockRestore());
+    jest.useRealTimers();
+  });
+
+  it("has an accessible name", () => {
+    render(<EmailCopyButton />);
+    expect(screen.getByRole("button", { name: "Copy email address" })).toBeInTheDocument();
   });
 
   it("renders copy icon", () => {
@@ -64,6 +86,39 @@ describe("EmailCopyButton", () => {
     fireEvent.click(button);
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(siteConfig.author.email);
+    await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
+  });
+
+  it("shows an error message and no success when the clipboard write fails", async () => {
+    (navigator.clipboard.writeText as jest.Mock).mockRejectedValueOnce(new Error("denied"));
+    render(<EmailCopyButton />);
+
+    fireEvent.click(screen.getByRole("button"));
+
+    await waitFor(() => {
+      expect(screen.getByText("Copy failed")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("Email Copied!")).not.toBeInTheDocument();
+  });
+
+  it("clears the pending reset timeout on unmount", async () => {
+    jest.useFakeTimers();
+    timerSpies.push(jest.spyOn(global, "setTimeout"), jest.spyOn(global, "clearTimeout"));
+    const [setSpy, clearSpy] = timerSpies;
+    const { unmount } = render(<EmailCopyButton />);
+
+    fireEvent.click(screen.getByRole("button"));
+    await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
+
+    // waitFor schedules and clears its own timers, so look up the component's 2 s reset timer.
+    const resetCall = setSpy.mock.calls.findIndex(([, delay]) => delay === 2000);
+    expect(resetCall).toBeGreaterThanOrEqual(0);
+    const resetTimerId = setSpy.mock.results[resetCall].value;
+    expect(clearSpy).not.toHaveBeenCalledWith(resetTimerId);
+
+    unmount();
+    expect(clearSpy).toHaveBeenCalledWith(resetTimerId);
+    expect(jest.getTimerCount()).toBe(0);
   });
 
   it("changes tooltip to 'Email Copied!' after click", async () => {
@@ -95,8 +150,6 @@ describe("EmailCopyButton", () => {
     await waitFor(() => {
       expect(screen.getByText("Copy Email")).toBeInTheDocument();
     });
-
-    jest.useRealTimers();
   });
 
   it("applies custom className", () => {

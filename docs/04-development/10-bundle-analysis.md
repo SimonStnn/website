@@ -110,7 +110,7 @@ npm run build:analyze
 **Terminal output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
 
    Creating an optimized production build ...
  ✓ Compiled successfully

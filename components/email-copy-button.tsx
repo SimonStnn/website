@@ -5,32 +5,57 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Copy } from "lucide-react";
 import { siteConfig } from "@/lib/config";
-import { cn } from "@/lib/utils";
 
 interface EmailCopyButtonProps {
   className?: string;
 }
 
-export function EmailCopyButton({ className }: EmailCopyButtonProps) {
-  const [tooltipContent, setTooltipContent] = React.useState("Copy Email");
+const DEFAULT_TOOLTIP = "Copy Email";
+const RESET_DELAY_MS = 2000;
 
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(siteConfig.author.email);
-    setTooltipContent("Email Copied!");
-    setTimeout(() => {
-      setTooltipContent("Copy Email");
-    }, 2000); // Reset tooltip after 2 seconds
+export function EmailCopyButton({ className }: EmailCopyButtonProps) {
+  const [tooltipContent, setTooltipContent] = React.useState(DEFAULT_TOOLTIP);
+  const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
+    };
+  }, []);
+
+  const showTemporaryTooltip = (message: string) => {
+    setTooltipContent(message);
+    if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
+    resetTimeoutRef.current = setTimeout(() => {
+      setTooltipContent(DEFAULT_TOOLTIP);
+      resetTimeoutRef.current = null;
+    }, RESET_DELAY_MS);
+  };
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(siteConfig.author.email);
+      showTemporaryTooltip("Email Copied!");
+    } catch {
+      showTemporaryTooltip("Copy failed");
+    }
   };
 
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button size="icon" variant="ghost" onClick={handleCopyEmail} className={cn("", className)}>
-          <Copy className="size-4" />
+        <Button
+          size="icon"
+          variant="ghost"
+          onClick={handleCopyEmail}
+          aria-label="Copy email address"
+          className={className}
+        >
+          <Copy className="size-4" aria-hidden="true" />
         </Button>
       </TooltipTrigger>
       <TooltipContent>
-        <p>{tooltipContent}</p>
+        <p aria-live="polite">{tooltipContent}</p>
       </TooltipContent>
     </Tooltip>
   );

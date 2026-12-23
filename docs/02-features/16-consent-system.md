@@ -2,7 +2,9 @@
 
 **Navigation:** [Home](../index.md) → [Features & Components](./01-components-overview.md) → Consent System
 
-The consent system implements GDPR and ePrivacy Directive compliance for all analytics. No tracking scripts load until the user explicitly accepts via the cookie banner.
+The consent system asks visitors for cookie consent and stores their choice. It is meant to gate all analytics for GDPR and ePrivacy Directive compliance, but the analytics component does not use the stored choice yet.
+
+> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4, GTM, Vercel Analytics and Speed Insights whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
 
 ## Table of Contents
 
@@ -17,7 +19,7 @@ The consent system implements GDPR and ePrivacy Directive compliance for all ana
 
 ```
 ConsentProvider (wraps entire app in layout.tsx)
-├── Analytics          ← renders scripts only when consent === 'accepted'
+├── Analytics          ← does NOT read consent yet (known issue)
 ├── ThemeProvider
 │   └── ...pages
 │       └── CookieBanner   ← visible only when consent === null
@@ -40,8 +42,8 @@ const { consent, accept, decline, reset } = useConsent();
 | Value        | Meaning                             |
 | ------------ | ----------------------------------- |
 | `null`       | No decision yet — banner is visible |
-| `'accepted'` | User accepted — analytics load      |
-| `'declined'` | User declined — analytics blocked   |
+| `'accepted'` | User accepted                       |
+| `'declined'` | User declined                       |
 
 **Reads** `localStorage` on mount (client-side only, safe for SSR). **Writes** on every `accept()`, `decline()`, or `reset()` call.
 
@@ -51,8 +53,11 @@ const { consent, accept, decline, reset } = useConsent();
 
 Fixed bottom bar, only renders when `consent === null`. Styled with existing Tailwind design tokens.
 
-- **Decline** button (outline): calls `decline()`, banner disappears, analytics stay blocked
-- **Accept** button (primary): calls `accept()`, banner disappears, analytics load immediately
+- **Decline** button (outline): calls `decline()` and the banner disappears
+- **Accept** button (primary): calls `accept()` and the banner disappears
+
+The choice is stored, but analytics does not act on it yet (see the known issue above).
+
 - Links to `/privacy` for the full privacy policy
 
 ## CookieSettingsButton
@@ -65,16 +70,20 @@ Placed in the footer's Navigate section. Calls `reset()`, which sets consent bac
 
 **File:** `components/meta/analytics.tsx`
 
-The `Analytics` component is a `'use client'` component that reads `useConsent()` and returns `null` unless `consent === 'accepted'`. When accepted, it renders:
+The `Analytics` component is a `'use client'` component. It returns `null` when `NEXT_PUBLIC_GA_ID` or `NEXT_PUBLIC_GTM_ID` is empty or when the app runs in development. Otherwise it renders:
 
-- Google Analytics 4 (`gtag.js`)
+- Google Analytics 4 (`gtag.js`, via `next/script` with `strategy="afterInteractive"`)
 - Google Tag Manager
 - Vercel Analytics
 - Vercel Speed Insights
 
-Because it returns `null` on the server (SSR) and during initial hydration, **no tracking scripts are ever sent in the HTML** before the user decides.
+There is no consent check (see the known issue at the top of this page).
+
+Intended behaviour once fixed: read `useConsent()` and render nothing unless `consent === 'accepted'`.
 
 ## How Consent Flows
+
+Intended flow. Today only the banner and the stored choice work this way; analytics ignores the choice (see the known issue above).
 
 ```
 User visits site

@@ -1,5 +1,11 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { Header } from "@/components/layout/header";
+import { mainNavigation } from "@/lib/navigation";
+
+const mockOpenContact = jest.fn();
+jest.mock("@/components/contact-dialog", () => ({
+  useContactDialog: () => ({ openContact: mockOpenContact }),
+}));
 
 // Mock the config
 jest.mock("@/lib/config", () => ({
@@ -44,5 +50,33 @@ describe("Header", () => {
     render(<Header />);
 
     expect(screen.getByRole("button", { name: "Toggle menu" })).toBeInTheDocument();
+  });
+
+  it("renders all top-level items from the shared navigation", () => {
+    render(<Header />);
+
+    for (const item of mainNavigation) {
+      expect(screen.getByText(item.label)).toBeInTheDocument();
+    }
+  });
+
+  it("opens the contact dialog from the desktop Contact item", () => {
+    mockOpenContact.mockClear();
+    render(<Header />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Contact" }));
+    expect(mockOpenContact).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens the contact dialog from the mobile menu and closes the menu", () => {
+    mockOpenContact.mockClear();
+    render(<Header />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Toggle menu" }));
+    const sheet = screen.getByRole("dialog");
+    fireEvent.click(within(sheet).getByRole("button", { name: "Contact" }));
+
+    expect(mockOpenContact).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

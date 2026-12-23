@@ -7,6 +7,8 @@ on:
 jobs:
   continuous-integration:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -17,6 +19,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+        env:
+          # On Linux the resume PDF (postbuild) uses @sparticuz/chromium,
+          # so puppeteer's own browser download is not needed
+          PUPPETEER_SKIP_DOWNLOAD: "true"
 
       - name: Run linter
         run: |
@@ -26,9 +32,17 @@ jobs:
         run: |
           npm run format:check
 
+      - name: Run type check
+        run: |
+          npm run typecheck
+
       - name: Run tests
         run: |
           npm test
+
+      - name: Build (incl. resume PDF generation)
+        run: |
+          npm run build
 
   build-and-push:
     needs: continuous-integration

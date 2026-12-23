@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { Footer } from "@/components/layout/footer";
+import { footerNavigation } from "@/lib/navigation";
 
 // Mock consent provider so CookieSettingsButton renders without a ConsentProvider wrapper
 jest.mock("@/components/consent/ConsentProvider", () => ({
@@ -65,5 +66,40 @@ describe("Footer", () => {
 
     expect(screen.getByText("Privacy")).toBeInTheDocument();
     expect(screen.getByText("Cookie Settings")).toBeInTheDocument();
+  });
+
+  it("renders every shared footer navigation link with its href", () => {
+    render(<Footer />);
+
+    for (const link of footerNavigation) {
+      expect(screen.getByRole("link", { name: link.label })).toHaveAttribute("href", link.href);
+    }
+  });
+
+  it("adds rel=noopener noreferrer to links that open in a new tab", () => {
+    render(<Footer />);
+
+    for (const name of ["Documentation", "Sitemap"]) {
+      const link = screen.getByRole("link", { name });
+      expect(link).toHaveAttribute("target", "_blank");
+      expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    }
+    expect(screen.getByRole("link", { name: "About" })).not.toHaveAttribute("target");
+  });
+
+  it("only has <li> elements as direct children of lists", () => {
+    const { container } = render(<Footer />);
+
+    container.querySelectorAll("ul").forEach((list) => {
+      Array.from(list.children).forEach((child) => expect(child.tagName).toBe("LI"));
+    });
+  });
+
+  it("does not open the mailto link in a new tab", () => {
+    render(<Footer />);
+
+    const email = screen.getByRole("link", { name: "Email" });
+    expect(email).toHaveAttribute("href", "mailto:test@example.com");
+    expect(email).not.toHaveAttribute("target");
   });
 });

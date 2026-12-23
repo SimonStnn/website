@@ -4,6 +4,9 @@ import fs from "fs";
 // Mock fs
 jest.mock("fs");
 const mockedFs = fs as jest.Mocked<typeof fs>;
+// readdirSync is overloaded (string[] | Dirent[]); the code under test only uses the string form.
+const mockReaddir = (names: string[]) =>
+  (mockedFs.readdirSync as unknown as jest.Mock<string[]>).mockReturnValue(names);
 
 describe("getAchievements", () => {
   beforeEach(() => {
@@ -20,7 +23,7 @@ describe("getAchievements", () => {
 
   it("reads and parses achievement JSON files", async () => {
     mockedFs.existsSync.mockReturnValue(true);
-    mockedFs.readdirSync.mockReturnValue(["ach1.json", "ach2.json"]);
+    mockReaddir(["ach1.json", "ach2.json"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(
         JSON.stringify({
@@ -53,7 +56,7 @@ describe("getAchievements", () => {
 
   it("sorts by order, then by date descending", async () => {
     mockedFs.existsSync.mockReturnValue(true);
-    mockedFs.readdirSync.mockReturnValue(["old.json", "ordered.json", "new.json"]);
+    mockReaddir(["old.json", "ordered.json", "new.json"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(
         JSON.stringify({ title: "Old", date: "2022-01-01", type: "certification" })
@@ -72,15 +75,44 @@ describe("getAchievements", () => {
 
   it("skips invalid JSON and logs errors", async () => {
     mockedFs.existsSync.mockReturnValue(true);
-    mockedFs.readdirSync.mockReturnValue(["valid.json", "invalid.json"]);
+    mockReaddir(["valid.json", "invalid.json"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(
         JSON.stringify({ title: "Valid", date: "2023-01-01", type: "certification" })
       )
       .mockReturnValueOnce("invalid");
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
 
     const achievements = await getAchievements();
 
     expect(achievements).toHaveLength(1);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Error parsing JSON for achievement invalid", {
+      error: expect.any(SyntaxError),
+      fileName: "invalid.json",
+    });
+  });
+
+  it.each([
+    ["an array", "[]"],
+    ["null", "null"],
+    ["a string", '"text"'],
+  ])("skips valid JSON that is %s and logs an invalid structure error", async (_, json) => {
+    mockedFs.existsSync.mockReturnValue(true);
+    mockReaddir(["valid.json", "wrong.json"]);
+    mockedFs.readFileSync
+      .mockReturnValueOnce(
+        JSON.stringify({ title: "Valid", date: "2023-01-01", type: "certification" })
+      )
+      .mockReturnValueOnce(json);
+    const error = jest.spyOn(console, "error").mockImplementationOnce(() => {});
+
+    const achievements = await getAchievements();
+
+    expect(achievements.map((a) => a.slug)).toEqual(["valid"]);
+    expect(error).toHaveBeenCalledTimes(1);
+    expect(error).toHaveBeenCalledWith("Invalid JSON structure for achievement wrong", {
+      achievementData: JSON.parse(json),
+    });
   });
 });

@@ -1,67 +1,56 @@
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import ProjectCard from "@/components/project-card";
-import { Project } from "@/lib/projects";
+import { makeProject } from "@/tests/fixtures/project";
+
+type Props = { children?: React.ReactNode; className?: string };
 
 // Mock Next.js components
-jest.mock("next/link", () => {
-  const Link = ({ children, href }: Record<string, unknown>) => <a href={href}>{children}</a>;
-  Link.displayName = "Link";
-  return Link;
-});
+jest.mock("next/link", () => ({
+  __esModule: true,
+  default: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 
-jest.mock("next/image", () => {
-  const Image = ({ src, alt, className }: Record<string, unknown>) =>
-    React.createElement("img", { src, alt, className });
-  Image.displayName = "Image";
-  return Image;
-});
+jest.mock("next/image", () => ({
+  __esModule: true,
+  default: ({ src, alt, className }: { src: string; alt: string; className?: string }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} className={className} />
+  ),
+}));
 
 // Mock child components
 jest.mock("@/components/ui/button", () => ({
-  Button: function ButtonMock({ children, className }: Record<string, unknown>) {
-    return <button className={className}>{children}</button>;
-  },
+  Button: ({ children, className }: Props) => <button className={className}>{children}</button>,
 }));
 
 jest.mock("@/components/ui/card", () => ({
-  Card: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardHeader: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardContent: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardDescription: ({ children, title, className }: Record<string, unknown>) => (
+  Card: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardHeader: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardContent: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardDescription: ({ children, title, className }: Props & { title?: string }) => (
     <p title={title} className={className}>
       {children}
     </p>
   ),
-  CardFooter: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardTitle: ({ children, className }: Record<string, unknown>) => (
-    <h3 className={className}>{children}</h3>
-  ),
+  CardFooter: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardTitle: ({ children, className }: Props) => <h3 className={className}>{children}</h3>,
 }));
 
-jest.mock("@/components/badge-overflow", () => {
-  return function BadgeOverflow({ technologies }: Record<string, unknown>) {
-    return <div>{(technologies as string[]).join(", ")}</div>;
-  };
-});
+jest.mock("@/components/badge-overflow", () => ({
+  __esModule: true,
+  default: ({ technologies }: { technologies: string[] }) => <div>{technologies.join(", ")}</div>,
+}));
 
-const mockProject: Project = {
+const mockProject = makeProject({
   slug: "test-project",
   title: "Test Project",
   shortDescription: "A test project",
-  content: "Full description",
-  contentHtml: "<p>Full description</p>",
   technologies: ["React", "TypeScript"],
   images: [{ src: "/image.jpg", alt: "Test image" }],
-};
+});
 
 describe("ProjectCard", () => {
   it("renders project title", () => {
@@ -92,26 +81,24 @@ describe("ProjectCard", () => {
   });
 
   it("filters out video files for hero image", () => {
-    const projectWithVideo = {
-      ...mockProject,
+    const projectWithVideo = makeProject({
       images: [
         { src: "/video.mp4", alt: "Video" },
         { src: "/image.jpg", alt: "Image" },
       ],
-    };
+    });
     render(<ProjectCard project={projectWithVideo} />);
     expect(screen.getByAltText("Image")).toBeInTheDocument();
     expect(screen.queryByAltText("Video")).not.toBeInTheDocument();
   });
 
   it("renders placeholder when all images are videos", () => {
-    const projectAllVideos = {
-      ...mockProject,
+    const projectAllVideos = makeProject({
       images: [
         { src: "/video1.mp4", alt: "Video1" },
         { src: "/video2.webm", alt: "Video2" },
       ],
-    };
+    });
     render(<ProjectCard project={projectAllVideos} />);
     expect(screen.getByText("[Project Image]")).toBeInTheDocument();
   });
@@ -121,6 +108,14 @@ describe("ProjectCard", () => {
     render(<ProjectCard project={projectNoTitle} />);
     const title = screen.getByRole("heading", { level: 3 });
     expect(title).toHaveTextContent("");
+  });
+
+  it("links to the project detail page", () => {
+    render(<ProjectCard project={mockProject} />);
+    expect(screen.getByText("View Details").closest("a")).toHaveAttribute(
+      "href",
+      "/projects/test-project"
+    );
   });
 
   it("handles empty technologies", () => {

@@ -20,7 +20,7 @@
 
 ## Overview
 
-This portfolio uses **Next.js 15 App Router** with Server Components and static site generation (SSG). All pages are pre-rendered at build time for optimal performance.
+This portfolio uses **Next.js 16 App Router** with Server Components and static site generation (SSG). All pages are pre-rendered at build time for optimal performance.
 
 ### Key Characteristics
 
@@ -136,7 +136,7 @@ sequenceDiagram
     CLI->>NextBuild: Start build
     NextBuild->>ProjectPage: Call generateStaticParams()
     ProjectPage->>DataLayer: await getProjects()
-    DataLayer->>FS: Read content/projects/*.json
+    DataLayer->>FS: Read content/projects/*.md
     FS-->>DataLayer: All project files
     DataLayer-->>ProjectPage: Array of projects
     ProjectPage->>ProjectPage: Map to params
@@ -222,7 +222,7 @@ export default async function ProjectPage({
 }
 ```
 
-**Note:** In Next.js 15, `params` is a Promise and must be awaited.
+**Note:** Since Next.js 16 (and in Next.js 16), `params` is a Promise and must be awaited.
 
 ### 404 Handling
 

@@ -2,9 +2,10 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
-import { getProjects, getProjectBySlug, type ProjectImage } from "@/lib/projects";
+import { getProjects, getProjectBySlug } from "@/lib/projects";
 import ProjectStructuredData from "@/components/meta/project-structured-data";
 import RelatedProjects from "@/components/related-projects";
+import { AutoplayVideo } from "@/components/autoplay-video";
 import {
   Carousel,
   CarouselContent,
@@ -14,8 +15,16 @@ import {
 } from "@/components/ui/carousel";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, SquareArrowOutUpRight } from "lucide-react";
-import { cn, isVideoFile } from "@/lib/utils";
-import { siteConfig } from "@/lib/config";
+import { cn, getPrimaryImage, isVideoFile } from "@/lib/utils";
+import { pageMetadata } from "@/lib/metadata";
+
+type ProjectPageProps = { params: Promise<{ slug: string }> };
+
+/** Media width inside the `max-w-4xl` container (56rem = 896px). */
+const MEDIA_SIZES = "(min-width: 896px) 896px, 100vw";
+
+// The project set is fully known at build time: unknown slugs are a 404 without rendering.
+export const dynamicParams = false;
 
 // Generate static params for all projects at build time
 export async function generateStaticParams() {
@@ -26,74 +35,32 @@ export async function generateStaticParams() {
   }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export async function generateMetadata({ params }: ProjectPageProps) {
   const { slug } = await params;
   const project = await getProjectBySlug(slug);
 
   if (!project) {
-    return {
-      title: "Project Not Found | Simon Stijnen Portfolio",
-    };
+    return { title: "Project Not Found" };
   }
 
-  const firstImage = project.images?.find((image) => {
-    const src = typeof image === "string" ? image : image.src;
-    return !isVideoFile(src);
+  // Project media has arbitrary dimensions: pass none rather than a wrong 1200x630.
+  const primaryImage = getPrimaryImage(project.images);
+
+  return pageMetadata({
+    title: project.title,
+    description: project.shortDescription || `Details about ${project.title}.`,
+    path: `/projects/${project.slug}`,
+    image: primaryImage
+      ? { url: primaryImage.src, alt: primaryImage.alt || `${project.title} screenshot` }
+      : undefined,
   });
-  const firstImageSrc = firstImage
-    ? typeof firstImage === "string"
-      ? firstImage
-      : firstImage.src
-    : "/images/profile-meta.jpg";
-  const firstImageAlt =
-    typeof firstImage === "string"
-      ? `${project.title} screenshot`
-      : firstImage?.alt || `${project.title} screenshot`;
-  const description = project.shortDescription || `Details about ${project.title}.`;
-
-  return {
-    title: `${project.title} | Simon Stijnen Portfolio`,
-    description,
-    openGraph: {
-      type: "website",
-      locale: "en_US",
-      url: `${siteConfig.url}/projects/${project.slug}`,
-      title: `${project.title} | ${siteConfig.name}`,
-      description,
-      images: [
-        {
-          url: firstImageSrc,
-          alt: firstImageAlt,
-          width: 1200,
-          height: 630,
-        },
-      ],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${project.title} | ${siteConfig.name}`,
-      description,
-      images: [firstImageSrc],
-    },
-  };
 }
 
-// Helper functions to reduce code duplication
-function getImageProperties(image: ProjectImage | string, fallbackAlt: string) {
-  return {
-    src: typeof image === "string" ? image : image.src,
-    alt: typeof image === "string" ? fallbackAlt : image.alt,
-  };
-}
-
-function renderMediaContent(
-  src: string,
-  alt: string,
-  isVideo: boolean,
-  priority: boolean = false,
-  preload: "metadata" | "none" = "metadata",
-  isSingleImage: boolean = false
-) {
+/**
+ * @param isFirst first slide: the only one that loads eagerly. Embla renders every slide;
+ *   videos only play (and download) while visible, see AutoplayVideo.
+ */
+function renderMediaContent(src: string, alt: string, isFirst: boolean, isSingleImage = false) {
   const videoClasses = isSingleImage
     ? "h-full w-full object-cover"
     : "text-muted-foreground bg-muted/80 h-full w-full rounded-md object-contain";
@@ -102,11 +69,11 @@ function renderMediaContent(
     ? "h-full w-full object-contain"
     : "text-muted-foreground bg-muted/80 h-full w-full rounded-md object-contain";
 
-  if (isVideo) {
+  if (isVideoFile(src)) {
     return (
-      <video src={src} controls muted loop autoPlay className={videoClasses} preload={preload}>
+      <AutoplayVideo src={src} controls eager={isFirst} className={videoClasses}>
         Your browser does not support the video tag.
-      </video>
+      </AutoplayVideo>
     );
   }
 
@@ -116,8 +83,9 @@ function renderMediaContent(
       alt={alt}
       width={1200}
       height={675}
+      sizes={MEDIA_SIZES}
       className={imageClasses}
-      priority={priority}
+      preload={isFirst}
     />
   );
 }
@@ -191,15 +159,17 @@ function GradientContainer(props: { className?: string; children?: React.ReactNo
   );
 }
 
-export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {
-  const projects = await getProjects();
+export default async function ProjectPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const [project, projects] = await Promise.all([getProjectBySlug(slug), getProjects()]);
 
   if (!project) {
     notFound();
   }
-  // Client components must be rendered as children in Server Components
+
+  const singleMedia = project.images.length === 1 ? project.images[0] : undefined;
+  const singleMediaAlt = singleMedia?.alt || `Screenshot of ${project.title}`;
+
   return (
     <>
       <section className="scroll-mt-16 px-4 py-16 md:px-6">
@@ -218,26 +188,16 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
             </Link>
           </Button>
           <h1 className="mb-6 text-4xl font-bold">{project.title}</h1>
-          {project.images && project.images.length > 1 && (
+          {project.images.length > 1 && (
             <Carousel className="w-full overflow-hidden rounded-md" opts={{ loop: true }}>
               <CarouselContent>
                 {project.images.map((image, index) => {
-                  const { src, alt } = getImageProperties(
-                    image,
-                    `${project.title} screenshot ${index + 1}`
-                  );
-                  const isVideo = isVideoFile(src);
+                  const alt = image.alt || `${project.title} screenshot ${index + 1}`;
 
                   return (
-                    <CarouselItem key={index}>
+                    <CarouselItem key={image.src}>
                       <GradientContainer>
-                        {renderMediaContent(
-                          src,
-                          alt,
-                          isVideo,
-                          index === 0,
-                          index === 0 ? "metadata" : "none"
-                        )}
+                        {renderMediaContent(image.src, alt, index === 0)}
                       </GradientContainer>
                       <ImageCaption alt={alt} />
                     </CarouselItem>
@@ -248,24 +208,14 @@ export default async function ProjectPage({ params }: { params: Promise<{ slug: 
               <CarouselNext className="right-2" />
             </Carousel>
           )}
-          {project.images && project.images.length === 1 && (
+          {singleMedia && (
             <>
               <div className="aspect-video overflow-hidden rounded-lg">
                 <GradientContainer>
-                  {(() => {
-                    const { src, alt } = getImageProperties(
-                      project.images[0],
-                      `Screenshot of ${project.title}`
-                    );
-                    const isVideo = isVideoFile(src);
-
-                    return renderMediaContent(src, alt, isVideo, true, "metadata", true);
-                  })()}
+                  {renderMediaContent(singleMedia.src, singleMediaAlt, true, true)}
                 </GradientContainer>
               </div>
-              <ImageCaption
-                alt={getImageProperties(project.images[0], `Screenshot of ${project.title}`).alt}
-              />
+              <ImageCaption alt={singleMediaAlt} />
             </>
           )}
           <ProjectContent contentHtml={project.contentHtml} technologies={project.technologies} />

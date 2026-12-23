@@ -13,14 +13,15 @@ This guide documents all npm scripts available in the Simon Stijnen Portfolio pr
 ```bash
 # Development
 npm run dev              # Start dev server with Turbopack
-npm run build            # Create production build
+npm run build            # Create production build (+ postbuild: resume PDF)
 npm start                # Start production server
 
 # Code Quality
 npm run lint             # Run ESLint
 npm run format           # Format code with Prettier
 npm run format:check     # Check formatting without changes
-npm run ci:check         # Run all CI checks (lint + format)
+npm run typecheck        # Type-check app and tests
+npm run ci:check         # Run all CI checks (lint + format + typecheck)
 
 # Testing
 npm test                 # Run Jest tests
@@ -35,9 +36,9 @@ npm run prepare          # Install Husky hooks (auto-run)
 
 ### `npm run dev`
 
-**Command:** `next dev --turbopack`
+**Command:** `next dev`
 
-**Description:** Starts the Next.js development server with Turbopack for fast compilation.
+**Description:** Starts the Next.js development server. Turbopack is the default bundler in Next.js 16.
 
 **When to use:**
 
@@ -48,7 +49,7 @@ npm run prepare          # Install Husky hooks (auto-run)
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9 (turbo)
+  ▲ Next.js 16.4.6 (Turbopack)
   - Local:        http://localhost:3000
   - Environments: .env
 
@@ -103,7 +104,7 @@ HOST=0.0.0.0 npm run dev
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
 
    Creating an optimized production build ...
  ✓ Compiled successfully
@@ -177,6 +178,23 @@ npm run build
 
 ---
 
+### `postbuild` (runs automatically)
+
+**Command:** `tsx scripts/generate-resume-pdf.ts`
+
+**Description:** npm runs this right after `npm run build`. It starts the built app on a
+temporary port, opens `/resume` in headless Chromium (Puppeteer) and saves the page as
+`public/download/resume.pdf`. The script fails the build when `/resume` does not return a
+successful response.
+
+**Browser used:**
+
+- `PUPPETEER_EXECUTABLE_PATH` when set (the Docker image uses the Alpine `chromium` package)
+- On Linux without that variable: `@sparticuz/chromium` (CI)
+- Elsewhere (Windows/macOS): the Chrome bundled with `puppeteer`
+
+---
+
 ### `npm start`
 
 **Command:** `next start`
@@ -202,7 +220,7 @@ npm start
 **Output:**
 
 ```
-  ▲ Next.js 15.5.9
+  ▲ Next.js 16.4.6
   - Local:        http://localhost:3000
 
  ✓ Ready in 245ms
@@ -246,7 +264,9 @@ PORT=8080 npm start
 
 ### `npm run lint`
 
-**Command:** `next lint`
+**Command:** `eslint .`
+
+ESLint 9 flat config (`eslint.config.mjs`). Next.js 16 no longer ships `next lint`.
 
 **Description:** Runs ESLint to check code quality and catch common errors.
 
@@ -451,20 +471,27 @@ echo $?  # 0 if formatted, 1 if not
 **CI integration:**
 
 ```yaml
-# .github/workflows/ci.yml
-- name: Check formatting
-  run: npm run format:check
+# .github/workflows/website.build.yml
+- name: Run format check
+  run: |
+    npm run format:check
 ```
 
 **See also:** [CI Check](#npm-run-cicheck)
 
 ---
 
+### `npm run typecheck`
+
+**Command:** `tsc --noEmit && tsc -p tsconfig.test.json`
+
+**Description:** Type-checks the app (`tsconfig.json`) and the tests (`tsconfig.test.json`). Jest does not type-check, so this catches type errors in tests too.
+
 ### `npm run ci:check`
 
-**Command:** `npm run lint && npm run format:check`
+**Command:** `npm run lint && npm run format:check && npm run typecheck`
 
-**Description:** Runs all code quality checks (linting + formatting). Simulates CI pipeline locally.
+**Description:** Runs the static checks (linting, formatting, type-checking). This is a subset of CI: the `website.build.yml` workflow runs `lint`, `format:check`, `typecheck`, `test` and `build`, so also run `npm test` and `npm run build` to reproduce a full CI run locally.
 
 **When to use:**
 
@@ -475,8 +502,8 @@ echo $?  # 0 if formatted, 1 if not
 **Output:**
 
 ```
-> portfolio-stijnen-simon@2.2.0 ci:check
-> npm run lint && npm run format:check
+> portfolio-stijnen-simon@2.6.3 ci:check
+> npm run lint && npm run format:check && npm run typecheck
 
 ✔ No ESLint warnings or errors
 
@@ -488,6 +515,7 @@ All matched files use Prettier code style!
 
 1. **ESLint:** Code quality, potential bugs
 2. **Prettier:** Code formatting consistency
+3. **TypeScript:** Type errors in the app and the tests (`npm run typecheck`)
 
 **Example usage:**
 
@@ -641,7 +669,10 @@ npm run test:watch
 
 ### `npm run build:analyze`
 
-**Command:** `ANALYZE=true next build`
+**Command:** `cross-env ANALYZE=true next build --webpack`
+
+`@next/bundle-analyzer` only works with webpack, hence `--webpack`; `cross-env` makes the
+environment variable work on Windows too.
 
 **Description:** Creates a production build with bundle analyzer enabled, showing visualized bundle sizes.
 
@@ -835,7 +866,7 @@ NODE_ENV=test npm test -- --coverage
 ### Before Committing
 
 ```bash
-npm run ci:check    # Lint + format check
+npm run ci:check    # Lint + format check + typecheck
 npm test            # Run tests
 ```
 

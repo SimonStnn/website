@@ -1,18 +1,12 @@
 import { render, screen } from "@testing-library/react";
+import type { MockProps } from "@/tests/fixtures/mock-props";
 import SocialLink from "@/components/social-link";
 
 /* eslint-disable react/display-name, @next/next/no-img-element */
 
 // Mock Next.js components
 jest.mock("next/link", () => {
-  return ({
-    children,
-    href,
-    target,
-    rel,
-    className,
-    "aria-label": ariaLabel,
-  }: Record<string, unknown>) => (
+  return ({ children, href, target, rel, className, "aria-label": ariaLabel }: MockProps) => (
     <a href={href} target={target} rel={rel} className={className} aria-label={ariaLabel}>
       {children}
     </a>
@@ -20,7 +14,7 @@ jest.mock("next/link", () => {
 });
 
 jest.mock("next/image", () => {
-  return ({ src, alt, width, height, className }: Record<string, unknown>) => (
+  return ({ src, alt, width, height, className }: MockProps) => (
     <img src={src} alt={alt} width={width} height={height} className={className} />
   );
 });

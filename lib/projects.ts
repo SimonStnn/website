@@ -10,6 +10,7 @@ import remarkRehype from "remark-rehype";
 import rehypeRaw from "rehype-raw";
 import rehypePrettyCode from "rehype-pretty-code";
 import rehypeStringify from "rehype-stringify";
+import { isFeaturedProject } from "@/lib/utils";
 
 export interface ProjectImage {
   src: string;
@@ -141,10 +142,7 @@ export const getProjects = cache(async function getProjects(): Promise<Project[]
  */
 export async function getFeaturedProjects(): Promise<Project[]> {
   const projects = await getProjects();
-  return projects.filter((project) => {
-    // Include projects with order 1-6
-    return project.order !== undefined && project.order >= 1 && project.order <= 6;
-  });
+  return projects.filter(isFeaturedProject);
 }
 
 /**

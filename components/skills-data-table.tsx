@@ -42,9 +42,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Skill } from "@/lib/skills";
+import type { Skill, SkillProject } from "@/lib/skills";
 import Link from "next/link";
-import { Project } from "@/lib/projects";
+import { isFeaturedProject } from "@/lib/utils";
 
 const features = tableFeatures({
   columnFilteringFeature,
@@ -90,7 +90,7 @@ export const columns = columnHelper.columns([
       );
     },
     cell: ({ row }) => {
-      const projects = row.getValue("projects") as Project[];
+      const projects = row.getValue("projects") as SkillProject[];
 
       return (
         <Badge variant="outline">
@@ -99,8 +99,8 @@ export const columns = columnHelper.columns([
       );
     },
     sortFn: (rowA, rowB) => {
-      const projectsA = rowA.getValue("projects") as Project[];
-      const projectsB = rowB.getValue("projects") as Project[];
+      const projectsA = rowA.getValue("projects") as SkillProject[];
+      const projectsB = rowB.getValue("projects") as SkillProject[];
       return projectsA.length - projectsB.length;
     },
   }),
@@ -108,13 +108,9 @@ export const columns = columnHelper.columns([
     id: "actions",
     enableHiding: false,
     cell: ({ row }) => {
-      const projects = row.getValue("projects") as Project[];
-      const featuredProjects = projects.filter(
-        (project) => project.order !== undefined && project.order >= 1 && project.order <= 6
-      );
-      const nonFeaturedProjects = projects.filter(
-        (project) => featuredProjects.indexOf(project) === -1
-      );
+      const projects = row.getValue("projects") as SkillProject[];
+      const featuredProjects = projects.filter(isFeaturedProject);
+      const nonFeaturedProjects = projects.filter((project) => !isFeaturedProject(project));
 
       return (
         <DropdownMenu>

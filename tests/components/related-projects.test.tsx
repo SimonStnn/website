@@ -1,85 +1,51 @@
 import { render, screen } from "@testing-library/react";
 import RelatedProjects from "@/components/related-projects";
-import { Project } from "@/lib/projects";
+import React from "react";
+import { makeProject } from "@/tests/fixtures/project";
 
-/* eslint-disable react/display-name */
+type Props = { children?: React.ReactNode; className?: string };
 
 // Mock Next.js components
-jest.mock("next/link", () => {
-  return ({ children, href }: Record<string, unknown>) => <a href={href}>{children}</a>;
-});
+jest.mock("next/link", () => ({
+  __esModule: true,
+  default: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+}));
 
 // Mock UI components
 jest.mock("@/components/ui/button", () => ({
-  Button: ({ children, className, asChild }: Record<string, unknown>) =>
+  Button: ({ children, className, asChild }: Props & { asChild?: boolean }) =>
     asChild ? children : <button className={className}>{children}</button>,
 }));
 
 jest.mock("@/components/ui/card", () => ({
-  Card: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardContent: ({ children, className }: Record<string, unknown>) => (
-    <div className={className}>{children}</div>
-  ),
-  CardDescription: ({ children, title, className }: Record<string, unknown>) => (
+  Card: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardContent: ({ children, className }: Props) => <div className={className}>{children}</div>,
+  CardDescription: ({ children, title, className }: Props & { title?: string }) => (
     <p title={title} className={className}>
       {children}
     </p>
   ),
-  CardFooter: ({ children }: Record<string, unknown>) => <div>{children}</div>,
-  CardTitle: ({ children, className }: Record<string, unknown>) => (
-    <h3 className={className}>{children}</h3>
-  ),
+  CardFooter: ({ children }: Props) => <div>{children}</div>,
+  CardTitle: ({ children, className }: Props) => <h3 className={className}>{children}</h3>,
 }));
 
-const mockCurrentProject: Project = {
+const mockCurrentProject = makeProject({
   slug: "current",
   title: "Current Project",
-  shortDescription: "Current desc",
-  content: "Full desc",
-  contentHtml: "<p>Full desc</p>",
   technologies: ["React", "TypeScript"],
-  images: [],
-};
+});
 
-const mockProjects: Project[] = [
-  {
-    slug: "related1",
-    title: "Related 1",
-    shortDescription: "Related desc 1",
-    content: "Full desc",
-    contentHtml: "<p>Full desc</p>",
-    technologies: ["React", "Node.js"],
-    images: [],
-  },
-  {
-    slug: "related2",
-    title: "Related 2",
-    shortDescription: "Related desc 2",
-    content: "Full desc",
-    contentHtml: "<p>Full desc</p>",
-    technologies: ["TypeScript", "Vue"],
-    images: [],
-  },
-  {
-    slug: "unrelated",
-    title: "Unrelated",
-    shortDescription: "Unrelated desc",
-    content: "Full desc",
-    contentHtml: "<p>Full desc</p>",
-    technologies: ["Python", "Django"],
-    images: [],
-  },
-  {
+const mockProjects = [
+  makeProject({ slug: "related1", title: "Related 1", technologies: ["React", "Node.js"] }),
+  makeProject({ slug: "related2", title: "Related 2", technologies: ["TypeScript", "Vue"] }),
+  makeProject({ slug: "unrelated", title: "Unrelated", technologies: ["Python", "Django"] }),
+  makeProject({
     slug: "another-related",
     title: "Another Related",
-    shortDescription: "Another desc",
-    content: "Full desc",
-    contentHtml: "<p>Full desc</p>",
     technologies: ["React", "Express"],
-    images: [],
-  },
+  }),
 ];
 
 describe("RelatedProjects", () => {

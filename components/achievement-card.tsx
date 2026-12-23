@@ -70,55 +70,65 @@ export function AchievementBadge({ achievement }: AchievementCardProps) {
 export default function AchievementCard({ achievement }: AchievementCardProps) {
   return (
     <Dialog>
-      <DialogTrigger asChild>
-        <Card className="group relative cursor-pointer gap-2.5 transition-all hover:shadow-lg">
-          <CardHeader className="grid-rows-1 gap-0">
-            <CardAction className="text-muted-foreground flex flex-row-reverse justify-baseline gap-2 text-sm select-none">
-              <span className="flex flex-nowrap items-center gap-1">
-                <Calendar className="size-4" />
-                {achievement.date}
-              </span>
-              {achievement.link && (
-                <Button variant="link" asChild>
-                  <Link
-                    href={achievement.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-primary h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    <ExternalLink className="size-4" />
-                    Cert
-                  </Link>
-                </Button>
-              )}
-            </CardAction>
-            <AchievementBadge achievement={achievement} />
-          </CardHeader>
-          <CardContent className="flex gap-2">
-            {achievement.image && (
-              <Image
-                src={achievement.image.src}
-                alt={achievement.image.alt}
-                width={40}
-                height={40}
-                className="border-secondary size-10 rounded-full border object-contain p-0.5"
-              />
+      <Card className="group relative cursor-pointer gap-2.5 transition-all hover:shadow-lg">
+        <CardHeader className="grid-rows-1 gap-0">
+          <CardAction className="text-muted-foreground flex flex-row-reverse justify-baseline gap-2 text-sm select-none">
+            <span className="flex flex-nowrap items-center gap-1">
+              <Calendar className="size-4" />
+              {achievement.date}
+            </span>
+            {achievement.link && (
+              <Button variant="link" asChild>
+                <Link
+                  href={achievement.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-muted-foreground hover:text-primary relative z-10 h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
+                >
+                  <ExternalLink className="size-4" />
+                  Cert
+                </Link>
+              </Button>
             )}
-            <div>
-              <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
-                {achievement.title}
-              </CardTitle>
-              <CardDescription className="text-primary line-clamp-1 font-medium">
-                {achievement.issuer}
-              </CardDescription>
-            </div>
-          </CardContent>
-          <Button variant="ghost" className="absolute right-1 bottom-1 opacity-30 dark:opacity-70">
-            <Maximize2 className="h-4 w-4" />
+          </CardAction>
+          <AchievementBadge achievement={achievement} />
+        </CardHeader>
+        <CardContent className="flex gap-2">
+          {achievement.image && (
+            <Image
+              src={achievement.image.src}
+              alt={achievement.image.alt}
+              width={40}
+              height={40}
+              className="border-secondary size-10 rounded-full border object-contain p-0.5"
+            />
+          )}
+          <div>
+            <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
+              {achievement.title}
+            </CardTitle>
+            <CardDescription className="text-primary line-clamp-1 font-medium">
+              {achievement.issuer}
+            </CardDescription>
+          </div>
+        </CardContent>
+        {/* Stretched trigger: covers the whole card so it stays clickable without
+              nesting interactive elements. The "Cert" link above sits on top (z-10). */}
+        <DialogTrigger asChild>
+          <Button
+            variant="ghost"
+            aria-label={`View details of ${achievement.title}`}
+            className="absolute inset-0 h-auto items-end justify-end rounded-xl p-0 has-[>svg]:p-0"
+          >
+            <span
+              aria-hidden="true"
+              className="mr-1 mb-1 flex h-9 items-center px-3 opacity-30 dark:opacity-70"
+            >
+              <Maximize2 className="h-4 w-4" />
+            </span>
           </Button>
-        </Card>
-      </DialogTrigger>
+        </DialogTrigger>
+      </Card>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="mb-1 flex items-center gap-2">

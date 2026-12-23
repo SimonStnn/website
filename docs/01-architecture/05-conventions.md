@@ -108,8 +108,8 @@ app / loading.tsx; // Loading UI
 Content files use **kebab-case** matching the slug:
 
 ```
-content/projects/audionome.json            → slug: "audionome"
-content/projects/cerm-mcp-poc.json         → slug: "cerm-mcp-poc"
+content/projects/audionome.md              → slug: "audionome"
+content/projects/cerm-mcp-poc.md           → slug: "cerm-mcp-poc"
 content/achievements/rotary-award.json     → slug: "rotary-award"
 ```
 
@@ -285,22 +285,27 @@ export async function getProjects(): Promise<any>
 const projectData: any = JSON.parse(fileContent)
 ```
 
-Use `unknown` for JSON parsing, then validate:
+Use `unknown` for JSON parsing, then validate (from `lib/achievements.ts`; projects use Markdown frontmatter and validate `data` from `gray-matter` the same way in `lib/projects.ts`):
 
-```44:56:/workspaces/website/lib/projects.ts
-      // Parse the JSON data with error handling
-      let projectData: unknown;
-      try {
-        projectData = JSON.parse(fileContent);
-      } catch (error) {
-        console.error(`Error parsing JSON for project ${slug}`, { error, fileName });
-        return null; // Skip invalid files
-      }
+```typescript
+// Parse the JSON data with error handling
+let achievementData: unknown;
+try {
+  achievementData = JSON.parse(fileContent);
+} catch (error) {
+  console.error(`Error parsing JSON for achievement ${slug}`, { error, fileName });
+  return null; // Skip invalid files
+}
 
-      // Ensure it's an object and not an array
-      if (typeof projectData !== "object" || projectData === null || Array.isArray(projectData)) {
-        console.error(`Invalid JSON structure for project ${slug}`, { projectData });
-        return null;
+// Ensure it's an object and not an array
+if (
+  typeof achievementData !== "object" ||
+  achievementData === null ||
+  Array.isArray(achievementData)
+) {
+  console.error(`Invalid JSON structure for achievement ${slug}`, { achievementData });
+  return null;
+}
 ```
 
 ### TypeScript Configuration

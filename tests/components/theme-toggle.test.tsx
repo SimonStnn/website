@@ -1,11 +1,15 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import React from "react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import { ThemeToggle } from "@/components/theme-toggle";
 
-// Mock next-themes
+type Props = { children?: React.ReactNode; className?: string };
+
+// Mock next-themes; `mockTheme` is set per test (jest.mock inside it() is not applied).
 const mockSetTheme = jest.fn();
+let mockTheme: string | undefined = "light";
 jest.mock("next-themes", () => ({
   useTheme: () => ({
-    theme: "light",
+    theme: mockTheme,
     setTheme: mockSetTheme,
     themes: ["light", "dark", "system"],
   }),
@@ -13,7 +17,12 @@ jest.mock("next-themes", () => ({
 
 // Mock UI components
 jest.mock("@/components/ui/button", () => ({
-  Button: ({ children, onClick, className, "aria-label": ariaLabel }: Record<string, unknown>) => (
+  Button: ({
+    children,
+    onClick,
+    className,
+    "aria-label": ariaLabel,
+  }: React.ComponentProps<"button">) => (
     <button onClick={onClick} className={className} aria-label={ariaLabel}>
       {children}
     </button>
@@ -21,24 +30,18 @@ jest.mock("@/components/ui/button", () => ({
 }));
 
 jest.mock("@/components/ui/dropdown-menu", () => ({
-  DropdownMenu: ({ children }: Record<string, unknown>) => <div>{children}</div>,
-  DropdownMenuTrigger: ({ children }: Record<string, unknown>) => <div>{children}</div>,
-  DropdownMenuContent: ({ children, align, className }: Record<string, unknown>) => (
+  DropdownMenu: ({ children }: Props) => <div>{children}</div>,
+  DropdownMenuTrigger: ({ children }: Props) => <div>{children}</div>,
+  DropdownMenuContent: ({ children, align, className }: Props & { align?: string }) => (
     <div className={className} data-align={align}>
       {children}
     </div>
   ),
-  DropdownMenuItem: ({ children, onClick, className }: Record<string, unknown>) => (
-    <div onClick={onClick} className={className}>
+  DropdownMenuItem: ({ children, onClick, className }: React.ComponentProps<"div">) => (
+    <div role="menuitem" onClick={onClick} className={className}>
       {children}
     </div>
   ),
-}));
-
-jest.mock("@/components/ui/tooltip", () => ({
-  Tooltip: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TooltipTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  TooltipContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
 }));
 
 jest.mock("lucide-react", () => ({
@@ -48,82 +51,58 @@ jest.mock("lucide-react", () => ({
   Check: () => <svg data-testid="check-icon" />,
 }));
 
+const toggleButton = () => screen.getByRole("button", { name: /toggle theme/i });
+
 describe("ThemeToggle", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTheme = "light";
   });
 
-  it("renders sun icon for light theme", () => {
+  it.each([
+    ["light", "sun-icon"],
+    ["dark", "moon-icon"],
+    ["system", "monitor-icon"],
+    [undefined, "monitor-icon"],
+  ])("shows the %s theme icon inside the toggle button", (theme, iconId) => {
+    mockTheme = theme;
     render(<ThemeToggle />);
-    const button = screen.getByRole("button");
-    expect(button.querySelector("[data-testid='sun-icon']")).toBeInTheDocument();
+
+    const icons = within(toggleButton()).getAllByTestId(/-icon$/);
+    expect(icons.map((icon) => icon.getAttribute("data-testid"))).toEqual([iconId]);
   });
 
-  it("renders monitor icon for system theme", () => {
-    // Mock system theme
-    jest.mock(
-      "next-themes",
-      () => ({
-        useTheme: () => ({
-          theme: "system",
-          setTheme: mockSetTheme,
-          themes: ["light", "dark", "system"],
-        }),
-      }),
-      { virtual: true }
-    );
-
+  it("shows the button label", () => {
     render(<ThemeToggle />);
-    expect(screen.getByTestId("monitor-icon")).toBeInTheDocument();
-  });
-
-  it("renders moon icon for dark theme", () => {
-    // Mock dark theme
-    jest.mock(
-      "next-themes",
-      () => ({
-        useTheme: () => ({
-          theme: "dark",
-          setTheme: mockSetTheme,
-          themes: ["light", "dark", "system"],
-        }),
-      }),
-      { virtual: true }
-    );
-
-    render(<ThemeToggle />);
-    expect(screen.getByTestId("moon-icon")).toBeInTheDocument();
-  });
-
-  it("shows tooltip content", () => {
-    render(<ThemeToggle />);
-    expect(screen.getByText("Change theme")).toBeInTheDocument();
+    expect(within(toggleButton()).getByText("Change theme")).toBeInTheDocument();
   });
 
   it("renders theme options in dropdown", () => {
     render(<ThemeToggle />);
-    expect(screen.getByText("Light")).toBeInTheDocument();
-    expect(screen.getByText("Dark")).toBeInTheDocument();
-    expect(screen.getByText("System")).toBeInTheDocument();
+    expect(screen.getAllByRole("menuitem").map((item) => item.textContent)).toEqual([
+      "Light",
+      "Dark",
+      "System",
+    ]);
   });
 
   it("calls setTheme when option clicked", () => {
     render(<ThemeToggle />);
-    const darkOption = screen.getByText("Dark");
-    fireEvent.click(darkOption);
+    fireEvent.click(screen.getByRole("menuitem", { name: "Dark" }));
     expect(mockSetTheme).toHaveBeenCalledWith("dark");
   });
 
-  it("shows check icon for current theme", () => {
-    render(<ThemeToggle />);
-    // For light theme, check should be on Light option
-    const lightOption = screen.getByText("Light").closest("div");
-    expect(lightOption?.querySelector("[data-testid='check-icon']")).toBeInTheDocument();
-  });
+  it.each(["light", "dark", "system"])(
+    "marks only the current theme (%s) with a check",
+    (theme) => {
+      mockTheme = theme;
+      render(<ThemeToggle />);
 
-  it("has correct aria-label", () => {
-    render(<ThemeToggle />);
-    const button = screen.getByRole("button", { name: /toggle theme/i });
-    expect(button).toBeInTheDocument();
-  });
+      const checked = screen
+        .getAllByRole("menuitem")
+        .filter((item) => within(item).queryByTestId("check-icon"));
+      expect(checked).toHaveLength(1);
+      expect(checked[0]).toHaveTextContent(theme.charAt(0).toUpperCase() + theme.slice(1));
+    }
+  );
 });

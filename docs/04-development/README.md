@@ -219,8 +219,8 @@ Bundle size optimization guide:
 
 The project uses:
 
-- **Framework:** Next.js 15 with App Router
-- **Language:** TypeScript 5
+- **Framework:** Next.js 16 with App Router
+- **Language:** TypeScript 6
 - **UI:** React 19 with shadcn/ui components
 - **Styling:** Tailwind CSS 4
 - **Build Tool:** Turbopack (Next.js built-in)
