@@ -21,7 +21,7 @@
   // "forwardPorts": [],
 
   // Use 'postCreateCommand' to run commands after the container is created.
-  "postCreateCommand": "npm install && cp .env.example .env",
+  "postCreateCommand": "npm install && ([ -f .env ] || cp .env.example .env)",
 
   // Configure tool-specific properties.
   // "customizations": {},

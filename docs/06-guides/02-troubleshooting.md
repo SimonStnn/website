@@ -337,7 +337,7 @@ export async function generateStaticParams() {
 **Symptoms:**
 
 ```bash
-docker-compose up website-prod
+docker compose up website
 # Error: failed to solve with frontend dockerfile.v0
 ```
 
@@ -364,7 +364,7 @@ CMD ["npm", "start"]
 ```yaml
 version: "3.8"
 services:
-  website-prod:
+  website:
     build:
       context: .
       dockerfile: Dockerfile
@@ -377,8 +377,8 @@ services:
 3. **Rebuild without cache:**
 
 ```bash
-docker-compose build --no-cache website-prod
-docker-compose up website-prod
+docker compose build --no-cache website
+docker compose up website
 ```
 
 ### Issue: Deployed site shows 404 errors
@@ -402,7 +402,7 @@ const nextConfig = {
 2. **Verify file structure in build:**
 
 ```bash
-docker-compose exec website-prod ls -la /app/.next/standalone
+docker compose exec website ls -la /app/.next/standalone
 ```
 
 3. **Check server configuration** - Ensure all routes are handled by Next.js
@@ -431,14 +431,14 @@ SITE_URL="https://example.com"
 ```bash
 npm run build
 # or
-docker-compose build website-prod
+docker compose build website
 ```
 
 3. **Verify in Docker Compose:**
 
 ```yaml
 services:
-  website-prod:
+  website:
     environment:
       - NEXT_PUBLIC_SITE_URL=https://example.com
       - NODE_ENV=production

@@ -1,102 +1,105 @@
-import { render, screen } from "@testing-library/react";
+import React from "react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import BadgeOverflow from "@/components/badge-overflow";
+
+type Props = { children?: React.ReactNode };
 
 // Mock UI components
 jest.mock("@/components/ui/badge", () => ({
-  Badge: function Badge({ children, variant }: Record<string, unknown>) {
-    return <span data-variant={variant}>{children}</span>;
-  },
+  Badge: ({ children }: Props) => <>{children}</>,
 }));
 
 jest.mock("@/components/ui/tooltip", () => ({
-  Tooltip: function Tooltip({ children }: Record<string, unknown>) {
-    return <div>{children}</div>;
-  },
-  TooltipContent: function TooltipContent({ children }: Record<string, unknown>) {
-    return <div>{children}</div>;
-  },
-  TooltipTrigger: function TooltipTrigger({ children }: Record<string, unknown>) {
-    return <div>{children}</div>;
-  },
+  Tooltip: ({ children }: Props) => <>{children}</>,
+  TooltipContent: ({ children }: Props) => <div data-testid="tooltip-content">{children}</div>,
+  TooltipTrigger: ({ children }: Props) => <>{children}</>,
 }));
 
+const BADGE_WIDTH = 40; // + 8px gap = 48px per badge
+
+function rect(width: number): DOMRect {
+  return { width, height: 20, top: 0, left: 0, bottom: 20, right: width, x: 0, y: 0 } as DOMRect;
+}
+
+/** Gives the <ul> container `containerWidth` and every badge a fixed width. */
+function mockLayout(containerWidth: number) {
+  return jest.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: Element
+  ) {
+    return rect(this.tagName === "UL" ? containerWidth : BADGE_WIDTH);
+  });
+}
+
+const countBadge = () => screen.getByRole("tooltip", { hidden: true });
+
 describe("BadgeOverflow", () => {
+  let layoutSpy: jest.SpyInstance;
+
   beforeEach(() => {
-    // Mock getBoundingClientRect
-    Element.prototype.getBoundingClientRect = jest.fn(() => ({
-      width: 200,
-      height: 20,
-      top: 0,
-      left: 0,
-      bottom: 0,
-      right: 0,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }));
+    layoutSpy = mockLayout(1000);
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
+    // Restore only our own spy: jest.restoreAllMocks() would also undo the
+    // console guards installed in jest.setup.js.
+    layoutSpy.mockRestore();
   });
 
   it("renders all technologies as badges", () => {
-    const technologies = ["React", "TypeScript", "Next.js"];
-    render(<BadgeOverflow technologies={technologies} />);
+    render(<BadgeOverflow technologies={["React", "TypeScript", "Next.js"]} />);
     expect(screen.getByText("React")).toBeInTheDocument();
     expect(screen.getByText("TypeScript")).toBeInTheDocument();
     expect(screen.getByText("Next.js")).toBeInTheDocument();
   });
 
   it("applies custom className", () => {
-    const technologies = ["React"];
-    render(<BadgeOverflow technologies={technologies} className="custom-class" />);
-    const ul = screen.getByRole("list");
-    expect(ul).toHaveClass("custom-class");
+    render(<BadgeOverflow technologies={["React"]} className="custom-class" />);
+    expect(screen.getByRole("list")).toHaveClass("custom-class");
   });
 
-  it("shows count badge when technologies overflow", () => {
-    // Mock narrow container
-    Element.prototype.getBoundingClientRect = jest.fn(() => ({
-      width: 50, // Very narrow
-      height: 20,
-      top: 0,
-      left: 0,
-      bottom: 0,
-      right: 0,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }));
+  it("keeps the count badge hidden when everything fits", async () => {
+    render(<BadgeOverflow technologies={["React", "TypeScript"]} />);
 
-    const technologies = ["React", "TypeScript", "Next.js", "Node.js"];
-    render(<BadgeOverflow technologies={technologies} />);
-
-    // Wait for effect
-    setTimeout(() => {
-      expect(screen.getByText("+3 more")).toBeInTheDocument();
-    }, 0);
+    // Wait for the measuring pass (requestAnimationFrame) to run.
+    await waitFor(() => expect(screen.getByText("React")).toHaveStyle({ display: "inline-block" }));
+    expect(countBadge()).toHaveStyle({ display: "none" });
+    expect(countBadge()).toHaveTextContent("");
   });
 
-  it("tooltip shows hidden technologies", () => {
-    // Similar to above, but check tooltip content
-    Element.prototype.getBoundingClientRect = jest.fn(() => ({
-      width: 50,
-      height: 20,
-      top: 0,
-      left: 0,
-      bottom: 0,
-      right: 0,
-      x: 0,
-      y: 0,
-      toJSON: () => ({}),
-    }));
+  it("hides overflowing badges and shows a '+N more' count", async () => {
+    layoutSpy.mockRestore();
+    layoutSpy = mockLayout(200); // 200 - 60 reserved = room for 2 badges of 48px
 
-    const technologies = ["React", "TypeScript"];
-    render(<BadgeOverflow technologies={technologies} />);
+    render(<BadgeOverflow technologies={["React", "TypeScript", "Next.js", "Node.js"]} />);
 
-    setTimeout(() => {
-      expect(screen.getByText("TypeScript")).toBeInTheDocument(); // In tooltip
-    }, 0);
+    expect(await screen.findByText("+2 more")).toBeVisible();
+    expect(screen.getByText("React")).toBeVisible();
+    expect(screen.getByText("TypeScript")).toBeVisible();
+    expect(screen.getByText("Next.js")).not.toBeVisible();
+    expect(screen.getByText("Node.js")).not.toBeVisible();
+  });
+
+  it("lists the hidden technologies in the tooltip", async () => {
+    layoutSpy.mockRestore();
+    layoutSpy = mockLayout(150); // room for 1 badge
+
+    render(<BadgeOverflow technologies={["React", "TypeScript", "Next.js"]} />);
+
+    expect(await screen.findByText("+2 more")).toBeInTheDocument();
+    expect(screen.getByTestId("tooltip-content")).toHaveTextContent("TypeScript, Next.js");
+  });
+
+  it("re-measures on window resize", async () => {
+    render(<BadgeOverflow technologies={["React", "TypeScript", "Next.js"]} />);
+    await waitFor(() => expect(screen.getByText("React")).toHaveStyle({ display: "inline-block" }));
+    expect(screen.queryByText(/more$/)).not.toBeInTheDocument();
+
+    layoutSpy.mockRestore();
+    layoutSpy = mockLayout(150);
+    act(() => {
+      fireEvent(window, new Event("resize"));
+    });
+
+    expect(await screen.findByText("+2 more")).toBeVisible();
   });
 });

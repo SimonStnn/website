@@ -13,7 +13,7 @@ images:
     alt: "Once a user has joined the room by clicking it, he can start chatting!"
   - src: /images/projects/chitchatz/debug-information.webp
     alt: "Because this project was all about JWT tokens, a user can view his JWT token in this popup."
-githubUrl: "https://github.com/SimonStnn/MLX90640"
+githubUrl: "https://github.com/SimonStnn/ChitChatz"
 ---
 
 ChitChatz is a real-time messaging application built around **WebSockets**, exploring how stateless authentication with **JWT** tokens can be combined with persistent, bidirectional connections to deliver a snappy chat experience without polling.

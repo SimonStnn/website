@@ -24,7 +24,7 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/github-banner.svg": [
       "./public/fonts/domine-latin.woff2",
-      "./public/images/github-banner-portrait.jpg",
+      "./public/images/github-banner-portrait.webp",
     ],
   },
   images: {
@@ -37,6 +37,23 @@ const nextConfig: NextConfig = {
   },
   // For Docker deployment - creates a standalone build
   output: "standalone",
+  poweredByHeader: false,
+  async headers() {
+    // No Content-Security-Policy here on purpose: GTM/GA/Vercel and inline scripts need a
+    // dedicated policy. Routes that set their own CSP (e.g. /api/github-banner.svg) keep it.
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+        ],
+      },
+    ];
+  },
   // async redirects() {
   //   return [
   //     {

@@ -931,7 +931,7 @@ server {
 ### Application-Level Rate Limiting
 
 ```typescript
-// middleware.ts
+// proxy.ts (Next.js 16: the former middleware.ts; the exported function is named `proxy`)
 import { Ratelimit } from "@upstash/ratelimit";
 import { Redis } from "@upstash/redis";
 import { NextResponse } from "next/server";

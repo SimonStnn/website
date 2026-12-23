@@ -1,30 +1,26 @@
 import { getProjects } from "@/lib/projects";
 import ProjectCard from "@/components/project-card";
 import { Separator } from "@/components/ui/separator";
-import { Metadata } from "next";
+import { pageMetadata } from "@/lib/metadata";
+import { isFeaturedProject } from "@/lib/utils";
 
-export const metadata: Metadata = {
-  title: "Projects",
-  description: "Explore all of my projects, from featured work to experimental builds.",
-};
+const description = "Explore all of my projects, from featured work to experimental builds.";
+
+export const metadata = pageMetadata({ title: "Projects", description, path: "/projects" });
 
 export default async function ProjectsPage() {
   const projects = await getProjects();
 
   // Separate featured and non-featured projects
-  const featuredProjects = projects.filter(
-    (project) => project.order !== undefined && project.order >= 1 && project.order <= 6
-  );
-  const nonFeaturedProjects = projects.filter(
-    (project) => project.order === undefined || project.order < 1 || project.order > 6
-  );
+  const featuredProjects = projects.filter(isFeaturedProject);
+  const nonFeaturedProjects = projects.filter((project) => !isFeaturedProject(project));
 
   return (
     <section className="scroll-mt-16 px-4 py-16 md:px-6">
       <div className="mx-auto max-w-6xl">
         <h1 className="mb-8 text-center text-3xl font-bold">All Projects</h1>
         <p className="text-muted-foreground mx-auto mb-12 max-w-2xl text-center text-lg">
-          Explore all of my projects, from featured work to experimental builds.
+          {description}
         </p>
 
         {/* Featured Projects */}

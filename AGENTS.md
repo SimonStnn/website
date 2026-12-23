@@ -2,46 +2,52 @@
 
 ## Architecture Overview
 
-This is a Next.js 15 portfolio website using the app router. Content is stored as JSON files in `content/` and rendered via TypeScript interfaces in `lib/`. Components use shadcn/ui with Tailwind CSS.
+Next.js 16 portfolio (app router, React 19, Tailwind CSS 4, shadcn/ui). Content lives in `content/`, is read at build time by data functions in `lib/`, and is rendered by server components in `app/`.
 
-- **Data Flow**: JSON (`content/projects/*.json`, `content/achievements/*.json`) → TypeScript interfaces (`lib/projects.ts`, `lib/achievements.ts`) → React components (`components/project-card.tsx`, `components/achievement-card.tsx`) → Pages (`app/projects/[slug]/page.tsx`)
-- **Skills Generation**: Skills are dynamically generated from project technologies in `lib/skills.ts`, creating a skills table with associated projects
+- **Data Flow**: Markdown + YAML frontmatter (`content/projects/*.md`) and JSON (`content/achievements/*.json`) → data functions and interfaces (`lib/projects.ts`, `lib/achievements.ts`) → components (`components/project-card.tsx`, `components/achievement-card.tsx`) → pages (`app/page.tsx`, `app/projects/[slug]/page.tsx`)
+- **Skills Generation**: `lib/skills.ts` derives skills from project technologies. `Skill.projects` holds only `{ slug, title, order }` so no markdown/HTML is sent to client components.
 - **Key Directories**:
-  - `content/`: JSON data for projects/achievements
-  - `lib/`: Data access functions and type definitions
+  - `content/projects/`: one `<slug>.md` per project (template: `project.md.template`)
+  - `content/achievements/`: one JSON file per achievement
+  - `lib/`: data access, types and helpers (`utils.ts`, `config.ts`, `metadata.ts`, `navigation.ts`)
+  - `lib/data/`: resume/experience data (`experience.ts`, `resume.ts`) for the home page and `/resume`
   - `components/ui/`: shadcn/ui components (new-york style, slate base color)
-  - `public/images/projects/{slug}/`: Project images
-  - `middleware/`: Webhook middleware for analytics tracking
+  - `public/images/projects/{slug}/`: project images
+  - `proxy.ts` + `middleware/config.ts`: Next 16 proxy (formerly middleware) with optional, non-blocking request webhook
 
 ## Adding New Content
 
 To add a project:
 
-1. Create `{slug}.json` in `content/projects/` with fields: title, shortDescription, description, technologies[], images[], demoUrl?, githubUrl?, order?
-2. Add images to `public/images/projects/{slug}/`
-3. Images array: `[{src: "/images/projects/{slug}/image.jpg", alt: "..."}]`
+1. Copy `content/projects/project.md.template` to `content/projects/{slug}.md`
+2. Frontmatter: `title` (required), `shortDescription`, `technologies[]`, `images[]`, `demoUrl?`, `githubUrl?`, `order?`; the Markdown body is the description
+3. Images go in `public/images/projects/{slug}/`: `images: [{ src: "/images/projects/{slug}/image.webp", alt: "..." }]`
+4. Videos are not stored in the repo: upload them to the GitHub release with tag `media` and use the download URL as `src`
 
-Achievements follow the same pattern in `content/achievements/`.
+Achievements are JSON files in `content/achievements/` (see `lib/achievements.ts` for the fields).
 
 ## Developer Workflows
 
-- **Development**: `npm run dev` (uses Turbopack)
-- **Build**: `npm run build` (standalone output for Docker)
-- **Linting**: `npm run lint` (ESLint with next/core-web-vitals, next/typescript, prettier)
+- **Development**: `npm run dev` (Turbopack)
+- **Build**: `npm run build` (standalone output for Docker); `postbuild` generates `public/download/resume.pdf` from `/resume` with Puppeteer
+- **Linting**: `npm run lint` (`eslint .`, flat config with next/core-web-vitals, next/typescript, prettier)
 - **Formatting**: `npm run format` (Prettier with Tailwind class sorting plugin)
 - **CI Check**: `npm run ci:check` (lint + format check)
-- **Testing**: `npm test` (Jest with jsdom, coverage collection)
-- **Docker Prod**: `docker-compose up website-prod -d`
-- **Build Analysis**: `npm run build:analyze` (bundle analyzer)
+- **Testing**: `npm test` (Jest with jsdom); type-check tests with `npx tsc -p tsconfig.test.json`
+- **Docker**: `docker compose up -d website` (port 3000), `docker compose up -d docs` (MkDocs, port 8000)
+- **Build Analysis**: `npm run build:analyze` (bundle analyzer, webpack)
 
 ## Code Patterns
 
 - **Component Imports**: Use `@/components/ui/*` for shadcn components
 - **Imports**: Always use absolute imports with `@/` prefix, never relative imports like `./` or `../`
-- **Project Sorting**: By `order` field (1-6 for featured), then alphabetical
-- **Image Handling**: Filter videos with `isVideoFile()` from `lib/utils.ts`
-- **Environment Config**: Use `lib/config.ts` for site settings (NEXT*PUBLIC*\* vars)
-- **Analytics**: All analytics (GA4, GTM, Vercel Analytics, Speed Insights) are gated behind GDPR cookie consent. `components/consent/ConsentProvider.tsx` manages consent state via `localStorage`; `components/meta/analytics.tsx` is a `'use client'` component that only renders tracking scripts when consent is `'accepted'`. A cookie banner (`components/consent/CookieBanner.tsx`) appears until the user decides. See `app/privacy/page.tsx` for the privacy policy.
+- **Featured Projects**: `isFeaturedProject()` in `lib/utils.ts` (`order` 1-6); projects sort by `order`, then alphabetically
+- **Media**: `isVideoFile()` and `getPrimaryImage()` from `lib/utils.ts`; use `next/image` with `sizes`
+- **Metadata**: Use `pageMetadata()` from `lib/metadata.ts` for every page (own canonical, Open Graph and Twitter data)
+- **Navigation**: Header and footer links come from `lib/navigation.ts`
+- **Environment Config**: Use `lib/config.ts` for site settings (`NEXT_PUBLIC_*` variables); see `.env.example`
+- **Analytics**: GA4, GTM, Vercel Analytics and Speed Insights render from `components/meta/analytics.tsx`. `components/consent/ConsentProvider.tsx` stores the cookie choice in `localStorage` and `CookieBanner.tsx` asks for it. Known issue: `analytics.tsx` does not check consent yet, although `app/privacy/page.tsx` promises it; this is planned to be fixed separately.
+- **Heavy client code**: Keep three.js out of the main bundle (`components/beams-background.tsx` loads `Beams` with `next/dynamic`, `ssr: false`)
 - **Skills Table**: Uses @tanstack/react-table for sortable, filterable skills display
 - **Related Projects**: Determined by shared technologies
 
@@ -50,11 +56,10 @@ Achievements follow the same pattern in `content/achievements/`.
 - **File Naming**: Kebab-case for slugs, PascalCase for components
 - **TypeScript**: Strict interfaces for data (e.g., `Project` in `lib/projects.ts`)
 - **Styling**: Tailwind classes with `cn()` utility for conditional classes
-- **Routing**: Dynamic routes like `app/projects/[slug]/page.tsx`
+- **Routing**: Dynamic routes like `app/projects/[slug]/page.tsx` (`dynamicParams = false`)
 - **Git Hooks**: Husky + lint-staged auto-format on commit
-- **Testing**: Jest setup with `jest.setup.js`, coverage from source files excluding types
-- **CI/CD**: GitHub Actions on push/PR, builds Docker image on main-v2 branch</content>
-  <parameter name="filePath">/workspaces/website/.github/copilot-instructions.md
+- **Testing**: Jest setup in `jest.setup.js` fails tests on unexpected `console.warn`/`console.error`; shared fixtures in `tests/fixtures/`
+- **CI/CD**: GitHub Actions on push/PR (lint, format, tests, build); builds the Docker image on the main-v2 branch
 
 <!-- BEGIN:nextjs-agent-rules -->
 

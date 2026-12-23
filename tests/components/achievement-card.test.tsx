@@ -1,11 +1,13 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
+import type { MockProps } from "@/tests/fixtures/mock-props";
 import React from "react";
-import { AchievementBadge } from "@/components/achievement-card";
+import AchievementCard, { AchievementBadge } from "@/components/achievement-card";
 import { Achievement } from "@/lib/achievements";
 
 // Mock Next.js components
 jest.mock("next/link", () => ({
-  default: ({ children, href, target, rel, className, onClick }) => (
+  __esModule: true,
+  default: ({ children, href, target, rel, className, onClick }: MockProps) => (
     <a href={href} target={target} rel={rel} className={className} onClick={onClick}>
       {children}
     </a>
@@ -13,7 +15,8 @@ jest.mock("next/link", () => ({
 }));
 
 jest.mock("next/image", () => ({
-  default: ({ src, alt, width, height, className }) => (
+  __esModule: true,
+  default: ({ src, alt, width, height, className }: MockProps) => (
     // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} width={width} height={height} className={className} />
   ),
@@ -27,6 +30,7 @@ jest.mock("lucide-react", () => ({
   ExternalLink: () => <div data-testid="external-link-icon" />,
   FileBadge: () => <div data-testid="file-badge-icon" />,
   Maximize2: () => <div data-testid="maximize-icon" />,
+  XIcon: () => <svg data-testid="x-icon" />,
 }));
 
 // Mock utils
@@ -36,7 +40,7 @@ jest.mock("@/lib/utils", () => ({
 
 // Mock UI components
 jest.mock("@/components/ui/badge", () => ({
-  Badge: ({ children, variant, className }) => (
+  Badge: ({ children, variant, className }: MockProps) => (
     <span className={className} data-variant={variant}>
       {children}
     </span>
@@ -44,35 +48,28 @@ jest.mock("@/components/ui/badge", () => ({
 }));
 
 jest.mock("@/components/ui/button", () => ({
-  Button: ({ children, asChild, className, onClick }: Record<string, unknown>) =>
+  // Forward all props (aria-label, onClick, aria-expanded, …) so the real Radix
+  // DialogTrigger can attach its behaviour via asChild.
+  Button: ({ children, asChild, variant, size, ...props }: MockProps) =>
     asChild ? (
       children
     ) : (
-      <button className={className} onClick={onClick}>
-        {children}
+      <button data-variant={variant} data-size={size} {...props}>
+        {children as React.ReactNode}
       </button>
     ),
 }));
 
 jest.mock("@/components/ui/card", () => ({
-  Card: ({ children, className }) => <div className={className}>{children}</div>,
-  CardAction: ({ children, className }) => <div className={className}>{children}</div>,
-  CardContent: ({ children, className }) => <div className={className}>{children}</div>,
-  CardDescription: ({ children, className }) => <p className={className}>{children}</p>,
-  CardHeader: ({ children, className }) => <div className={className}>{children}</div>,
-  CardTitle: ({ children, className }) => <h3 className={className}>{children}</h3>,
+  Card: ({ children, className }: MockProps) => <div className={className}>{children}</div>,
+  CardAction: ({ children, className }: MockProps) => <div className={className}>{children}</div>,
+  CardContent: ({ children, className }: MockProps) => <div className={className}>{children}</div>,
+  CardDescription: ({ children, className }: MockProps) => <p className={className}>{children}</p>,
+  CardHeader: ({ children, className }: MockProps) => <div className={className}>{children}</div>,
+  CardTitle: ({ children, className }: MockProps) => <h3 className={className}>{children}</h3>,
 }));
 
-jest.mock("@/components/ui/dialog", () => ({
-  Dialog: ({ children }) => <div data-testid="dialog">{children}</div>,
-  DialogContent: ({ children, className }) => <div className={className}>{children}</div>,
-  DialogDescription: ({ children, className }) => <p className={className}>{children}</p>,
-  DialogFooter: ({ children }) => <div>{children}</div>,
-  DialogHeader: ({ children }) => <div>{children}</div>,
-  DialogTitle: ({ children, className }) => <h2 className={className}>{children}</h2>,
-  DialogTrigger: ({ children, asChild }) =>
-    asChild ? children : <div data-testid="dialog-trigger">{children}</div>,
-}));
+// The real Radix dialog is used so the tests verify the trigger actually opens it.
 
 const mockAchievement: Achievement = {
   slug: "test-cert",
@@ -108,5 +105,49 @@ describe("AchievementBadge", () => {
     const achievementType = { ...mockAchievement, type: "achievement" as const };
     render(<AchievementBadge achievement={achievementType} />);
     expect(screen.getByTestId("trophy-icon")).toBeInTheDocument();
+  });
+});
+
+describe("AchievementCard", () => {
+  it("exposes an accessible trigger button named after the achievement", () => {
+    render(<AchievementCard achievement={mockAchievement} />);
+    expect(
+      screen.getByRole("button", { name: "View details of Test Certification" })
+    ).toBeInTheDocument();
+  });
+
+  it("does not make the card itself the dialog trigger", () => {
+    render(<AchievementCard achievement={mockAchievement} />);
+    const trigger = screen.getByRole("button", { name: "View details of Test Certification" });
+    // Only one interactive trigger, and it does not wrap the card content (no nesting).
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(trigger).not.toContainElement(screen.getByText("Test Issuer"));
+    expect(trigger).not.toContainElement(screen.getByRole("link", { name: /Cert/ }));
+  });
+
+  it("opens the details dialog when the trigger button is clicked", () => {
+    render(<AchievementCard achievement={mockAchievement} />);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "View details of Test Certification" }));
+
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toBeInTheDocument();
+    expect(screen.getByText("A test description")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /View Certificate/ })).toHaveAttribute(
+      "href",
+      "https://example.com"
+    );
+  });
+
+  it("keeps the certificate link above the stretched trigger and opening in a new tab", () => {
+    render(<AchievementCard achievement={mockAchievement} />);
+    const link = screen.getByRole("link", { name: /Cert/ });
+    expect(link).toHaveClass("relative", "z-10");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+    fireEvent.click(link);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 });

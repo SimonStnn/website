@@ -4,6 +4,9 @@ import fs from "fs";
 // Mock fs
 jest.mock("fs");
 const mockedFs = fs as jest.Mocked<typeof fs>;
+// readdirSync is overloaded (string[] | Dirent[]); the code under test only uses the string form.
+const mockReaddir = (names: string[]) =>
+  (mockedFs.readdirSync as unknown as jest.Mock<string[]>).mockReturnValue(names);
 
 const mockMtime = new Date("2024-01-01");
 
@@ -29,7 +32,7 @@ describe("getProjects", () => {
   });
 
   it("reads and parses project markdown files correctly", async () => {
-    mockedFs.readdirSync.mockReturnValue(["project1.md", "project2.md"]);
+    mockReaddir(["project1.md", "project2.md"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(
         mkMd(
@@ -71,7 +74,7 @@ describe("getProjects", () => {
   });
 
   it("sorts projects by order, then alphabetically", async () => {
-    mockedFs.readdirSync.mockReturnValue(["b.md", "a.md", "c.md"]);
+    mockReaddir(["b.md", "a.md", "c.md"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(mkMd({ title: "B", order: 2 }))
       .mockReturnValueOnce(mkMd({ title: "A", order: 1 }))
@@ -83,7 +86,7 @@ describe("getProjects", () => {
   });
 
   it("skips invalid markdown files and logs errors", async () => {
-    mockedFs.readdirSync.mockReturnValue(["valid.md", "invalid.md"]);
+    mockReaddir(["valid.md", "invalid.md"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(mkMd({ title: "Valid" }, "Body"))
       // Simulate a readFileSync that throws on the second call
@@ -98,7 +101,7 @@ describe("getProjects", () => {
   });
 
   it("only reads .md files, ignores others", async () => {
-    mockedFs.readdirSync.mockReturnValue(["project1.md", "readme.txt", "data.json"]);
+    mockReaddir(["project1.md", "readme.txt", "data.json"]);
     mockedFs.readFileSync.mockReturnValueOnce(mkMd({ title: "Project 1" }));
 
     const projects = await getProjects();
@@ -115,7 +118,7 @@ describe("getFeaturedProjects", () => {
   });
 
   it("returns projects with order 1-6", async () => {
-    mockedFs.readdirSync.mockReturnValue(["feat1.md", "feat2.md", "nonfeat.md"]);
+    mockReaddir(["feat1.md", "feat2.md", "nonfeat.md"]);
     mockedFs.readFileSync
       .mockReturnValueOnce(mkMd({ title: "Feat1", order: 1 }))
       .mockReturnValueOnce(mkMd({ title: "Feat2", order: 6 }))
@@ -135,7 +138,7 @@ describe("getProjectBySlug", () => {
   });
 
   it("returns project by slug", async () => {
-    mockedFs.readdirSync.mockReturnValue(["test.md"]);
+    mockReaddir(["test.md"]);
     mockedFs.readFileSync.mockReturnValue(mkMd({ title: "Test Project" }, "Body"));
 
     const project = await getProjectBySlug("test");
@@ -145,7 +148,7 @@ describe("getProjectBySlug", () => {
   });
 
   it("returns null for non-existent slug", async () => {
-    mockedFs.readdirSync.mockReturnValue(["test.md"]);
+    mockReaddir(["test.md"]);
     mockedFs.readFileSync.mockReturnValue(mkMd({ title: "Test" }));
 
     const project = await getProjectBySlug("nonexistent");

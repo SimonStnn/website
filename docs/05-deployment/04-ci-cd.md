@@ -384,7 +384,7 @@ steps:
 
 ```bash
 # From package.json
-"lint": "next lint"
+"lint": "eslint ."
 ```
 
 **What it checks:**

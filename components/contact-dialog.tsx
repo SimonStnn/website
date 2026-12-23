@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState } from "react";
+import React, { createContext, useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,11 +25,18 @@ export function useContactDialog() {
   return useContext(ContactDialogContext);
 }
 
+/** Button that opens the shared contact dialog. */
+export function ContactButton(props: Omit<React.ComponentProps<typeof Button>, "onClick">) {
+  const { openContact } = useContactDialog();
+  return <Button {...props} onClick={openContact} />;
+}
+
 export function ContactDialogProvider({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
+  const value = useMemo(() => ({ openContact: () => setOpen(true) }), []);
 
   return (
-    <ContactDialogContext.Provider value={{ openContact: () => setOpen(true) }}>
+    <ContactDialogContext.Provider value={value}>
       {children}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-md">

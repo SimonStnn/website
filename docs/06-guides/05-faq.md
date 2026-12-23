@@ -438,7 +438,7 @@ vercel
 2. **Docker:**
 
 ```bash
-docker-compose up -d website-prod
+docker compose up -d website
 ```
 
 3. **Other platforms:** Netlify, AWS, Railway, etc.

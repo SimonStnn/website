@@ -4,8 +4,6 @@ import { forwardRef, useImperativeHandle, useEffect, useRef, useMemo, FC, ReactN
 import * as THREE from "three";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { PerspectiveCamera } from "@react-three/drei";
-import { degToRad } from "three/src/math/MathUtils.js";
 import { useTheme } from "next-themes";
 
 type UniformValue = THREE.IUniform<unknown> | unknown;
@@ -77,8 +75,13 @@ function extendMaterial<T extends THREE.Material = THREE.Material>(
   return mat;
 }
 
-const CanvasWrapper: FC<{ children: ReactNode }> = ({ children }) => (
-  <Canvas dpr={[1, 2]} frameloop="always" className="relative h-full w-full">
+const CanvasWrapper: FC<{ children: ReactNode; paused: boolean }> = ({ children, paused }) => (
+  <Canvas
+    dpr={[1, 2]}
+    frameloop={paused ? "never" : "always"}
+    camera={{ position: [0, 0, 20], fov: 30 }}
+    className="relative h-full w-full"
+  >
     {children}
   </Canvas>
 );
@@ -177,9 +180,12 @@ interface BeamsProps {
   noiseIntensity?: number;
   scale?: number;
   rotation?: number;
+  /** Stop rendering frames (e.g. while off-screen). */
+  paused?: boolean;
 }
 
 const Beams: FC<BeamsProps> = ({
+  paused = false,
   beamWidth = 2,
   beamHeight = 15,
   beamNumber = 12,
@@ -254,9 +260,12 @@ const Beams: FC<BeamsProps> = ({
     [speed, noiseIntensity, scale, diffuseColor]
   );
 
+  // A theme switch creates a new material: free the GPU program of the previous one.
+  useEffect(() => () => beamMaterial.dispose(), [beamMaterial]);
+
   return (
-    <CanvasWrapper>
-      <group rotation={[0, 0, degToRad(rotation)]}>
+    <CanvasWrapper paused={paused}>
+      <group rotation={[0, 0, THREE.MathUtils.degToRad(rotation)]}>
         <PlaneNoise
           ref={meshRef}
           material={beamMaterial}
@@ -268,7 +277,6 @@ const Beams: FC<BeamsProps> = ({
       </group>
       <ambientLight intensity={ambientIntensity} />
       <color attach="background" args={[backgroundColor]} />
-      <PerspectiveCamera makeDefault position={[0, 0, 20]} fov={30} />
     </CanvasWrapper>
   );
 };

@@ -13,9 +13,7 @@ beforeAll(() => {
     if (
       !message.includes("Error parsing JSON for") &&
       !message.includes("Invalid JSON structure for") &&
-      !message.includes("Error reading or parsing markdown for") &&
-      !message.includes("Middleware error:") &&
-      !message.includes("Invalid webhook URL:")
+      !message.includes("Error reading or parsing markdown for")
     ) {
       throw new Error(`Unexpected console.error: ${message}`);
     }
@@ -24,10 +22,8 @@ beforeAll(() => {
 
   jest.spyOn(console, "warn").mockImplementation((...args) => {
     const message = args.join(" ");
-    if (!message.includes("Webhook URL must use HTTPS protocol for security")) {
-      throw new Error(`Unexpected console.warn: ${message}`);
-    }
-    // Suppress expected warnings by not calling original
+    // No global allowlist: tests that expect a warning must spy on it explicitly.
+    throw new Error(`Unexpected console.warn: ${message}`);
   });
 });
 

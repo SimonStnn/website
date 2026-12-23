@@ -33,11 +33,11 @@ describe("GitHub banner route", () => {
     expect(svg).not.toContain("AVAILABLE FOR INTERNSHIPS");
     expect(svg).not.toContain("feDropShadow");
     expect(svg).not.toContain("Python");
-    expect(svg).toContain("<animateTransform");
-    expect(svg).toContain('repeatCount="indefinite"');
+    expect(svg).toContain("@keyframes beam-drift-0");
+    expect(svg).toContain("infinite");
     expect(svg).toContain('fill="#F8F8F8"');
     expect(svg).toContain("data:font/woff2;base64,");
-    expect(svg).toContain("data:image/jpeg;base64,");
+    expect(svg).toContain("data:image/webp;base64,");
     expect(svg).toContain("</svg>");
     expect(svg).not.toMatch(/<script|<foreignObject|@import|href="(?!data:)/i);
   });
@@ -50,7 +50,25 @@ describe("GitHub banner route", () => {
     expect(svg).toContain('fill="#6E95E7"');
     expect(svg).toContain('stroke="#23304A"');
     expect(svg).not.toContain('fill="#F8F8F8"');
-    expect(svg).toContain("data:image/jpeg;base64,");
+    expect(svg).toContain("data:image/webp;base64,");
+  });
+
+  it("stops all motion for viewers who prefer reduced motion", async () => {
+    const svg = await GET(request()).text();
+
+    // Motion is CSS-only, so the reduced-motion query can switch every animation off.
+    expect(svg).not.toMatch(/<animate/);
+    expect(svg).toMatch(
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.beam, \.thermal-hot \{ animation: none; \}/
+    );
+  });
+
+  it("renders the same artwork on every request", async () => {
+    const first = await GET(request("?theme=dark")).text();
+    const second = await GET(request("?theme=dark")).text();
+
+    expect(first).toBe(second);
+    expect(first).toContain('class="thermal-hot"');
   });
 
   it("falls back to the light palette for unknown themes", async () => {

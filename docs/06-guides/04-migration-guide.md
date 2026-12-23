@@ -186,13 +186,13 @@ If using Docker:
 
 ```bash
 # Build new image
-docker-compose build website-prod
+docker compose build website
 
 # Stop old version
-docker-compose down
+docker compose down
 
 # Start v2
-docker-compose up -d website-prod
+docker compose up -d website
 ```
 
 ### Handling Breaking Changes
@@ -721,7 +721,7 @@ npm install
 # 3. Restart services
 npm run dev
 # or
-docker-compose up -d
+docker compose up -d
 
 # 4. Verify v1 works
 curl http://localhost:3000

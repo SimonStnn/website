@@ -13,7 +13,7 @@ This guide documents all npm scripts available in the Simon Stijnen Portfolio pr
 ```bash
 # Development
 npm run dev              # Start dev server with Turbopack
-npm run build            # Create production build
+npm run build            # Create production build (+ postbuild: resume PDF)
 npm start                # Start production server
 
 # Code Quality
@@ -177,6 +177,23 @@ npm run build
 
 ---
 
+### `postbuild` (runs automatically)
+
+**Command:** `npx tsx scripts/generate-resume-pdf.ts`
+
+**Description:** npm runs this right after `npm run build`. It starts the built app on a
+temporary port, opens `/resume` in headless Chromium (Puppeteer) and saves the page as
+`public/download/resume.pdf`. The script fails the build when `/resume` does not return a
+successful response.
+
+**Browser used:**
+
+- `PUPPETEER_EXECUTABLE_PATH` when set (the Docker image uses the Alpine `chromium` package)
+- On Linux without that variable: `@sparticuz/chromium` (CI)
+- Elsewhere (Windows/macOS): the Chrome bundled with `puppeteer`
+
+---
+
 ### `npm start`
 
 **Command:** `next start`
@@ -246,7 +263,9 @@ PORT=8080 npm start
 
 ### `npm run lint`
 
-**Command:** `next lint`
+**Command:** `eslint .`
+
+ESLint 9 flat config (`eslint.config.mjs`). Next.js 16 no longer ships `next lint`.
 
 **Description:** Runs ESLint to check code quality and catch common errors.
 
@@ -641,7 +660,10 @@ npm run test:watch
 
 ### `npm run build:analyze`
 
-**Command:** `ANALYZE=true next build`
+**Command:** `cross-env ANALYZE=true next build --webpack`
+
+`@next/bundle-analyzer` only works with webpack, hence `--webpack`; `cross-env` makes the
+environment variable work on Windows too.
 
 **Description:** Creates a production build with bundle analyzer enabled, showing visualized bundle sizes.
 

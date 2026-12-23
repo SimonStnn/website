@@ -649,13 +649,14 @@ npm test -- --coverage      # With coverage report
 
 ### Scripts
 
-```14:26:/workspaces/website/package.json
+```json
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",
-    "build:analyze": "ANALYZE=true next build",
+    "postbuild": "npx tsx scripts/generate-resume-pdf.ts",
+    "build:analyze": "cross-env ANALYZE=true next build --webpack",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "ci:check": "npm run lint && npm run format:check",
@@ -785,18 +786,20 @@ npm test -- --coverage      # With coverage report
 
 ### docker-compose.yml
 
-**Purpose:** Orchestrate development and production containers.
+**Purpose:** Run the production website and the documentation site as containers.
 
 **Services:**
 
-- `website-dev` - Development server with hot reload
-- `website-prod` - Production server with standalone build
+- `website` - Production Next.js server (standalone build), port 3000
+- `docs` - MkDocs documentation site (`config/mkdocs/Dockerfile`), port 8000
+
+For development with hot reload, use `npm run dev` (or the dev container) instead of Docker Compose.
 
 **Usage:**
 
 ```bash
-docker-compose up website-dev   # Development
-docker-compose up website-prod  # Production
+docker compose up -d website   # Website on http://localhost:3000
+docker compose up -d docs      # Documentation on http://localhost:8000
 ```
 
 ---

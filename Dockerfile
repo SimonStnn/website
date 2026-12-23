@@ -9,6 +9,9 @@ WORKDIR /app
 
 # Install dependencies based on the preferred package manager
 COPY package.json yarn.lock* package-lock.json* pnpm-lock.yaml* .npmrc* ./
+# The builder stage uses the apk-installed Chromium (PUPPETEER_EXECUTABLE_PATH),
+# so skip puppeteer's own browser download during install
+ENV PUPPETEER_SKIP_DOWNLOAD=true
 RUN \
   if [ -f yarn.lock ]; then yarn --frozen-lockfile; \
   elif [ -f package-lock.json ]; then npm ci; \
@@ -21,7 +24,6 @@ FROM base AS builder
 WORKDIR /app
 # Chromium + fonts for build-time PDF generation (discarded from final image)
 RUN apk add --no-cache chromium font-noto
-ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true
 ENV PUPPETEER_EXECUTABLE_PATH=/usr/bin/chromium-browser
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .

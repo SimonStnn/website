@@ -1,8 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
+import type { NextFetchEvent, NextRequest } from "next/server";
 import { webhookConfig } from "@/middleware/config";
 import { appConfig } from "@/lib/config";
 
-export async function proxy(request: NextRequest) {
+const WEBHOOK_TIMEOUT_MS = 3000;
+
+export function proxy(request: NextRequest, event: NextFetchEvent) {
   // Add a response header to track that the request went through our middleware
   // Only in development to avoid leaking information in production
   const response = NextResponse.next();
@@ -10,70 +13,59 @@ export async function proxy(request: NextRequest) {
     response.headers.set("x-middleware-processed", "true");
   }
 
-  // Skip webhook if disabled
-  if (!webhookConfig.enabled) {
+  // The URL is validated once in middleware/config.ts; `enabled` is only true with a valid URL.
+  if (!webhookConfig.enabled || !webhookConfig.url) {
     return response;
   }
 
-  // Collect headers that we want to include
-  const headers: Record<string, string> = {};
-  webhookConfig.includeHeaders.forEach((header) => {
-    const value = request.headers.get(header);
-    if (value) headers[header] = value;
-  });
-  try {
-    // Skip if webhook URL is not set or invalid
-    if (!webhookConfig.url) {
-      console.warn("Webhook URL is not set, skipping webhook");
-      return NextResponse.next();
-    }
+  const content =
+    `-# *${new Date().toLocaleDateString("nl-BE", {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZone: "Europe/Brussels",
+    })}*\n` + `**\`${request.method.padStart(6)}\`**: \`${request.nextUrl.href}\`\n`;
 
-    // Validate webhook URL
-    let webhookUrl: URL;
-    try {
-      webhookUrl = new URL(webhookConfig.url);
-      // Only allow HTTPS in production
-      if (appConfig.isProduction && webhookUrl.protocol !== "https:") {
-        console.warn("Webhook URL must be HTTPS in production, skipping webhook");
-        return NextResponse.next();
-      }
-    } catch (error) {
-      console.error("Invalid webhook URL:", error);
-      return NextResponse.next();
-    }
-
-    // const queryParams = request.nextUrl.searchParams;
-    // const headerEntries = request.headers;
-
-    const content =
-      `-# *${new Date().toLocaleDateString("nl-BE", {
-        day: "2-digit",
-        month: "2-digit",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZone: "Europe/Brussels",
-      })}*\n` + `**\`${request.method.padStart(6)}\`**: \`${request.nextUrl.href}\`\n`;
-
-    // Send request information to webhook
-    await fetch(webhookConfig.url, {
+  // Send request information to the webhook in the background so it never blocks the response.
+  event.waitUntil(
+    fetch(webhookConfig.url, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ content }),
-    }).catch((error) => {
-      // Log errors but don't block the request
-      console.error("Error sending to webhook:", error);
-    });
-  } catch (e) {
-    console.error("Middleware error:", e);
-  }
+      signal: AbortSignal.timeout(WEBHOOK_TIMEOUT_MS),
+    })
+      .then(() => undefined)
+      .catch((error) => {
+        console.error("Error sending to webhook:", error);
+      })
+  );
 
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!api|_next/static|_next/image|_next/data|favicon.ico|robots.txt|sitemap.xml).*)"],
+  matcher: [
+    /*
+     * Match all request paths except:
+     * - api (API routes)
+     * - _next/static, _next/image (build output and image optimization)
+     * - images, fonts (public asset folders)
+     * - favicon.ico, robots.txt, sitemap.xml, site.webmanifest (metadata files)
+     * - any path containing a file extension (other public files)
+     * and skip router prefetch requests.
+     */
+    {
+      source:
+        "/((?!api|_next/static|_next/image|images|fonts|favicon.ico|robots.txt|sitemap.xml|site.webmanifest|.*\\..*).*)",
+      missing: [
+        { type: "header", key: "next-router-prefetch" },
+        { type: "header", key: "purpose", value: "prefetch" },
+      ],
+    },
+  ],
 };

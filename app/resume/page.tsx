@@ -36,6 +36,7 @@ import {
 import { getSkills, generateSkillId } from "@/lib/skills";
 import { getAchievements } from "@/lib/achievements";
 import { getFeaturedProjects } from "@/lib/projects";
+import { pageMetadata } from "@/lib/metadata";
 import { PrintButton } from "@/components/cv/print-button";
 import { Button } from "@/components/ui/button";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
@@ -45,8 +46,13 @@ import type { ClassValue } from "clsx";
 const topOfSecondPageClass: ClassValue = "pt-8";
 
 export const metadata: Metadata = {
+  ...pageMetadata({
+    title: "Resume",
+    description: `Curriculum Vitae of ${siteConfig.author.name} \u2013 ${siteConfig.person.jobTitle}`,
+    path: "/resume",
+  }),
+  // Kept as-is: this title is also used as the default file name when printing to PDF.
   title: { absolute: "Stijnen Simon resume" },
-  description: `Curriculum Vitae of ${siteConfig.author.name} \u2013 ${siteConfig.person.jobTitle}`,
 };
 
 function RightSectionHeader({ icon: Icon, title }: { icon: LucideIcon; title: string }) {
@@ -76,6 +82,68 @@ function SidebarSectionHeader({ icon: Icon, title }: { icon: LucideIcon; title: 
 function EntryDot() {
   return (
     <div className="bg-primary print:bg-primary relative z-10 mt-1.5 size-2.5 flex-shrink-0 rounded-full [print-color-adjust:exact]" />
+  );
+}
+
+/** Vertical timeline with a line on the left; entries are rendered as its children. */
+function Timeline({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <div className="bg-primary/80 print:bg-primary/80 absolute top-2 bottom-0 left-1 w-0.5 rounded-full [print-color-adjust:exact]" />
+      {children}
+    </div>
+  );
+}
+
+function TimelineEntry({
+  title,
+  meta,
+  subtitle,
+  description,
+}: {
+  title: React.ReactNode;
+  /** Right-aligned content on the title row (date or action icons). */
+  meta?: React.ReactNode;
+  subtitle?: React.ReactNode;
+  description?: React.ReactNode;
+}) {
+  return (
+    <div className="relative flex gap-3 not-last:pb-3 print:break-inside-avoid">
+      <EntryDot />
+      <div className="min-w-0 flex-1">
+        <div className="flex items-baseline justify-between gap-2">
+          {typeof title === "string" ? <span className="text-sm font-bold">{title}</span> : title}
+          {typeof meta === "string" ? (
+            <span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span>
+          ) : (
+            meta
+          )}
+        </div>
+        {subtitle && <p className="text-muted-foreground text-xs italic">{subtitle}</p>}
+        {description && <p className="mt-1 text-xs leading-relaxed">{description}</p>}
+      </div>
+    </div>
+  );
+}
+
+function SidebarList({ items }: { items: { key: string; label: React.ReactNode }[] }) {
+  return (
+    <ul className="ml-1 space-y-1 text-xs">
+      {items.map((item) => (
+        <li key={item.key} className="flex gap-2">
+          <span className="bg-primary-foreground/50 mt-[5px] size-1.5 flex-shrink-0 rounded-full" />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function ExternalTextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} target="_blank" rel="noopener noreferrer" className="hover:underline">
+      {children}
+    </Link>
   );
 }
 
@@ -162,8 +230,9 @@ export default async function CVPage() {
                   src="/images/hero.jpg"
                   alt={siteConfig.author.name}
                   fill
+                  sizes="144px"
                   className="object-cover object-top"
-                  priority
+                  preload
                 />
               </div>
             </div>
@@ -247,27 +316,13 @@ export default async function CVPage() {
           {/* Skills */}
           <div>
             <SidebarSectionHeader icon={Wrench} title="Skills" />
-            <ul className="ml-1 space-y-1 text-xs">
-              {topSkills.map((skill) => (
-                <li key={skill.id} className="flex gap-2">
-                  <span className="bg-primary-foreground/50 mt-[5px] size-1.5 flex-shrink-0 rounded-full" />
-                  {skill.name}
-                </li>
-              ))}
-            </ul>
+            <SidebarList items={topSkills.map((skill) => ({ key: skill.id, label: skill.name }))} />
           </div>
 
           {/* Soft Skills */}
           <div>
             <SidebarSectionHeader icon={User} title="Soft Skills" />
-            <ul className="ml-1 space-y-1 text-xs">
-              {softSkills.map((skill) => (
-                <li key={skill} className="flex gap-2">
-                  <span className="bg-primary-foreground/50 mt-[5px] size-1.5 flex-shrink-0 rounded-full" />
-                  {skill}
-                </li>
-              ))}
-            </ul>
+            <SidebarList items={softSkills.map((skill) => ({ key: skill, label: skill }))} />
           </div>
 
           {/* References */}
@@ -305,191 +360,134 @@ export default async function CVPage() {
           {certifications.length > 0 && (
             <div className={cn("print:break-inside-avoid", topOfSecondPageClass)}>
               <SidebarSectionHeader icon={BookOpen} title="Certificates" />
-              <ul className="ml-1 space-y-1 text-xs">
-                {certifications.map((cert) => (
-                  <li key={cert.slug} className="flex gap-2">
-                    <span className="bg-primary-foreground/50 mt-[5px] size-1.5 flex-shrink-0 rounded-full" />
-                    {cert.title}
-                  </li>
-                ))}
-              </ul>
+              <SidebarList
+                items={certifications.map((cert) => ({ key: cert.slug, label: cert.title }))}
+              />
             </div>
           )}
           {/* Other */}
           {other.length > 0 && (
             <div>
               <SidebarSectionHeader icon={Info} title="Other" />
-              <ul className="ml-1 space-y-1 text-xs">
-                {other.map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <span className="bg-primary-foreground/50 mt-[5px] size-1.5 flex-shrink-0 rounded-full" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <SidebarList items={other.map((item) => ({ key: item, label: item }))} />
             </div>
           )}
 
           <CVPageFooter />
         </aside>
 
-        {/* Right Main Content */}
-        <main className="dark:bg-card flex w-[67%] flex-col gap-7 bg-white p-8 pb-16 print:bg-white print:text-black">
+        {/* Right Main Content (the root layout already provides <main>) */}
+        <div className="dark:bg-card flex w-[67%] flex-col gap-7 bg-white p-8 pb-16 print:bg-white print:text-black">
           {/* Experience */}
           <section className="print:break-inside-avoid">
             <RightSectionHeader icon={Briefcase} title="Experience" />
-            <div className="relative">
-              <div className="bg-primary/80 print:bg-primary/80 absolute top-2 bottom-0 left-1 w-0.5 rounded-full [print-color-adjust:exact]" />
-              {workExperience.map((item, i) => (
-                <div
-                  key={i}
-                  className={`relative flex gap-3 print:break-inside-avoid ${i < workExperience.length - 1 ? "pb-3" : ""}`}
-                >
-                  <EntryDot />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-bold">{item.title}</span>
-                      <span className="text-muted-foreground text-xs whitespace-nowrap">
-                        {item.year}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground text-xs italic">
-                      {item.companyUrl ? (
-                        <Link
-                          href={item.companyUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="hover:underline"
-                        >
-                          {item.company}
-                        </Link>
-                      ) : (
-                        item.company
-                      )}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed">{item.description}</p>
-                  </div>
-                </div>
+            <Timeline>
+              {workExperience.map((item) => (
+                <TimelineEntry
+                  key={`${item.company}-${item.title}-${item.year}`}
+                  title={item.title}
+                  meta={item.year}
+                  subtitle={
+                    item.companyUrl ? (
+                      <ExternalTextLink href={item.companyUrl}>{item.company}</ExternalTextLink>
+                    ) : (
+                      item.company
+                    )
+                  }
+                  description={item.description}
+                />
               ))}
-            </div>
+            </Timeline>
           </section>
 
           {/* Education */}
           <section className="print:break-inside-avoid">
             <RightSectionHeader icon={GraduationCap} title="Education" />
-            <div className="relative">
-              <div className="bg-primary/80 print:bg-primary/80 absolute top-2 bottom-0 left-1 w-0.5 rounded-full [print-color-adjust:exact]" />
-              {education.map((item, i) => (
-                <div
-                  key={i}
-                  className={`relative flex gap-3 print:break-inside-avoid ${i < education.length - 1 ? "pb-3" : ""}`}
-                >
-                  <EntryDot />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-bold">{item.title}</span>
-                      <span className="text-muted-foreground text-xs whitespace-nowrap">
-                        {item.year}
-                      </span>
-                    </div>
-                    <p className="text-muted-foreground text-xs italic">{item.company}</p>
-                  </div>
-                </div>
+            <Timeline>
+              {education.map((item) => (
+                <TimelineEntry
+                  key={`${item.company}-${item.title}-${item.year}`}
+                  title={item.title}
+                  meta={item.year}
+                  subtitle={item.company}
+                />
               ))}
-            </div>
+            </Timeline>
           </section>
 
           {/* Awards */}
           {awards.length > 0 && (
-            <section className={cn("print:break-inside-avoid")}>
+            <section className="print:break-inside-avoid">
               <RightSectionHeader icon={Trophy} title="Achievements" />
-              <div className="relative">
-                <div className="bg-primary/80 print:bg-primary/80 absolute top-2 bottom-0 left-1 w-0.5 rounded-full [print-color-adjust:exact]" />
-                {awards.map((award, i) => (
-                  <div
+              <Timeline>
+                {awards.map((award) => (
+                  <TimelineEntry
                     key={award.slug}
-                    className={`relative flex gap-3 print:break-inside-avoid ${i < awards.length - 1 ? "pb-3" : ""}`}
-                  >
-                    <EntryDot />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-sm font-bold">{award.title}</span>
-                        <span className="text-muted-foreground text-xs whitespace-nowrap">
-                          {award.date}
-                        </span>
-                      </div>
-                      <p className="text-muted-foreground text-xs italic">{award.issuer}</p>
-                      {award.description && (
-                        <p className="mt-1 text-xs leading-relaxed">{award.description}</p>
-                      )}
-                    </div>
-                  </div>
+                    title={award.title}
+                    meta={award.date}
+                    subtitle={award.issuer}
+                    description={award.description}
+                  />
                 ))}
-              </div>
+              </Timeline>
             </section>
           )}
 
           {/* Featured Projects */}
           <section className={cn("print:break-inside-avoid", topOfSecondPageClass)}>
             <RightSectionHeader icon={FolderOpen} title="Featured Projects" />
-            <div className="relative">
-              <div className="bg-primary/80 print:bg-primary/80 absolute top-2 bottom-0 left-1 w-0.5 rounded-full [print-color-adjust:exact]" />
-              {featuredProjects.map((project, i) => (
-                <div
+            <Timeline>
+              {featuredProjects.map((project) => (
+                <TimelineEntry
                   key={project.slug}
-                  className={`relative flex gap-3 print:break-inside-avoid ${i < featuredProjects.length - 1 ? "pb-3" : ""}`}
-                >
-                  <EntryDot />
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
+                  title={
+                    <Link
+                      href={`${siteConfig.url}/projects/${project.slug}`}
+                      className="text-sm font-bold hover:underline"
+                    >
+                      {project.title}
+                    </Link>
+                  }
+                  meta={
+                    <div className="flex items-center gap-1.5">
+                      {project.demoUrl && (
+                        <Link
+                          href={project.demoUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-muted-foreground hover:text-foreground"
+                          title="View demo"
+                        >
+                          <ExternalLink className="size-3.5 flex-shrink-0" />
+                        </Link>
+                      )}
+                      {project.githubUrl && (
+                        <Link
+                          href={project.githubUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-muted-foreground hover:text-foreground"
+                          title="View GitHub repository"
+                        >
+                          <GitHubIcon className="size-3.5 flex-shrink-0" />
+                        </Link>
+                      )}
                       <Link
                         href={`${siteConfig.url}/projects/${project.slug}`}
-                        className="text-sm font-bold hover:underline"
+                        className="text-muted-foreground hover:text-foreground"
+                        title="View project details"
                       >
-                        {project.title}
+                        <ArrowUpRight className="size-3.5 flex-shrink-0" />
                       </Link>
-                      <div className="flex items-center gap-1.5">
-                        {project.demoUrl && (
-                          <Link
-                            href={project.demoUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-foreground"
-                            title="View demo"
-                          >
-                            <ExternalLink className="size-3.5 flex-shrink-0" />
-                          </Link>
-                        )}
-                        {project.githubUrl && (
-                          <Link
-                            href={project.githubUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-muted-foreground hover:text-foreground"
-                            title="View GitHub repository"
-                          >
-                            <GitHubIcon className="size-3.5 flex-shrink-0" />
-                          </Link>
-                        )}
-                        <Link
-                          href={`${siteConfig.url}/projects/${project.slug}`}
-                          className="text-muted-foreground hover:text-foreground"
-                          title="View project details"
-                        >
-                          <ArrowUpRight className="size-3.5 flex-shrink-0" />
-                        </Link>
-                      </div>
                     </div>
-                    <p className="text-muted-foreground text-xs italic">
-                      {project.technologies.slice(0, 5).join(", ")}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed">{project.shortDescription}</p>
-                  </div>
-                </div>
+                  }
+                  subtitle={project.technologies.slice(0, 5).join(", ")}
+                  description={project.shortDescription}
+                />
               ))}
-            </div>
+            </Timeline>
           </section>
-        </main>
+        </div>
       </div>
     </div>
   );
