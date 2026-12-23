@@ -245,6 +245,12 @@ ${beamKeyframes}
       <stop stop-color="${palette.ctaFrom}" />
       <stop offset="1" stop-color="${palette.ctaTo}" />
     </linearGradient>
+    <!-- Gold glint on the top-left corner of the button border, like light catching the edge. -->
+    <radialGradient id="cta-glint" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(68 320) scale(70 30)">
+      <stop stop-color="${palette.accent}" />
+      <stop offset="0.45" stop-color="${palette.accent}" stop-opacity="0.45" />
+      <stop offset="1" stop-color="${palette.accent}" stop-opacity="0" />
+    </radialGradient>
     <linearGradient id="cta-sheen" x1="0" y1="318" x2="0" y2="362" gradientUnits="userSpaceOnUse">
       <stop stop-color="#FFFFFF" stop-opacity="0.28" />
       <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0" />
@@ -329,6 +335,7 @@ ${beamRects}
     <g>
       <rect x="64" y="318" width="192" height="44" rx="10" fill="url(#cta-gradient)" />
       <rect x="64.5" y="318.5" width="191" height="43" rx="9.5" fill="url(#cta-sheen)" stroke="${palette.primary}" stroke-opacity="0.6" />
+      <rect x="64.5" y="318.5" width="191" height="43" rx="9.5" stroke="url(#cta-glint)" />
       <text x="92" y="347" fill="${palette.onPrimary}" font-size="15" font-weight="700">View My Work</text>
       <path d="M218 341H232M228 337L232 341L228 345" stroke="${palette.onPrimary}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
     </g>
