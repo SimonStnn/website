@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Domine, Geist_Mono } from "next/font/google";
+import { Cormorant_Garamond, Domine, Geist_Mono } from "next/font/google";
 import Header from "@/components/layout/header";
 import Footer from "@/components/layout/footer";
 import { ContactDialogProvider } from "@/components/contact-dialog";
@@ -15,6 +15,12 @@ import { CookieBanner } from "@/components/consent/CookieBanner";
 // Self-hosted at build time by next/font (no render-blocking request to Google Fonts).
 const domine = Domine({
   variable: "--font-domine",
+  subsets: ["latin"],
+});
+
+// Classic display serif for headings (variable font, so no weight list needed).
+const cormorant = Cormorant_Garamond({
+  variable: "--font-cormorant",
   subsets: ["latin"],
 });
 
@@ -83,7 +89,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${domine.variable} ${geistMono.variable} scroll-smooth`}
+      className={`${domine.variable} ${cormorant.variable} ${geistMono.variable} scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >

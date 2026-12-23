@@ -20,7 +20,9 @@ const buttonVariants = cva(
         default: cn(
           "shadow-xs",
           // Inner color gradient
-          "before:-z-1 before:absolute before:inset-0.5 before:rounded-sm before:bg-gradient-to-br before:from-muted before:to-primary",
+          // Racing green fill (darker toward the corner in the dark theme, for text contrast)
+          "before:-z-1 before:absolute before:inset-0.5 before:rounded-sm before:bg-gradient-to-br before:from-primary/85 before:to-primary",
+          "dark:before:from-primary dark:before:to-secondary",
           backgroundGradient
         ),
         destructive: cn(

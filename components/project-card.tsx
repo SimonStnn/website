@@ -23,7 +23,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   const heroimg = project.images.filter((p) => !isVideoFile(p.src))[0];
 
   return (
-    <Card className="group overflow-hidden pt-0">
+    <Card className="group hover:border-accent/60 overflow-hidden pt-0 transition-colors duration-300">
       <CardHeader
         className={cn(
           "from-accent via-muted to-primary bg-gradient-to-br",

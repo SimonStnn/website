@@ -41,7 +41,8 @@ export default async function Home() {
         beamWidth={3}
         beamHeight={30}
         beamNumber={20}
-        lightColor="#ffffff"
+        lightColor="#e2c275"
+        lightThemeLightColor="#fff1cf"
         speed={2}
         noiseIntensity={1}
         scale={0.2}
@@ -73,15 +74,15 @@ export default async function Home() {
             />
           </div>
         </aside>
-        <section id="home" className="flex flex-col space-y-4 py-24">
-          <h1 className="text-4xl font-extrabold md:text-6xl">
+        <section id="home" className="hero-in flex flex-col space-y-4 py-24">
+          <h1 className="text-5xl font-bold md:text-7xl">
             Hi, I&apos;m{" "}
             <ShinyText
               text="Simon Stijnen"
               speed={2}
               delay={0}
               color="var(--primary)"
-              shineColor="var(--primary)"
+              shineColor="var(--accent)"
               spread={120}
               direction="left"
               yoyo={false}
@@ -145,8 +146,8 @@ export default async function Home() {
 
       {/* Experience Section */}
       <section id="experience" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-8 text-center text-3xl font-bold">Experience</h2>
+        <div className="reveal mx-auto max-w-6xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Experience</h2>
           <Tabs defaultValue="work">
             <TabsList className="w-full">
               <TabsTrigger value="work">Work</TabsTrigger>
@@ -172,8 +173,8 @@ export default async function Home() {
 
       {/* Featured Projects Section */}
       <section id="projects" className="scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="mx-auto max-w-6xl">
-          <h2 className="mb-8 text-center text-3xl font-bold">Featured Projects</h2>
+        <div className="reveal mx-auto max-w-6xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Featured Projects</h2>
           <p className="mx-auto mb-12 max-w-2xl text-center text-lg">
             Here are some of the projects I&apos;ve worked on. Each project showcases different
             skills and technologies.
@@ -195,8 +196,8 @@ export default async function Home() {
 
       {/* Skills Section */}
       <section id="skills" className="scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="container mx-auto max-w-2xl">
-          <h2 className="mb-8 text-center text-3xl font-bold">Technical Skills</h2>
+        <div className="reveal container mx-auto max-w-2xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Technical Skills</h2>
           <p className="text-muted-foreground mx-auto mb-12 max-w-2xl text-center text-lg">
             Here&apos;s an overview of my technical skills extracted from my project portfolio.
             Click on the dropdown to see which projects showcase each skill.
@@ -207,8 +208,8 @@ export default async function Home() {
 
       {/* About Section */}
       <section id="about" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="container mx-auto max-w-4xl">
-          <h2 className="mb-8 text-center text-3xl font-bold">About Me</h2>
+        <div className="reveal container mx-auto max-w-4xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">About Me</h2>
 
           <div className="prose dark:prose-invert max-w-none">
             <p className="mb-6 text-lg">
@@ -276,8 +277,10 @@ export default async function Home() {
 
       {/* Certifications & Achievements Section */}
       <section id="achievements" className="scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="container mx-auto max-w-6xl">
-          <h2 className="mb-8 text-center text-3xl font-bold">Certifications & Achievements</h2>
+        <div className="reveal container mx-auto max-w-6xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">
+            Certifications & Achievements
+          </h2>
           <p className="text-muted-foreground mx-auto mb-12 max-w-2xl text-center text-lg">
             Recognition of my dedication to learning and achieving excellence in technology and
             academics.
