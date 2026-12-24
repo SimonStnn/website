@@ -50,7 +50,7 @@ function ContactRow({
   external?: boolean;
 }) {
   return (
-    <li className="group/row bg-card hover:border-accent/60 hover:bg-accent/5 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring/50 relative flex items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] has-[a:focus-visible]:ring-[3px]">
+    <li className="bg-card hover:border-accent/60 hover:bg-accent/5 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring/50 relative flex items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] has-[a:focus-visible]:ring-[3px]">
       <span className="border-accent/40 bg-primary/10 text-primary dark:text-accent flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors">
         {icon}
       </span>
@@ -68,10 +68,7 @@ function ContactRow({
       </span>
       {action}
       {external && (
-        <ExternalLink
-          aria-hidden="true"
-          className="text-muted-foreground group-hover/row:text-accent mr-1 size-4 shrink-0 transition-[color,translate] group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
-        />
+        <ExternalLink aria-hidden="true" className="text-muted-foreground mr-1 size-4 shrink-0" />
       )}
     </li>
   );
