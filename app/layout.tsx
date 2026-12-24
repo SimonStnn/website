@@ -114,9 +114,7 @@ export default function RootLayout({
           email={siteConfig.author.email}
         />
       </head>
-      <body
-        className={`selection:bg-primary/80 selection:text-accent flex min-h-screen flex-col antialiased`}
-      >
+      <body className={`flex min-h-screen flex-col antialiased`}>
         <ConsentProvider>
           <Analytics />
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>

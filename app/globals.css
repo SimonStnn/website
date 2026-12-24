@@ -93,6 +93,10 @@
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Primary button (same look as the CTA in the GitHub banner). The end color
      keeps the ivory text above 4.5:1. */
+  /* Hero name: a deeper green than --primary and a cream glow, so it stays readable
+     where a light beam passes behind it. */
+  --hero-name: #174634;
+  --hero-halo: rgb(246 241 230 / 0.85);
   --cta-from: #1f5a42;
   --cta-to: #2b7355;
 }
@@ -133,8 +137,19 @@
   --sidebar-ring: #d4b25f;
   /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hero-name: #5fb88f;
+  --hero-halo: rgb(11 22 18 / 0.85);
   --cta-from: #173f2f;
   --cta-to: #2b704f;
+}
+
+/* Text selection: one gold highlight with dark text everywhere (5.7:1 light, 9.1:1 dark),
+   also on the green header, footer and buttons. The text-fill color makes text drawn with
+   a clipped gradient and a transparent fill (the hero name) readable when selected. */
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  -webkit-text-fill-color: var(--accent-foreground);
 }
 
 @layer base {

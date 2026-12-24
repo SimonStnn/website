@@ -81,7 +81,8 @@ export default async function Home() {
               text="Simon Stijnen"
               speed={2}
               delay={0}
-              color="var(--primary)"
+              color="var(--hero-name)"
+              halo="var(--hero-halo)"
               shineColor="var(--accent)"
               spread={120}
               direction="left"
