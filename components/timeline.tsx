@@ -90,7 +90,7 @@ export function TimelineItem({
           />
         </div>
       ) : (
-        <div className="bg-primary absolute top-12 left-[-3.5px] mt-5 h-2 w-2 rounded-full"></div>
+        <div className="bg-accent ring-background absolute top-12 left-[-3.5px] mt-5 h-2 w-2 rounded-full ring-2"></div>
       )}
 
       {/* Content */}
@@ -116,7 +116,7 @@ export function TimelineItem({
             href={companyUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="underline-offset-4 hover:underline"
+            className="hover:decoration-accent underline decoration-transparent underline-offset-4 transition-[text-decoration-color]"
           >
             {company}
             <ExternalLink className="ml-1 inline size-3 align-baseline" />

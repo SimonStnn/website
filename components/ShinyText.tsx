@@ -16,6 +16,8 @@ interface ShinyTextProps {
   pauseOnHover?: boolean;
   direction?: "left" | "right";
   delay?: number;
+  /** Color of a soft glow behind the letters, to keep them readable on a busy background. */
+  halo?: string;
 }
 
 const ShinyText: React.FC<ShinyTextProps> = ({
@@ -31,6 +33,7 @@ const ShinyText: React.FC<ShinyTextProps> = ({
   pauseOnHover = false,
   direction = "left",
   delay = 0,
+  halo,
 }) => {
   const [isPaused, setIsPaused] = useState(false);
   const [resolvedColor, setResolvedColor] = useState(color);
@@ -209,15 +212,33 @@ const ShinyText: React.FC<ShinyTextProps> = ({
     WebkitTextFillColor: "transparent",
   };
 
+  // Two layers: the shiny gradient underneath (decorative, not selectable) and the real
+  // text on top in a transparent color. Selecting gives that top text the ::selection
+  // color, which every browser honors; WebKit ignores it for gradient-clipped text.
   return (
-    <motion.span
-      className={`inline-block ${className}`}
-      style={{ ...gradientStyle, backgroundPosition }}
+    <span
+      className={`relative inline-block ${className}`}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {text}
-    </motion.span>
+      {halo && (
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 text-transparent select-none"
+          style={{ textShadow: `0 0 0.12em ${halo}, 0 0 0.35em ${halo}` }}
+        >
+          {text}
+        </span>
+      )}
+      <motion.span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 select-none"
+        style={{ ...gradientStyle, backgroundPosition }}
+      >
+        {text}
+      </motion.span>
+      <span className="relative text-transparent">{text}</span>
+    </span>
   );
 };
 

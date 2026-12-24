@@ -1,7 +1,14 @@
 import Link from "next/link";
 import type { ClassValue } from "clsx";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardTitle,
+  interactiveCard,
+} from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/lib/projects";
 
@@ -36,7 +43,7 @@ export default function RelatedProjects({
       <h2 className="mb-6 text-2xl font-bold">Related Projects</h2>
       <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
         {relatedProjects.map((project) => (
-          <Card key={project.slug} className="shadow-md">
+          <Card key={project.slug} className={cn("shadow-md", interactiveCard)}>
             <CardContent className="grow">
               <CardTitle className="mb-2 font-bold">{project.title}</CardTitle>
               <CardDescription className="line-clamp-3" title={project.shortDescription}>

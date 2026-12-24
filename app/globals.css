@@ -4,11 +4,20 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* One motion language for the whole UI: a soft ease-out. Every transition-* utility without
+   its own duration or easing uses these, so all components move the same way. */
+@theme {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-domine), serif;
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-cormorant), var(--font-domine), serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -45,73 +54,102 @@
 }
 
 :root {
+  /* "Racing green & gold", light: warm ivory like a cream leather interior,
+     deep racing green for text and actions, gold only as decoration. */
   --radius: 0.65rem;
-  --background: #f8f8f8;
-  --foreground: #09090b;
-  --card: #ffffff;
+  --background: #f6f1e6;
+  --foreground: #14211b;
+  --card: #fbf8f1;
   --card-foreground: var(--foreground);
-  --popover: #f8f8f8;
+  --popover: #fbf8f1;
   --popover-foreground: var(--foreground);
-  --primary: hsl(182, 98%, 22%);
-  --primary-foreground: #ffffff;
-  --secondary: oklch(75.378% 0.0804 198.707);
-  --secondary-foreground: #09090b;
-  --muted: oklch(0.63 0.107 198.81);
-  --muted-foreground: #414146;
-  --accent: #ffb900;
-  --accent-foreground: #28282b;
-  --destructive: #4464ad;
-  --border: oklch(0.92 0.004 286.32);
+  --primary: #1f5a42;
+  --primary-foreground: #f6f1e6;
+  --secondary: #e6dcc6;
+  --secondary-foreground: #14211b;
+  --muted: #ebe3d1;
+  --muted-foreground: #4b5a51;
+  /* Gold is too light for text on ivory: use it for lines, glints and fills only. */
+  --accent: #b8913a;
+  --accent-foreground: #14211b;
+  --destructive: #b3261e;
+  --border: #ddd2ba;
   --input: var(--primary);
-  --ring: #4464ad;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.141 0.005 285.823);
-  --sidebar-primary: oklch(0.623 0.214 259.815);
-  --sidebar-primary-foreground: oklch(0.97 0.014 254.604);
-  --sidebar-accent: oklch(0.967 0.001 286.375);
-  --sidebar-accent-foreground: oklch(0.21 0.006 285.885);
-  --sidebar-border: oklch(0.92 0.004 286.32);
-  --sidebar-ring: oklch(0.623 0.214 259.815);
+  --ring: #b8913a;
+  --chart-1: #1f5a42;
+  --chart-2: #b8913a;
+  --chart-3: #4f8a6e;
+  --chart-4: #d9bf7a;
+  --chart-5: #2c3f36;
+  --sidebar: #fbf8f1;
+  --sidebar-foreground: #14211b;
+  --sidebar-primary: #1f5a42;
+  --sidebar-primary-foreground: #f6f1e6;
+  --sidebar-accent: #e6dcc6;
+  --sidebar-accent-foreground: #14211b;
+  --sidebar-border: #ddd2ba;
+  --sidebar-ring: #b8913a;
+  /* Satin grain overlay: dark grain on ivory. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Primary button (same look as the CTA in the GitHub banner). The end color
+     keeps the ivory text above 4.5:1. */
+  /* Hero name: a deeper green than --primary and a cream glow, so it stays readable
+     where a light beam passes behind it. */
+  --hero-name: #174634;
+  --hero-halo: rgb(246 241 230 / 0.85);
+  --cta-from: #1f5a42;
+  --cta-to: #2b7355;
 }
 
 .dark {
+  /* "Racing green & gold", dark: deep green exposed carbon with champagne gold accents. */
   --radius: 0.65rem;
-  --background: #18181b;
-  --foreground: #f4f4f5;
-  --card: #232329;
-  --card-foreground: #f4f4f5;
-  --popover: #232329;
-  --popover-foreground: #f4f4f5;
-  --primary: hsl(221, 72%, 67%);
-  --primary-foreground: #f4f4f5;
-  --secondary: oklch(0.32 0.08 264.2);
-  --secondary-foreground: #f4f4f5;
-  --muted: oklch(32.454% 0.05652 265.567);
-  --muted-foreground: #a1a1aa;
-  --accent: #ffd600;
-  --accent-foreground: #232329;
-  --destructive: #ff5a5f;
-  --border: oklch(31.046% 0.05034 263.456);
-  --input: var(--accent);
-  --ring: #ffd600;
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: #232329;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: oklch(0.32 0.08 264.2);
-  --sidebar-primary-foreground: #f4f4f5;
-  --sidebar-accent: #ffd600;
-  --sidebar-accent-foreground: #232329;
-  --sidebar-border: oklch(0.22 0.03 264.2);
-  --sidebar-ring: #ffd600;
+  --background: #0b1612;
+  --foreground: #ede7d8;
+  --card: #11201a;
+  --card-foreground: #ede7d8;
+  --popover: #11201a;
+  --popover-foreground: #ede7d8;
+  --primary: #3d8f6a;
+  --primary-foreground: #f6f1e6;
+  --secondary: #1a3328;
+  --secondary-foreground: #ede7d8;
+  --muted: #15271f;
+  --muted-foreground: #a7b3a8;
+  --accent: #d4b25f;
+  --accent-foreground: #0b1612;
+  --destructive: #e5484d;
+  --border: #213a2f;
+  --input: #2a4a3c;
+  --ring: #d4b25f;
+  --chart-1: #3d8f6a;
+  --chart-2: #d4b25f;
+  --chart-3: #7fbf9f;
+  --chart-4: #8a7038;
+  --chart-5: #c9d6cc;
+  --sidebar: #11201a;
+  --sidebar-foreground: #ede7d8;
+  --sidebar-primary: #1a3328;
+  --sidebar-primary-foreground: #ede7d8;
+  --sidebar-accent: #d4b25f;
+  --sidebar-accent-foreground: #0b1612;
+  --sidebar-border: #213a2f;
+  --sidebar-ring: #d4b25f;
+  /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --hero-name: #5fb88f;
+  --hero-halo: rgb(11 22 18 / 0.85);
+  --cta-from: #173f2f;
+  --cta-to: #2b704f;
+}
+
+/* Text selection: one gold highlight with dark text everywhere (5.7:1 light, 9.1:1 dark),
+   also on the green header, footer and buttons. The text-fill color makes text drawn with
+   a clipped gradient and a transparent fill (the hero name) readable when selected. */
+::selection {
+  background-color: var(--accent);
+  color: var(--accent-foreground);
+  -webkit-text-fill-color: var(--accent-foreground);
 }
 
 @layer base {
@@ -120,5 +158,183 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  /* Classic display serif for headings; Domine stays for running text. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Satin grain over the whole page (fixed, behind the content): texture without a visible pattern. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+}
+
+@media print {
+  body::before {
+    display: none;
+  }
+}
+
+/* Transitionable fill color for the secondary button, so its hover tint fades. */
+@property --btn-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@layer components {
+  /* Every bordered button has a real 1px border, so all variants share the same
+     thickness and the inner corners stay concentric with the rounded-md radius.
+     Transitions, press scale and radius come from the Button base classes. */
+
+  /* Primary button, after the CTA in the GitHub banner: diagonal green gradient, soft top
+     sheen, hairline primary border and a gold glint where light catches the top-left edge. */
+  .btn-banner {
+    /* Fallbacks first: browsers without color-mix(), gradient color spaces or the standard
+       mask keep the same 1px border and never show the glint as a blob. */
+    border: 1px solid var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 60%, transparent);
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 50%),
+      linear-gradient(to bottom right, var(--cta-from), var(--cta-to));
+    color: var(--primary-foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .btn-banner::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      90px 36px at 4px 2px,
+      var(--accent) 20%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 50%,
+      transparent
+    );
+    /* Paint only the 1px ring (the border), not the inside. */
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* Secondary button: gold-to-green gradient in a 1px border around a quiet fill. The
+     border stays put on hover; only the fill warms up. The gradient is twice the button's
+     size, so the border shows its gold-to-green half. */
+  .btn-ring {
+    --btn-fill: var(--background);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+      linear-gradient(to bottom right, var(--accent), var(--primary), var(--accent)) border-box;
+    background:
+      linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+      linear-gradient(to bottom right in oklab, var(--accent), var(--primary), var(--accent))
+        border-box;
+    background-size:
+      100% 100%,
+      200% 200%;
+    background-position:
+      0 0,
+      0% 0%;
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+
+  /* Hover only on devices that really hover (no sticky hover after a tap). */
+  @media (hover: hover) {
+    .btn-banner:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.16);
+    }
+    .btn-ring:hover {
+      --btn-fill: color-mix(in srgb, var(--accent) 10%, var(--background));
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    }
+  }
+
+  /* Pressed: settle back down (the scale itself is on the Button). */
+  .btn-banner:active,
+  .btn-ring:active {
+    filter: brightness(0.97);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.1);
+  }
+}
+
+/* Thin gold rule under section headings: a fine accent, not a fill. */
+.heading-rule::after {
+  content: "";
+  display: block;
+  width: 4rem;
+  height: 1px;
+  margin: 0.75rem auto 0;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+}
+
+/* Sections slide in as they scroll into view. Pure CSS (no JS): browsers without
+   scroll-driven animations, and visitors who prefer reduced motion, see it static. */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 35%;
+    }
+  }
+
+  .hero-in > * {
+    animation: hero-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .hero-in > :nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .hero-in > :nth-child(3) {
+    animation-delay: 0.16s;
+  }
+  .hero-in > :nth-child(4) {
+    animation-delay: 0.24s;
+  }
+  .hero-in > :nth-child(5) {
+    animation-delay: 0.32s;
+  }
+  .hero-in > :nth-child(n + 6) {
+    animation-delay: 0.4s;
   }
 }

@@ -2,6 +2,16 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+/**
+ * Hover treatment for cards that open or link somewhere: a 2px lift, a gold hairline and a
+ * softer, deeper shadow, all on the shared soft ease-out. No lift for reduced motion.
+ */
+export const interactiveCard = cn(
+  "transition-[translate,box-shadow,border-color]",
+  "hover:border-accent/60 hover:-translate-y-0.5 hover:shadow-lg",
+  "motion-reduce:hover:translate-y-0"
+);
+
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div

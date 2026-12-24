@@ -60,7 +60,7 @@ export function Footer({ className }: FooterProps) {
               </li>
             ))}
           </ul>
-          <Separator className="bg-border-foreground my-1" />
+          <Separator className="bg-primary-foreground/25 my-1 bg-none" />
           <ul className="space-y-0 text-sm">
             <li>
               <FooterNavLink link={footerLegalLinks.privacy} size="sm" />

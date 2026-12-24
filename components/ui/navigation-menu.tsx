@@ -57,7 +57,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium hover:text-accent-foreground focus:text-primary-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:text-primary-foreground focus-visible:ring-ring/50 outline-none transition-[color,box-shadow] focus-visible:ring-[3px] focus-visible:outline-1"
+  "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium underline decoration-transparent underline-offset-4 hover:decoration-accent data-[state=open]:decoration-accent focus:text-primary-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:text-primary-foreground focus-visible:ring-ring/50 outline-none transition-[color,box-shadow,text-decoration-color] focus-visible:ring-[3px] focus-visible:outline-1"
 );
 
 function NavigationMenuTrigger({
@@ -129,7 +129,8 @@ function NavigationMenuLink({
     <NavigationMenuPrimitive.Link
       data-slot="navigation-menu-link"
       className={cn(
-        "data-[active=true]:bg-accent/50 data-[active=true]:text-accent-foreground hover:text-accent-foreground focus:text-primary-foreground focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 px-2.5 text-sm transition-all outline-none hover:bg-transparent focus:bg-transparent focus-visible:ring-[3px] focus-visible:outline-1 data-[active=true]:hover:bg-transparent data-[active=true]:focus:bg-transparent [&_svg:not([class*='size-'])]:size-4",
+        // No background here: the top-level header links use this too. Dropdown items add their own tint.
+        "focus-visible:ring-ring/50 [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 px-2.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-[3px] focus-visible:outline-1 [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

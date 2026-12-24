@@ -176,6 +176,8 @@ interface BeamsProps {
   beamHeight?: number;
   beamNumber?: number;
   lightColor?: string;
+  /** Light color in the light theme (a warm light on ivory reads muddy). */
+  lightThemeLightColor?: string;
   speed?: number;
   noiseIntensity?: number;
   scale?: number;
@@ -190,6 +192,7 @@ const Beams: FC<BeamsProps> = ({
   beamHeight = 15,
   beamNumber = 12,
   lightColor = "#ffffff",
+  lightThemeLightColor = "#ffffff",
   speed = 2,
   noiseIntensity = 1.75,
   scale = 0.2,
@@ -199,8 +202,10 @@ const Beams: FC<BeamsProps> = ({
   const meshRef = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>(null!);
 
   const isDark = resolvedTheme === "dark";
-  const backgroundColor = isDark ? "#000000" : "#f8f8f8";
-  const diffuseColor = isDark ? "#000000" : "#f8f8f8";
+  // Match the page background (--background) so the canvas blends in.
+  const backgroundColor = isDark ? "#0b1612" : "#f6f1e6";
+  // Racing green beams in the dark theme, ivory in the light theme.
+  const diffuseColor = isDark ? "#0b2419" : "#f6f1e6";
   const ambientIntensity = isDark ? 1 : 0.5;
 
   const beamMaterial = useMemo(
@@ -273,7 +278,7 @@ const Beams: FC<BeamsProps> = ({
           width={beamWidth}
           height={beamHeight}
         />
-        <DirLight color={lightColor} position={[0, 3, 10]} />
+        <DirLight color={isDark ? lightColor : lightThemeLightColor} position={[0, 3, 10]} />
       </group>
       <ambientLight intensity={ambientIntensity} />
       <color attach="background" args={[backgroundColor]} />

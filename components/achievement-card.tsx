@@ -9,6 +9,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  interactiveCard,
 } from "@/components/ui/card";
 import {
   Dialog,
@@ -32,13 +33,13 @@ interface AchievementCardProps {
 const getTypeColor = (type: Achievement["type"]) => {
   switch (type) {
     case "certification":
-      return "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200";
+      return "bg-primary/15 text-primary";
     case "award":
-      return "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200";
+      return "bg-accent/20 text-foreground";
     case "achievement":
-      return "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200";
+      return "bg-secondary text-secondary-foreground";
     default:
-      return "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200";
+      return "bg-muted text-muted-foreground";
   }
 };
 
@@ -70,7 +71,7 @@ export function AchievementBadge({ achievement }: AchievementCardProps) {
 export default function AchievementCard({ achievement }: AchievementCardProps) {
   return (
     <Dialog>
-      <Card className="group relative cursor-pointer gap-2.5 transition-all hover:shadow-lg">
+      <Card className={cn("group relative cursor-pointer gap-2.5", interactiveCard)}>
         <CardHeader className="grid-rows-1 gap-0">
           <CardAction className="text-muted-foreground flex flex-row-reverse justify-baseline gap-2 text-sm select-none">
             <span className="flex flex-nowrap items-center gap-1">

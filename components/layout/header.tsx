@@ -37,8 +37,10 @@ export function Header({ className }: HeaderProps) {
   return (
     <header
       className={cn(
-        "bg-primary/95 text-primary-foreground border-primary flex w-full justify-between border-b px-5 py-3",
-        "supports-[backdrop-filter]:bg-primary/70 backdrop-blur",
+        // Racing green bar with a gold hairline; deep carbon green in the dark theme.
+        "bg-primary/95 text-primary-foreground border-accent/40 flex w-full justify-between border-b px-5 py-3",
+        "supports-[backdrop-filter]:bg-primary/90 backdrop-blur",
+        "dark:bg-background/90 dark:supports-[backdrop-filter]:bg-background/70",
         className
       )}
     >
@@ -89,7 +91,7 @@ export function Header({ className }: HeaderProps) {
                           <NavigationMenuLink asChild>
                             <Link
                               href={subItem.href}
-                              className="transition-colors outline-none select-none"
+                              className="text-popover-foreground hover:bg-accent/15 focus:bg-accent/15 data-[active=true]:bg-accent/15 transition-colors outline-none select-none"
                             >
                               <span className="text-sm leading-none font-medium">
                                 {subItem.label}

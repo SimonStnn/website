@@ -16,6 +16,15 @@ jest.mock("next/link", () => ({
   ),
 }));
 
+// jsdom has no ResizeObserver; Radix's tooltip (on the copy button) measures with it.
+beforeAll(() => {
+  global.ResizeObserver ??= class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+});
+
 function renderWithProvider(ui: React.ReactNode) {
   return render(<ContactDialogProvider>{ui}</ContactDialogProvider>);
 }
@@ -39,10 +48,12 @@ describe("ContactDialogProvider / ContactButton", () => {
       "href",
       `mailto:${siteConfig.author.email}`
     );
-    expect(screen.getByRole("link", { name: siteConfig.social.linkedin })).toHaveAttribute(
-      "target",
-      "_blank"
-    );
+    const linkedin = screen.getByRole("link", {
+      name: siteConfig.social.linkedin.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, ""),
+    });
+    expect(linkedin).toHaveAttribute("href", siteConfig.social.linkedin);
+    expect(linkedin).toHaveAttribute("target", "_blank");
+    expect(screen.getByRole("button", { name: "Copy email address" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Email me" })).toHaveAttribute(
       "href",
       `mailto:${siteConfig.author.email}`
