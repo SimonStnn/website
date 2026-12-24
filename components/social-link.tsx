@@ -39,7 +39,7 @@ export default function SocialLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
-      className={cn("hover:text-primary transition-colors", className)}
+      className={cn("hover:text-primary transition-[color,scale,translate]", className)}
       download={download}
     >
       {/* If children are provided, render them directly */}

@@ -73,6 +73,6 @@ describe("SocialLink", () => {
   it("applies hover class", () => {
     render(<SocialLink href="https://example.com" ariaLabel="Example" />);
     const link = screen.getByRole("link");
-    expect(link).toHaveClass("hover:text-primary", "transition-colors");
+    expect(link).toHaveClass("hover:text-primary", "transition-[color,scale,translate]");
   });
 });

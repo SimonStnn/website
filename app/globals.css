@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* One motion language for the whole UI: a soft ease-out. Every transition-* utility without
+   its own duration or easing uses these, so all components move the same way. */
+@theme {
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 300ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -81,9 +89,12 @@
   --sidebar-accent-foreground: #14211b;
   --sidebar-border: #ddd2ba;
   --sidebar-ring: #b8913a;
-  /* Carbon weave overlay: tint and strength per theme. */
-  --carbon-dark: rgb(20 33 27 / 0.04);
-  --carbon-light: rgb(255 255 255 / 0.2);
+  /* Satin grain overlay: dark grain on ivory. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Primary button (same look as the CTA in the GitHub banner). The end color
+     keeps the ivory text above 4.5:1. */
+  --cta-from: #1f5a42;
+  --cta-to: #2b7355;
 }
 
 .dark {
@@ -120,8 +131,10 @@
   --sidebar-accent-foreground: #0b1612;
   --sidebar-border: #213a2f;
   --sidebar-ring: #d4b25f;
-  --carbon-dark: rgb(0 0 0 / 0.22);
-  --carbon-light: rgb(120 190 150 / 0.03);
+  /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --cta-from: #173f2f;
+  --cta-to: #2b704f;
 }
 
 @layer base {
@@ -140,26 +153,111 @@
   }
 }
 
-/* Subtle 2x2 twill carbon weave over the whole page (fixed, behind the content). */
+/* Satin grain over the whole page (fixed, behind the content): texture without a visible pattern. */
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background:
-    linear-gradient(27deg, var(--carbon-dark) 3px, transparent 3px) 0 3px,
-    linear-gradient(207deg, var(--carbon-dark) 3px, transparent 3px) 6px 0,
-    linear-gradient(27deg, var(--carbon-light) 3px, transparent 3px) 0 6px,
-    linear-gradient(207deg, var(--carbon-light) 3px, transparent 3px) 6px 3px,
-    linear-gradient(90deg, var(--carbon-dark) 6px, transparent 6px);
-  background-size: 12px 12px;
-  opacity: 0.5;
+  background-image: var(--grain);
+  background-size: 160px 160px;
 }
 
 @media print {
   body::before {
     display: none;
+  }
+}
+
+/* Transitionable fill color for the secondary button, so its hover tint fades. */
+@property --btn-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+@layer components {
+  /* Every bordered button has a real 1px border, so all variants share the same
+     thickness and the inner corners stay concentric with the rounded-md radius.
+     Transitions, press scale and radius come from the Button base classes. */
+
+  /* Primary button, after the CTA in the GitHub banner: diagonal green gradient, soft top
+     sheen, hairline primary border and a gold glint where light catches the top-left edge. */
+  .btn-banner {
+    /* Fallbacks first: browsers without color-mix(), gradient color spaces or the standard
+       mask keep the same 1px border and never show the glint as a blob. */
+    border: 1px solid var(--primary);
+    border: 1px solid color-mix(in srgb, var(--primary) 60%, transparent);
+    background:
+      linear-gradient(to bottom, rgb(255 255 255 / 0.28), transparent 50%),
+      linear-gradient(to bottom right, var(--cta-from), var(--cta-to));
+    color: var(--primary-foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  }
+  .btn-banner::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: radial-gradient(
+      90px 36px at 4px 2px,
+      var(--accent) 20%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 50%,
+      transparent
+    );
+    /* Paint only the 1px ring (the border), not the inside. */
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+  }
+
+  /* Secondary button: gold-to-green gradient in a 1px border around a quiet fill. The
+     border stays put on hover; only the fill warms up. The gradient is twice the button's
+     size, so the border shows its gold-to-green half. */
+  .btn-ring {
+    --btn-fill: var(--background);
+    border: 1px solid transparent;
+    background:
+      linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+      linear-gradient(to bottom right, var(--accent), var(--primary), var(--accent)) border-box;
+    background:
+      linear-gradient(var(--btn-fill), var(--btn-fill)) padding-box,
+      linear-gradient(to bottom right in oklab, var(--accent), var(--primary), var(--accent))
+        border-box;
+    background-size:
+      100% 100%,
+      200% 200%;
+    background-position:
+      0 0,
+      0% 0%;
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  }
+
+  /* Hover only on devices that really hover (no sticky hover after a tap). */
+  @media (hover: hover) {
+    .btn-banner:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.16);
+    }
+    .btn-ring:hover {
+      --btn-fill: color-mix(in srgb, var(--accent) 10%, var(--background));
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+    }
+  }
+
+  /* Pressed: settle back down (the scale itself is on the Button). */
+  .btn-banner:active,
+  .btn-ring:active {
+    filter: brightness(0.97);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.1);
   }
 }
 

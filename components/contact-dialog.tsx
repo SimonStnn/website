@@ -15,11 +15,67 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
+  DialogClose,
   DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { EmailCopyButton } from "@/components/email-copy-button";
+import { LinkedInIcon } from "@/components/icons";
 import { siteConfig } from "@/lib/config";
+import { ExternalLink, Mail } from "lucide-react";
+
+/** "https://www.linkedin.com/in/name/" → "linkedin.com/in/name" */
+function displayUrl(url: string) {
+  return url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+}
+
+/**
+ * One way to reach me: a 1px tile whose whole surface is the link (the link's ::after
+ * covers the tile), so the optional action button sits beside it and is not nested in it.
+ */
+function ContactRow({
+  icon,
+  label,
+  href,
+  value,
+  action,
+  external = false,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  href: string;
+  value: string;
+  action?: React.ReactNode;
+  external?: boolean;
+}) {
+  return (
+    <li className="group/row bg-card hover:border-accent/60 hover:bg-accent/5 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring/50 relative flex items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] has-[a:focus-visible]:ring-[3px]">
+      <span className="border-accent/40 bg-primary/10 text-primary dark:text-accent flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors">
+        {icon}
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-muted-foreground text-xs font-semibold tracking-widest uppercase">
+          {label}
+        </span>
+        <Link
+          href={href}
+          className="text-foreground truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-lg"
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
+          {value}
+        </Link>
+      </span>
+      {action}
+      {external && (
+        <ExternalLink
+          aria-hidden="true"
+          className="text-muted-foreground group-hover/row:text-accent mr-1 size-4 shrink-0 transition-[color,translate] group-hover/row:translate-x-0.5 group-hover/row:-translate-y-0.5"
+        />
+      )}
+    </li>
+  );
+}
 
 interface ContactDialogContextValue {
   open: boolean;
@@ -57,6 +113,7 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
   // The dialog has no DialogTrigger, so Radix cannot return focus on close by itself:
   // remember the element that opened it and focus that again.
   const openerRef = useRef<HTMLElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
 
   const openContact = useCallback(() => {
     openerRef.current =
@@ -72,7 +129,14 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent
           id={dialogId}
-          className="max-w-md"
+          ref={contentRef}
+          className="gap-6 outline-none sm:max-w-md"
+          // Focus the dialog itself, not its first control: that is the copy button, whose
+          // tooltip would pop up on open and catch the first Escape.
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            contentRef.current?.focus();
+          }}
           onCloseAutoFocus={(event) => {
             const opener = openerRef.current;
             if (opener?.isConnected) {
@@ -81,37 +145,44 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
             }
           }}
         >
-          <DialogHeader>
-            <DialogTitle>Get in touch</DialogTitle>
+          <DialogHeader className="gap-3">
+            <DialogTitle className="font-display text-3xl font-semibold tracking-tight">
+              Get in touch
+            </DialogTitle>
+            <span
+              aria-hidden="true"
+              className="via-accent sm:from-accent mx-auto h-px w-16 bg-gradient-to-r from-transparent to-transparent sm:mx-0"
+            />
             <DialogDescription>
               I&apos;m happy to discuss projects, collaboration or internships.
             </DialogDescription>
           </DialogHeader>
-          <div className="mt-2 space-y-3">
-            <div>
-              <strong>Email:</strong>{" "}
-              <Link className="text-primary underline" href={`mailto:${siteConfig.author.email}`}>
-                {siteConfig.author.email}
+          <ul className="grid gap-3">
+            <ContactRow
+              icon={<Mail className="size-4" aria-hidden="true" />}
+              label="Email"
+              href={`mailto:${siteConfig.author.email}`}
+              value={siteConfig.author.email}
+              action={<EmailCopyButton className="relative z-10 shrink-0" />}
+            />
+            <ContactRow
+              icon={<LinkedInIcon className="size-4" />}
+              label="LinkedIn"
+              href={siteConfig.social.linkedin}
+              value={displayUrl(siteConfig.social.linkedin)}
+              external
+            />
+          </ul>
+          <DialogFooter className="gap-2 sm:gap-2">
+            <DialogClose asChild>
+              <Button variant="secondary">Close</Button>
+            </DialogClose>
+            <Button asChild className="group">
+              <Link href={`mailto:${siteConfig.author.email}`}>
+                <Mail aria-hidden="true" />
+                Email me
               </Link>
-            </div>
-            <div>
-              <strong>LinkedIn:</strong>{" "}
-              <Link
-                className="text-primary underline"
-                href={siteConfig.social.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {siteConfig.social.linkedin}
-              </Link>
-            </div>
-          </div>
-          <DialogFooter>
-            <div className="flex w-full justify-end gap-2">
-              <Button asChild>
-                <Link href={`mailto:${siteConfig.author.email}`}>Email me</Link>
-              </Button>
-            </div>
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

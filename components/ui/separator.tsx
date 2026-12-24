@@ -17,7 +17,8 @@ function Separator({
       decorative={decorative}
       orientation={orientation}
       className={cn(
-        "bg-border shrink-0 data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px",
+        // Fades out at both ends; a className with its own from-/via-/to- colors replaces the fade.
+        "via-border data-[orientation=vertical]:bg-border shrink-0 bg-gradient-to-r from-transparent to-transparent data-[orientation=horizontal]:h-px data-[orientation=horizontal]:w-full data-[orientation=vertical]:h-full data-[orientation=vertical]:w-px data-[orientation=vertical]:bg-none",
         className
       )}
       {...props}

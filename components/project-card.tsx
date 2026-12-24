@@ -8,6 +8,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  interactiveCard,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { Project } from "@/lib/projects";
@@ -23,7 +24,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   const heroimg = project.images.filter((p) => !isVideoFile(p.src))[0];
 
   return (
-    <Card className="group hover:border-accent/60 overflow-hidden pt-0 transition-colors duration-300">
+    <Card className={cn("group overflow-hidden pt-0", interactiveCard)}>
       <CardHeader
         className={cn(
           "from-accent via-muted to-primary bg-gradient-to-br",

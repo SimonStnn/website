@@ -91,7 +91,7 @@ export function Header({ className }: HeaderProps) {
                           <NavigationMenuLink asChild>
                             <Link
                               href={subItem.href}
-                              className="transition-colors outline-none select-none"
+                              className="text-popover-foreground hover:bg-accent/15 focus:bg-accent/15 data-[active=true]:bg-accent/15 transition-colors outline-none select-none"
                             >
                               <span className="text-sm leading-none font-medium">
                                 {subItem.label}

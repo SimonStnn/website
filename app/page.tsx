@@ -14,7 +14,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import Timeline from "@/components/timeline";
 import { cn } from "@/lib/utils";
 import SocialLink from "@/components/social-link";
-import { Mail, MapPin } from "lucide-react";
+import { ArrowRight, Mail, MapPin } from "lucide-react";
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";
 import { SkillsDataTable } from "@/components/skills-data-table";
 import { siteConfig } from "@/lib/config";
@@ -117,24 +117,27 @@ export default async function Home() {
               href={siteConfig.social.linkedin}
               ariaLabel="LinkedIn"
               icon={LinkedInIcon}
-              className="text-primary hover:text-accent/80 transition-transform duration-300 ease-in-out hover:scale-110 hover:transform"
+              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
             <SocialLink
               href={siteConfig.social.github}
               ariaLabel="GitHub"
               icon={GitHubIcon}
-              className="text-primary hover:text-accent/80 transition-transform duration-300 ease-in-out hover:scale-110 hover:transform"
+              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
             <SocialLink
               href={`mailto:${siteConfig.author.email}`}
               ariaLabel="Email"
               icon={Mail}
-              className="text-primary hover:text-accent/80 transition-transform duration-300 ease-in-out hover:scale-110 hover:transform"
+              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
           </div>
           <div className="flex flex-wrap gap-4">
-            <Button asChild size="lg" className="font-bold">
-              <a href="#projects">View My Work</a>
+            <Button asChild size="lg" className="group">
+              <a href="#projects">
+                View My Work
+                <ArrowRight className="transition-transform group-hover:translate-x-1 motion-reduce:transition-none" />
+              </a>
             </Button>
             <ContactButton variant="secondary" size="lg" className="font-bold">
               Contact Me
