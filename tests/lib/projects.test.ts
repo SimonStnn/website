@@ -73,6 +73,22 @@ describe("getProjects", () => {
     });
   });
 
+  it("fills {activeUsers} from the frontmatter", async () => {
+    mockReaddir(["app.md"]);
+    mockedFs.readFileSync.mockReturnValueOnce(
+      mkMd(
+        { title: "App", shortDescription: "Has {activeUsers} users", activeUsers: 300 },
+        "With **{activeUsers} active users**"
+      )
+    );
+
+    const [project] = await getProjects();
+
+    expect(project.activeUsers).toBe(300);
+    expect(project.shortDescription).toBe("Has 300+ users");
+    expect(project.contentHtml).toContain("300+ active users");
+  });
+
   it("sorts projects by order, then alphabetically", async () => {
     mockReaddir(["b.md", "a.md", "c.md"]);
     mockedFs.readFileSync

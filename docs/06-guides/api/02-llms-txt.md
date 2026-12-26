@@ -156,7 +156,7 @@ export async function GET() {
     `name: ${siteConfig.name}`,
     `role: ${siteConfig.person.jobTitle}`,
     `location: ${siteConfig.location.city}, ${siteConfig.location.country}`,
-    `availability: Available for internships and junior roles`,
+    `availability: Not looking for a job or internship; open to conversations about projects and collaboration`,
     `experience_years: ${yearsOfExperience}+`,
     `projects_count: ${allProjects.length}`,
     `---`,
@@ -225,7 +225,7 @@ Returns plain text, not JSON or HTML.
 name: Simon Stijnen
 role: Software Engineer & AI student
 location: Bruges, Belgium
-availability: Available for internships and junior roles
+availability: Not looking for a job or internship; open to conversations about projects and collaboration
 experience_years: 4+
 projects_count: 15
 keywords: TypeScript, React, Next.js, Python, AI, Belgium
@@ -383,8 +383,8 @@ Top skill 1, Top skill 2, Top skill 3, ...
 **AI Process:**
 
 1. Filters by location metadata: `location: Bruges, Belgium`
-2. Checks availability: `availability: Available for internships and junior roles`
-3. Recommends with location context
+2. Checks availability: `availability: Not looking for a job or internship; open to conversations about projects and collaboration`
+3. Mentions your work with location context, without presenting you as available for hire
 
 ### Use Case 4: Experience Level Matching
 

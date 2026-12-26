@@ -31,10 +31,17 @@ export interface Project {
   demoUrl?: string;
   githubUrl?: string;
   order?: number;
+  /** Number of active users; also fills `{activeUsers}` in the description and body */
+  activeUsers?: number;
 }
 
 // Path to the project files
 const projectsDirectory = path.join(process.cwd(), "content/projects");
+
+/** Replaces `{activeUsers}` with e.g. "300+", so the number is only written once per project */
+function fillActiveUsers(text: string, activeUsers?: number): string {
+  return activeUsers === undefined ? text : text.replaceAll("{activeUsers}", `${activeUsers}+`);
+}
 
 /** Converts a markdown string to an HTML string */
 async function markdownToHtml(md: string): Promise<string> {
@@ -74,12 +81,14 @@ export const getProjects = cache(async function getProjects(): Promise<Project[]
         // Read and parse frontmatter + body with error handling
         let data: Record<string, unknown>;
         let content: string;
+        let activeUsers: number | undefined;
         let contentHtml: string;
         try {
           const fileContent = fs.readFileSync(filePath, "utf8");
           const parsed = matter(fileContent);
           data = parsed.data as Record<string, unknown>;
-          content = parsed.content;
+          activeUsers = typeof data?.activeUsers === "number" ? data.activeUsers : undefined;
+          content = fillActiveUsers(parsed.content, activeUsers);
           contentHtml = await markdownToHtml(content);
         } catch (error) {
           console.error(`Error reading or parsing markdown for project ${slug}`, {
@@ -106,12 +115,16 @@ export const getProjects = cache(async function getProjects(): Promise<Project[]
           slug,
           lastModified: fs.statSync(filePath).mtime,
           title: data.title,
-          shortDescription: typeof data.shortDescription === "string" ? data.shortDescription : "",
+          shortDescription:
+            typeof data.shortDescription === "string"
+              ? fillActiveUsers(data.shortDescription, activeUsers)
+              : "",
           technologies: Array.isArray(data.technologies) ? (data.technologies as string[]) : [],
           images: Array.isArray(data.images) ? (data.images as ProjectImage[]) : [],
           demoUrl: typeof data.demoUrl === "string" ? data.demoUrl : undefined,
           githubUrl: typeof data.githubUrl === "string" ? data.githubUrl : undefined,
           order: typeof data.order === "number" ? data.order : undefined,
+          activeUsers,
           content,
           contentHtml,
         };

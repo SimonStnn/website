@@ -10,6 +10,13 @@ export interface ExperienceItem {
 
 export const workExperience: ExperienceItem[] = [
   {
+    year: "Aug. 2026 - Present",
+    title: "Student Developer",
+    company: "Steadit",
+    companyUrl: "https://steadit.be/",
+    description: "Part-time, hybrid developer job alongside my engineering studies.",
+  },
+  {
     year: "Jan. 2026 - Jun. 2026",
     title: "Intern AI Researcher & Developer",
     company: "CERM nv",
@@ -69,6 +76,13 @@ export const workExperience: ExperienceItem[] = [
 ];
 
 export const education: ExperienceItem[] = [
+  {
+    year: "Sep. 2026 - Present",
+    title: "Information Engineering Technology",
+    company: "Ghent University \u2013 Ghent, Belgium",
+    companyUrl: "https://www.ugent.be/en",
+    description: "Engineering programme with a focus on informatics.",
+  },
   {
     year: "2023 - 2026",
     title: "Electronics and ICT \u2013 Specialization in Software Engineering & AI",

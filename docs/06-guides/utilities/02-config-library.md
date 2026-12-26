@@ -6,7 +6,7 @@ This guide documents the configuration system in `lib/config.ts`.
 
 ## Overview
 
-Centralized configuration using environment variables with fallback defaults.
+Centralized configuration. Site and author facts are hardcoded; only private or deployment-specific values come from environment variables.
 
 ## Configuration Objects
 
@@ -16,28 +16,34 @@ Centralized configuration using environment variables with fallback defaults.
 
 ```typescript
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || 'Simon Stijnen',
-  url: process.env.NEXT_PUBLIC_SITE_URL || 'https://simon.stijnen.be',
-  description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION || 'Software engineer...',
-  recruiterSummary: process.env.NEXT_PUBLIC_RECRUITER_SUMMARY || '...',
+  name: "Simon Stijnen",
+  url: "https://simon.stijnen.be",
+  description:
+    "AI & Software Engineering student at Ghent University crafting scalable, maintainable solutions integrating AI, IoT, and automation for real-world impact.",
+  recruiterSummary:
+    "Software engineer and AI student focused on scalable web apps, LLM automation, and data-driven systems.",
   author: {
-    name: process.env.NEXT_PUBLIC_AUTHOR_NAME || 'Simon Stijnen',
-    email: process.env.NEXT_PUBLIC_AUTHOR_EMAIL || 'email@example.com',
+    name: "Simon Stijnen",
+    email: "simon.stijnen.23+portfolio@gmail.com",
+    // Kept out of the public repository
+    phone: process.env.NEXT_PUBLIC_AUTHOR_PHONE || "",
   },
   location: {
-    city: process.env.NEXT_PUBLIC_AUTHOR_CITY || 'Bruges',
-    country: process.env.NEXT_PUBLIC_AUTHOR_COUNTRY || 'Belgium',
+    city: "Oostkamp",
+    country: "Belgium",
   },
   social: {
-    github: process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com/...',
-    linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://linkedin.com/...',
+    github: "https://github.com/SimonStnn",
+    linkedin: "https://www.linkedin.com/in/simon-stijnen/",
   },
   person: {
-    jobTitle: process.env.NEXT_PUBLIC_AUTHOR_JOB_TITLE || 'Software Engineer',
-    worksFor: [...],
-    alumniOf: [...],
-    hasCredential: [...],
-    knowsAbout: ['TypeScript', 'React', 'Next.js', ...],
+    jobTitle: "Software Engineer & AI student",
+    worksFor: [{ name: "Steadit", url: "https://steadit.be/" }],
+    /** Current school */
+    studiesAt: { name: "Ghent University", url: "https://www.ugent.be/en" },
+    alumniOf: [{ name: "VIVES University of Applied Sciences", url: "https://www.vives.be/en" }],
+    hasCredential: [{ name: "Electronics-ICT - Software Engineering & AI" }],
+    knowsAbout: ["TypeScript", "React", "Next.js" /* ... */],
   },
 };
 ```
@@ -88,23 +94,10 @@ if (appConfig.isDevelopment) {
 
 ## Environment Variables
 
-**Required:**
+All variables are optional:
 
 ```bash
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"
-```
-
-**Optional (with defaults):**
-
-```bash
-NEXT_PUBLIC_SITE_NAME="Your Name"
-NEXT_PUBLIC_SITE_DESCRIPTION="Your description"
-NEXT_PUBLIC_AUTHOR_NAME="Your Name"
-NEXT_PUBLIC_AUTHOR_EMAIL="your@email.com"
-NEXT_PUBLIC_AUTHOR_CITY="Your City"
-NEXT_PUBLIC_AUTHOR_COUNTRY="Your Country"
-NEXT_PUBLIC_GITHUB_URL="https://github.com/username"
-NEXT_PUBLIC_LINKEDIN_URL="https://linkedin.com/in/username"
+NEXT_PUBLIC_AUTHOR_PHONE="+32 4xx xx xx xx"
 NEXT_PUBLIC_GA_ID="G-XXXXXXXXXX"
 NEXT_PUBLIC_GTM_ID="GTM-XXXXXXX"
 ```

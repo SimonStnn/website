@@ -417,7 +417,7 @@ export default async function CVPage() {
 
           {/* Awards */}
           {awards.length > 0 && (
-            <section className="print:break-inside-avoid">
+            <section className={cn("print:break-inside-avoid", topOfSecondPageClass)}>
               <RightSectionHeader icon={Trophy} title="Achievements" />
               <Timeline>
                 {awards.map((award) => (
@@ -434,7 +434,7 @@ export default async function CVPage() {
           )}
 
           {/* Featured Projects */}
-          <section className={cn("print:break-inside-avoid", topOfSecondPageClass)}>
+          <section className="print:break-inside-avoid">
             <RightSectionHeader icon={FolderOpen} title="Featured Projects" />
             <Timeline>
               {featuredProjects.map((project) => (

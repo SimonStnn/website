@@ -151,7 +151,7 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
               className="via-accent sm:from-accent mx-auto h-px w-16 bg-gradient-to-r from-transparent to-transparent sm:mx-0"
             />
             <DialogDescription>
-              I&apos;m happy to discuss projects, collaboration or internships.
+              I&apos;m happy to discuss projects, ideas or collaboration.
             </DialogDescription>
           </DialogHeader>
           <ul className="grid gap-3">

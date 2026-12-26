@@ -113,20 +113,7 @@ cp ../website-v1/.env .env
 
 # Update variables for v2
 cat > .env << 'EOF'
-# Site Configuration (v2 uses NEXT_PUBLIC_ prefix)
-NEXT_PUBLIC_SITE_NAME="Simon Stijnen"
-NEXT_PUBLIC_SITE_URL="https://simon.stijnen.be"
-NEXT_PUBLIC_SITE_DESCRIPTION="Software engineer and AI student"
-
-# Author Information
-NEXT_PUBLIC_AUTHOR_NAME="Simon Stijnen"
-NEXT_PUBLIC_AUTHOR_EMAIL="your-email@example.com"
-NEXT_PUBLIC_AUTHOR_CITY="Bruges"
-NEXT_PUBLIC_AUTHOR_COUNTRY="Belgium"
-
-# Social Links
-NEXT_PUBLIC_GITHUB_URL="https://github.com/SimonStnn"
-NEXT_PUBLIC_LINKEDIN_URL="https://www.linkedin.com/in/simon-stijnen/"
+# Site and author details are hardcoded in lib/config.ts
 
 # Analytics (optional)
 NEXT_PUBLIC_GA_ID=""

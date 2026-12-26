@@ -58,6 +58,8 @@ export interface Project {
   demoUrl?: string;
   githubUrl?: string;
   order?: number;
+  /** Number of active users; also fills `{activeUsers}` in the description and body */
+  activeUsers?: number;
 }
 ```
 
@@ -76,6 +78,7 @@ How each field is filled by `getProjects()`:
 | `demoUrl`          | Frontmatter, `undefined` if not a string                   |
 | `githubUrl`        | Frontmatter, `undefined` if not a string                   |
 | `order`            | Frontmatter, `undefined` if not a number                   |
+| `activeUsers`      | Frontmatter, `undefined` if not a number                   |
 
 The project page renders `contentHtml` with `dangerouslySetInnerHTML`; the content comes
 only from files in the repository.

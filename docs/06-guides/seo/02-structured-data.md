@@ -190,8 +190,8 @@ export default function RootLayout({ children }) {
     "worksFor": [
       {
         "@type": "Organization",
-        "name": "Cerm",
-        "url": "https://www.cerm.be/"
+        "name": "Steadit",
+        "url": "https://steadit.be/"
       }
     ],
     "alumniOf": [
@@ -390,8 +390,8 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   },
   "worksFor": {
     "@type": "Organization",
-    "name": "Cerm",
-    "url": "https://www.cerm.be/"
+    "name": "Steadit",
+    "url": "https://steadit.be/"
   },
   "alumniOf": {
     "@type": "EducationalOrganization",
@@ -433,7 +433,7 @@ export default async function ProjectPage({ params }: { params: { slug: string }
   "@context": "https://schema.org",
   "@type": "CreativeWork",
   "name": "Pop-a-loon Browser Extension",
-  "description": "Full-stack Chrome extension with 200+ active users, featuring real-time stats and global leaderboard",
+  "description": "Full-stack Chrome extension with 300+ active users, featuring real-time stats and global leaderboard",
   "url": "https://simon.stijnen.be/projects/pop-a-loon",
   "author": {
     "@type": "Person",
@@ -600,7 +600,7 @@ curl https://your-domain.com | \
   "jobTitle": "Software Engineer",
   "url": "https://simon.stijnen.be",
   "sameAs": ["https://linkedin.com/in/simon-stijnen"],
-  "worksFor": { "@type": "Organization", "name": "Cerm" }
+  "worksFor": { "@type": "Organization", "name": "Steadit" }
 }
 
 // ❌ BAD: Minimal
@@ -618,15 +618,15 @@ curl https://your-domain.com | \
   "@type": "Person",
   "worksFor": {
     "@type": "Organization",
-    "name": "Cerm",
-    "url": "https://www.cerm.be/"
+    "name": "Steadit",
+    "url": "https://steadit.be/"
   }
 }
 
 // ❌ BAD: Just a string
 {
   "@type": "Person",
-  "worksFor": "Cerm"
+  "worksFor": "Steadit"
 }
 ```
 

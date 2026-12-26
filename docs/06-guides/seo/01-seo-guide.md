@@ -355,9 +355,9 @@ export async function generateMetadata({ params }): Promise<Metadata> {
 **Always use HTTPS in production:**
 
 ```bash
-# Environment variable
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"  # ✅
-NEXT_PUBLIC_SITE_URL="http://your-domain.com"   # ❌
+# siteConfig.url in lib/config.ts
+url: "https://your-domain.com"  # ✅
+url: "http://your-domain.com"   # ❌
 ```
 
 **Automatic with:**

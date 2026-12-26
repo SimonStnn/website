@@ -24,20 +24,14 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Environment Variables
 
-This project uses environment variables for configuration, which are stored in the `.env` file.
+Site and author details (name, URL, job title, social links, ...) are hardcoded in `lib/config.ts`. Environment variables, stored in the `.env` file, are only used for private or deployment-specific values. All of them are optional:
 
-Key environment variables:
+- `NEXT_PUBLIC_AUTHOR_PHONE`: Phone number on the resume (hidden when empty)
+- `NEXT_PUBLIC_GA_ID`: Google Analytics ID
+- `NEXT_PUBLIC_GTM_ID`: Google Tag Manager ID
+- `WEBHOOK_URL` and `WEBHOOK_ENABLED`: Request webhook (server-side only)
 
-- `NEXT_PUBLIC_SITE_NAME`: The name of the website/author
-- `NEXT_PUBLIC_SITE_URL`: The URL of the website
-- `NEXT_PUBLIC_SITE_DESCRIPTION`: Description of the site for SEO
-- `NEXT_PUBLIC_AUTHOR_NAME`: The author's name
-- `NEXT_PUBLIC_AUTHOR_EMAIL`: Contact email address
-- `NEXT_PUBLIC_GITHUB_URL`: GitHub profile URL
-- `NEXT_PUBLIC_LINKEDIN_URL`: LinkedIn profile URL
-- `NEXT_PUBLIC_GA_ID`: Google Analytics ID (optional)
-
-For development, the `.env` file contains default values. No additional environment files are needed.
+`NEXT_PUBLIC_*` variables are inlined at build time, so set them where the site is built, not only where it runs.
 
 ## Code Formatting
 

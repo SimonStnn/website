@@ -165,7 +165,7 @@ function createBanner(theme: Theme): string {
   const palette = palettes[theme];
   const name = escapeXml(siteConfig.name);
   const jobTitle = escapeXml(siteConfig.person.jobTitle);
-  const school = escapeXml(siteConfig.person.alumniOf[0].name);
+  const school = escapeXml(siteConfig.person.studiesAt.name);
   const intro = [
     "I build software that connects AI to the real world:",
     "from LLM agents to thermal cameras.",

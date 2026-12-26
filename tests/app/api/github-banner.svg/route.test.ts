@@ -28,7 +28,7 @@ describe("GitHub banner route", () => {
     );
     expect(svg).toContain('<desc id="banner-description">Portrait of Simon Stijnen');
     expect(svg).toContain("Hi, I&apos;m");
-    expect(svg).toContain("at VIVES University of Applied Sciences.");
+    expect(svg).toContain("at Ghent University.");
     expect(svg).not.toMatch(/xlink:href|xmlns:xlink/);
     expect(svg).not.toContain("AVAILABLE FOR INTERNSHIPS");
     expect(svg).not.toContain("feDropShadow");

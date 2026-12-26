@@ -1,7 +1,7 @@
 import React from "react";
 import { render, screen, within } from "@testing-library/react";
 import Home, { metadata } from "@/app/page";
-import { getFeaturedProjects } from "@/lib/projects";
+import { getFeaturedProjects, getProjectBySlug } from "@/lib/projects";
 import { getAchievements } from "@/lib/achievements";
 import { getSkills } from "@/lib/skills";
 import type { Project } from "@/lib/projects";
@@ -142,6 +142,16 @@ describe("Home Page", () => {
     expect(
       screen.getByRole("heading", { level: 2, name: "Featured Projects" })
     ).toBeInTheDocument();
+  });
+
+  it("shows the Pop-a-loon user count from the project data", async () => {
+    jest
+      .mocked(getProjectBySlug)
+      .mockResolvedValueOnce(makeProject({ slug: "pop-a-loon", activeUsers: 1234 }));
+
+    render(await Home());
+
+    expect(screen.getByText("1234 active users")).toBeInTheDocument();
   });
 
   it("declares the home page as canonical", () => {

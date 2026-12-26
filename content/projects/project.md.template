@@ -8,6 +8,7 @@ images:
 # demoUrl: "https://example.com"          # omit or remove if no live demo
 githubUrl: "https://github.com/SimonStnn/repo"
 # order: 1                                # 1–6 = featured on home page; omit for non-featured
+# activeUsers: 300                       # optional; write {activeUsers} in the texts to show "300+"
 ---
 
 ## Overview

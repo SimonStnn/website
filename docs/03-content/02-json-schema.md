@@ -62,6 +62,7 @@ Start from `content/projects/project.md.template`.
 | `demoUrl`          | string           | no       | `undefined` | "Live Demo" button.                                             |
 | `githubUrl`        | string           | no       | `undefined` | "View Code" button.                                             |
 | `order`            | number           | no       | `undefined` | Sort position; 1–6 = featured.                                  |
+| `activeUsers`      | number           | no       | `undefined` | Active user count, fills `{activeUsers}` in the texts.          |
 
 **Body**: everything after the closing `---` is the project description. It is rendered to
 HTML at build time (GFM, emoji shortcodes, smart quotes, raw HTML and syntax-highlighted code
@@ -87,6 +88,11 @@ images:
 
 The first non-video item is the project's preview/social image (`getPrimaryImage()`).
 External image hosts must be allowed in `images.remotePatterns` in `next.config.ts`.
+
+### `activeUsers`
+
+- Single source for a user count. `{activeUsers}` in `shortDescription` and the body is replaced
+  by the number plus `+`, e.g. `300` becomes `300+`. The home page and `/llms.txt` read it too.
 
 ### `order`
 

@@ -79,7 +79,7 @@ images: {
 **Allowed domains:**
 
 1. **localhost** - For local development
-2. **Site domain** (from `NEXT_PUBLIC_SITE_URL`) - Your own domain
+2. **Site domain** (from `siteConfig.url`) - Your own domain
 3. **GitHub assets** (`github.githubassets.com`, `github.com`) - GitHub-hosted images
 4. **Color Splash** (`colorsplash.vercel.app`) - Color palette tool
 5. **Flag CDN** (`flagcdn.com`) - Country flags
@@ -732,10 +732,10 @@ TypeError: Cannot read property 'map' of undefined
 
 **Solution:**
 
-Check that `siteConfig.url` is properly set in `.env`:
+Check that `siteConfig.url` is a valid URL in `lib/config.ts`:
 
-```env
-NEXT_PUBLIC_SITE_URL="https://your-site.com"
+```typescript
+url: "https://your-site.com",
 ```
 
 ### Issue: Standalone Build Missing Files

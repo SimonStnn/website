@@ -45,8 +45,8 @@ export function Footer({ className }: FooterProps) {
             Software Engineering & AI student building scalable software solutions.
           </p>
           <p className="text-primary-foreground/70 text-sm">
-            Currently studying at VIVES University of Applied Sciences, focusing on AI applications
-            and modern software development practices.
+            Currently studying at Ghent University, with a focus on AI applications and modern
+            software development practices.
           </p>
         </div>
 

@@ -11,25 +11,25 @@ afterEach(() => {
 });
 
 describe("siteConfig", () => {
-  it("uses env var values when set", () => {
+  it("ignores environment variables for public site and author facts", () => {
     process.env.NEXT_PUBLIC_SITE_NAME = "Custom Name";
-    process.env.NEXT_PUBLIC_SITE_URL = "https://custom.example.com";
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION = "Custom description.";
-    process.env.NEXT_PUBLIC_AUTHOR_NAME = "Custom Author";
-    process.env.NEXT_PUBLIC_AUTHOR_EMAIL = "custom@example.com";
-    process.env.NEXT_PUBLIC_GITHUB_URL = "https://github.com/custom";
-    process.env.NEXT_PUBLIC_LINKEDIN_URL = "https://linkedin.com/in/custom";
+    process.env.NEXT_PUBLIC_AUTHOR_JOB_TITLE = "Custom Title";
 
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     const { siteConfig } = require("@/lib/config");
 
-    expect(siteConfig.name).toBe("Custom Name");
-    expect(siteConfig.url).toBe("https://custom.example.com");
-    expect(siteConfig.description).toBe("Custom description.");
-    expect(siteConfig.author.name).toBe("Custom Author");
-    expect(siteConfig.author.email).toBe("custom@example.com");
-    expect(siteConfig.social.github).toBe("https://github.com/custom");
-    expect(siteConfig.social.linkedin).toBe("https://linkedin.com/in/custom");
+    expect(siteConfig.name).toBe("Simon Stijnen");
+    expect(siteConfig.person.jobTitle).toBe("Software Engineer & AI student");
+  });
+
+  it("reads the phone number from the environment and hides it by default", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    expect(require("@/lib/config").siteConfig.author.phone).toBe("");
+
+    jest.resetModules();
+    process.env.NEXT_PUBLIC_AUTHOR_PHONE = "+32 400 00 00 00";
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    expect(require("@/lib/config").siteConfig.author.phone).toBe("+32 400 00 00 00");
   });
 });
 

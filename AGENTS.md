@@ -20,7 +20,7 @@ Next.js 16 portfolio (app router, React 19, Tailwind CSS 4, shadcn/ui). Content 
 To add a project:
 
 1. Copy `content/projects/project.md.template` to `content/projects/{slug}.md`
-2. Frontmatter: `title` (required), `shortDescription`, `technologies[]`, `images[]`, `demoUrl?`, `githubUrl?`, `order?`; the Markdown body is the description
+2. Frontmatter: `title` (required), `shortDescription`, `technologies[]`, `images[]`, `demoUrl?`, `githubUrl?`, `order?`, `activeUsers?` (fills `{activeUsers}` in the texts); the Markdown body is the description
 3. Images go in `public/images/projects/{slug}/`: `images: [{ src: "/images/projects/{slug}/image.webp", alt: "..." }]`
 4. Videos are not stored in the repo: upload them to the GitHub release with tag `media` and use the download URL as `src`
 
@@ -45,7 +45,7 @@ Achievements are JSON files in `content/achievements/` (see `lib/achievements.ts
 - **Media**: `isVideoFile()` and `getPrimaryImage()` from `lib/utils.ts`; use `next/image` with `sizes`
 - **Metadata**: Use `pageMetadata()` from `lib/metadata.ts` for every page (own canonical, Open Graph and Twitter data)
 - **Navigation**: Header and footer links come from `lib/navigation.ts`
-- **Environment Config**: Use `lib/config.ts` for site settings (`NEXT_PUBLIC_*` variables); see `.env.example`
+- **Environment Config**: Site and author facts are hardcoded in `lib/config.ts`; only the phone number, analytics IDs and webhook come from environment variables, see `.env.example`
 - **Analytics**: GA4, GTM, Vercel Analytics and Speed Insights render from `components/meta/analytics.tsx`. `components/consent/ConsentProvider.tsx` stores the cookie choice in `localStorage` and `CookieBanner.tsx` asks for it. Known issue: `analytics.tsx` does not check consent yet, although `app/privacy/page.tsx` promises it; this is planned to be fixed separately.
 - **Heavy client code**: Keep three.js out of the main bundle (`components/beams-background.tsx` loads `Beams` with `next/dynamic`, `ssr: false`)
 - **Skills Table**: Uses @tanstack/react-table for sortable, filterable skills display

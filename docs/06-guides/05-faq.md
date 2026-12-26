@@ -412,28 +412,7 @@ See [Deployment Guide](../05-deployment/01-docker-guide.md) for details.
 
 ### What environment variables are required?
 
-**Minimum required:**
-
-```bash
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"
-```
-
-**Recommended:**
-
-```bash
-# Site info
-NEXT_PUBLIC_SITE_NAME="Your Name"
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"
-NEXT_PUBLIC_SITE_DESCRIPTION="Your description"
-
-# Author
-NEXT_PUBLIC_AUTHOR_NAME="Your Name"
-NEXT_PUBLIC_AUTHOR_EMAIL="your-email@example.com"
-
-# Social links
-NEXT_PUBLIC_GITHUB_URL="https://github.com/username"
-NEXT_PUBLIC_LINKEDIN_URL="https://linkedin.com/in/username"
-```
+None. Site and author details (name, URL, description, social links, ...) are hardcoded in `lib/config.ts`.
 
 **Optional:**
 
@@ -463,11 +442,7 @@ See [Configuration Guide](./utilities/02-config-library.md) for all variables.
 1. Point domain A record to server IP
 2. Set up reverse proxy (Nginx, Caddy, or Traefik)
 3. Configure SSL/TLS (Let's Encrypt)
-4. Update environment variables
-
-```bash
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"
-```
+4. Update `siteConfig.url` in `lib/config.ts` and rebuild
 
 ## Performance Questions
 
