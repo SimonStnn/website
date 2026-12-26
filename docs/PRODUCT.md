@@ -14,7 +14,7 @@ web
 
 ## Product Purpose
 
-Personal portfolio of Simon Stijnen, with a focus on AI and efficient software development. Simon graduated from VIVES University of Applied Sciences in 2026 (Electronics-ICT, magna cum laude) and now studies Information Engineering Technology (industriële wetenschappen: informatica) at Ghent University, while working part-time as a student developer at Steadit. The site makes no distinction between the bridging year and the master.
+Personal portfolio of Simon Stijnen, with a focus on AI and efficient software development. Simon graduated from VIVES University of Applied Sciences in 2026 (Electronics-ICT, magna cum laude) and now studies Information Engineering Technology (industriële wetenschappen: informatica) at Ghent University, while working part-time as a student developer at Steadit.
 
 The site mainly builds professional reputation; it is not a job application. Success means a visitor **explores the projects**: opens project pages, demos and repositories, and leaves convinced of the work's quality. Contact and the resume download support that goal but are not the main action.
 
