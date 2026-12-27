@@ -83,7 +83,7 @@ lib/
 ### Projects
 
 Markdown body = the full project description; frontmatter = metadata (`title`,
-`shortDescription`, `technologies`, `images`, `demoUrl`, `githubUrl`, `order`). Files
+`shortDescription`, `technologies`, `images`, `demoUrl`, `githubUrl`, `order`, `activeUsers`). Files
 without a `title` are skipped. See [Adding Projects](./06-adding-projects.md) and the
 [frontmatter reference](./02-json-schema.md#project-frontmatter).
 

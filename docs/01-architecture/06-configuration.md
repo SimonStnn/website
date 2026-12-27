@@ -878,21 +878,8 @@ next-env.d.ts
 ### .env File Structure
 
 ```bash
-# Site Configuration
-NEXT_PUBLIC_SITE_NAME="Simon Stijnen"
-NEXT_PUBLIC_SITE_URL="https://simon.stijnen.be"
-NEXT_PUBLIC_SITE_DESCRIPTION="Software engineer and AI student..."
-
-# Author Information
-NEXT_PUBLIC_AUTHOR_NAME="Simon Stijnen"
-NEXT_PUBLIC_AUTHOR_EMAIL="simon.stijnen.23+portfolio@gmail.com"
-NEXT_PUBLIC_AUTHOR_CITY="Bruges"
-NEXT_PUBLIC_AUTHOR_COUNTRY="Belgium"
-NEXT_PUBLIC_AUTHOR_JOB_TITLE="Software Engineer & AI student"
-
-# Social Links
-NEXT_PUBLIC_GITHUB_URL="https://github.com/SimonStnn"
-NEXT_PUBLIC_LINKEDIN_URL="https://www.linkedin.com/in/simon-stijnen/"
+# Author (optional, shown on the resume)
+NEXT_PUBLIC_AUTHOR_PHONE=""
 
 # Analytics
 NEXT_PUBLIC_GA_ID=""
@@ -904,33 +891,43 @@ NEXT_PUBLIC_GTM_ID=""
 1. **Client-side access requires `NEXT_PUBLIC_` prefix**
 2. **Server-only variables don't need prefix**
 3. **Never commit `.env` to git**
-4. **Provide defaults in `lib/config.ts`**
+4. **Site and author facts are hardcoded in `lib/config.ts`**, not set through the environment
 
 ### Usage in Code
 
-```9:30:/workspaces/website/lib/config.ts
-// Site configuration
+```typescript
+// lib/config.ts
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || "Simon Stijnen",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://simon.stijnen.be",
+  name: "Simon Stijnen",
+  url: "https://simon.stijnen.be",
   description:
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
-    "Software engineer and AI student in Belgium building scalable, reliable products.",
+    "AI & Software Engineering student at Ghent University crafting scalable, maintainable solutions integrating AI, IoT, and automation for real-world impact.",
   recruiterSummary:
-    process.env.NEXT_PUBLIC_RECRUITER_SUMMARY ||
-    "Software engineer and AI student focused on scalable web apps, LLM automation, and data-driven systems. Available for internships and junior roles.",
+    "Software engineer and AI student focused on scalable web apps, LLM automation, and data-driven systems.",
   author: {
-    name: process.env.NEXT_PUBLIC_AUTHOR_NAME || "Simon Stijnen",
-    email: process.env.NEXT_PUBLIC_AUTHOR_EMAIL || "simon.stijnen.23+portfolio@gmail.com",
+    name: "Simon Stijnen",
+    email: "simon.stijnen.23+portfolio@gmail.com",
+    // Kept out of the public repository
+    phone: process.env.NEXT_PUBLIC_AUTHOR_PHONE || "",
   },
   location: {
-    city: process.env.NEXT_PUBLIC_AUTHOR_CITY || "Bruges",
-    country: process.env.NEXT_PUBLIC_AUTHOR_COUNTRY || "Belgium",
+    city: "Oostkamp",
+    country: "Belgium",
   },
   social: {
-    github: process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/SimonStnn",
-    linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/in/simon-stijnen/",
+    github: "https://github.com/SimonStnn",
+    linkedin: "https://www.linkedin.com/in/simon-stijnen/",
   },
+  person: {
+    jobTitle: "Software Engineer & AI student",
+    worksFor: [{ name: "Steadit", url: "https://steadit.be/" }],
+    /** Current school */
+    studiesAt: { name: "Ghent University", url: "https://www.ugent.be/en" },
+    alumniOf: [{ name: "VIVES University of Applied Sciences", url: "https://www.vives.be/en" }],
+    hasCredential: [{ name: "Electronics-ICT - Software Engineering & AI" }],
+    knowsAbout: ["TypeScript", "React", "Next.js" /* ... */],
+  },
+};
 ```
 
 ---

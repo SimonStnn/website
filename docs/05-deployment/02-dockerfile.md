@@ -254,11 +254,12 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time (one ARG/ENV per variable)
-ARG NEXT_PUBLIC_SITE_NAME
-ARG NEXT_PUBLIC_SITE_URL
-# ... the other NEXT_PUBLIC_* variables ...
-ENV NEXT_PUBLIC_SITE_NAME=$NEXT_PUBLIC_SITE_NAME \
-    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_AUTHOR_PHONE
+ARG NEXT_PUBLIC_GA_ID
+ARG NEXT_PUBLIC_GTM_ID
+ENV NEXT_PUBLIC_AUTHOR_PHONE=$NEXT_PUBLIC_AUTHOR_PHONE \
+    NEXT_PUBLIC_GA_ID=$NEXT_PUBLIC_GA_ID \
+    NEXT_PUBLIC_GTM_ID=$NEXT_PUBLIC_GTM_ID
     # ...
 
 ENV NODE_ENV=production
@@ -273,7 +274,7 @@ RUN \
 
 ### Detailed Breakdown
 
-> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t personal-website .`. Empty values fall back to the defaults in `lib/config.ts`.
+> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX -t personal-website .`. All of them are optional; site and author details are hardcoded in `lib/config.ts`.
 
 #### 1. Copy Dependencies
 

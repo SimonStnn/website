@@ -279,10 +279,7 @@ import { Button } from "@/components/ui/button";
 
 1. **Check environment variables:**
 
-```bash
-# .env.production
-NEXT_PUBLIC_SITE_URL="https://your-domain.com"
-```
+See [Environment Variables](../04-development/03-environment-variables.md). All of them are optional.
 
 2. **Check for client-only code in server components:**
 
@@ -420,10 +417,10 @@ docker compose exec website ls -la /app/.next/standalone
 
 ```bash
 # ✅ GOOD: Available in browser
-NEXT_PUBLIC_SITE_URL="https://example.com"
+NEXT_PUBLIC_GA_ID="G-XXXXXXXXXX"
 
 # ❌ BAD: Only available server-side
-SITE_URL="https://example.com"
+GA_ID="G-XXXXXXXXXX"
 ```
 
 2. **Rebuild after changing environment variables:**
@@ -434,13 +431,13 @@ npm run build
 docker compose build website
 ```
 
-3. **Verify in Docker Compose:**
+3. **Verify server-only variables in Docker Compose** (`NEXT_PUBLIC_*` variables must be set at build time):
 
 ```yaml
 services:
   website:
     environment:
-      - NEXT_PUBLIC_SITE_URL=https://example.com
+      - WEBHOOK_ENABLED=true
       - NODE_ENV=production
 ```
 
@@ -752,7 +749,7 @@ npm run dev
 
 ```typescript
 // ✅ GOOD: Public variables
-const url = process.env.NEXT_PUBLIC_SITE_URL;
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
 
 // ❌ BAD: Private variables in client components
 ("use client");

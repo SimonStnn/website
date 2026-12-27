@@ -7,6 +7,10 @@ copyright: Copyright &copy; 2025 Simon Stijnen
 
 docs_dir: ../../docs
 
+# Context for AI tools, not documentation
+exclude_docs: |
+  /PRODUCT.md
+
 theme:
   name: material
   locale: en

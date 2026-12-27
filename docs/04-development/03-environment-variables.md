@@ -6,7 +6,7 @@
 
 ## Overview
 
-Environment variables are used to configure the Simon Stijnen Portfolio website for different environments (development, production, testing). This guide provides a complete reference for all environment variables used in the project.
+Environment variables are used to configure the Simon Stijnen Portfolio website for different environments (development, production, testing). Site and author details (name, URL, description, job title, school, employer, location, social links) are **not** environment variables: they are hardcoded in `lib/config.ts`. This guide provides a complete reference for all environment variables used in the project.
 
 ## Environment Files
 
@@ -48,7 +48,7 @@ Variables prefixed with `NEXT_PUBLIC_` are **exposed to the browser** and can be
 
 ```typescript
 // Accessible anywhere (server or client)
-const siteName = process.env.NEXT_PUBLIC_SITE_NAME;
+const gaId = process.env.NEXT_PUBLIC_GA_ID;
 ```
 
 ### Server-Only Variables
@@ -78,30 +78,8 @@ const webhookUrl = process.env.WEBHOOK_URL;
 # PUBLIC VARIABLES (Exposed to Browser)
 # ==============================================================================
 
-# Site Information
-NEXT_PUBLIC_SITE_NAME="Simon Stijnen"
-NEXT_PUBLIC_SITE_URL="https://simon.stijnen.be"
-NEXT_PUBLIC_SITE_DESCRIPTION="Personal portfolio website for Simon Stijnen."
-
-# Author Information
-NEXT_PUBLIC_AUTHOR_NAME="Simon Stijnen"
-NEXT_PUBLIC_AUTHOR_EMAIL="simon.stijnen.23+portfolio@gmail.com"
-NEXT_PUBLIC_AUTHOR_CITY="Bruges"
-NEXT_PUBLIC_AUTHOR_COUNTRY="Belgium"
-NEXT_PUBLIC_AUTHOR_JOB_TITLE="Software Engineer & AI student"
-
-# Education
-NEXT_PUBLIC_AUTHOR_ALUMNI_OF="VIVES University of Applied Sciences"
-NEXT_PUBLIC_AUTHOR_ALUMNI_OF_URL="https://www.vives.be/en"
-NEXT_PUBLIC_AUTHOR_CREDENTIAL="Computer Science - Software Engineering & AI (in progress)"
-
-# Employment
-NEXT_PUBLIC_AUTHOR_WORKS_FOR="Cerm"
-NEXT_PUBLIC_AUTHOR_WORKS_FOR_URL="https://www.cerm.be/"
-
-# Social Links
-NEXT_PUBLIC_GITHUB_URL="https://github.com/SimonStnn"
-NEXT_PUBLIC_LINKEDIN_URL="https://www.linkedin.com/in/simon-stijnen/"
+# Author (Optional)
+NEXT_PUBLIC_AUTHOR_PHONE=""             # Shown on the resume, hidden when empty
 
 # Analytics (Optional)
 NEXT_PUBLIC_GA_ID="G-XXXXXXXXXX"     # Google Analytics ID
@@ -118,203 +96,16 @@ WEBHOOK_ENABLED="false"
 
 ## Variable Descriptions
 
-### Site Configuration
+### Author
 
-#### `NEXT_PUBLIC_SITE_NAME`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"Simon Stijnen"`  
-**Used in:** Site title, meta tags, footer
-
-**Description:** The name displayed across the website and in browser tabs.
-
-**Example:**
-
-```typescript
-// lib/config.ts
-export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || "Simon Stijnen",
-};
-```
-
-**Usage in components:**
-
-```tsx
-// app/layout.tsx
-import { siteConfig } from "@/lib/config";
-
-export const metadata = {
-  title: siteConfig.name,
-};
-```
-
-#### `NEXT_PUBLIC_SITE_URL`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"https://simon.stijnen.be"`  
-**Used in:** Meta tags, sitemap, canonical URLs, Open Graph
-
-**Description:** The canonical URL of your website. Must be the full URL including protocol.
-
-**Important:**
-
-- Use `http://localhost:3000` for local development
-- Use production URL for deployed environments
-- Affects Open Graph sharing and SEO
-
-**Example:**
-
-```typescript
-// Used for canonical URLs
-const url = new URL(siteConfig.url);
-console.log(url.hostname); // "simon.stijnen.be"
-```
-
-#### `NEXT_PUBLIC_SITE_DESCRIPTION`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"Personal portfolio website for Simon Stijnen."`  
-**Used in:** Meta description tags, SEO
-
-**Description:** A brief description of your site for search engines and social media previews.
-
-**Best practices:**
-
-- Keep it under 160 characters
-- Include relevant keywords
-- Make it compelling for click-through
-
-**Example:**
-
-```typescript
-export const metadata = {
-  description: process.env.NEXT_PUBLIC_SITE_DESCRIPTION,
-};
-```
-
-### Author Information
-
-#### `NEXT_PUBLIC_AUTHOR_NAME`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"Simon Stijnen"`  
-**Used in:** About page, footer, contact info
-
-**Description:** Your full name as displayed throughout the site.
-
-#### `NEXT_PUBLIC_AUTHOR_EMAIL`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"simon.stijnen.23+portfolio@gmail.com"`  
-**Used in:** Contact page, structured data
-
-**Description:** Your contact email address.
-
-**Note:** This is public and will be visible in the page source. Use a email address you're comfortable sharing publicly or use a contact form service.
-
-#### `NEXT_PUBLIC_AUTHOR_CITY` & `NEXT_PUBLIC_AUTHOR_COUNTRY`
+#### `NEXT_PUBLIC_AUTHOR_PHONE`
 
 **Type:** String (public)  
 **Required:** No  
-**Default:** `"Bruges"`, `"Belgium"`  
-**Used in:** About page, structured data
+**Default:** `""`  
+**Used in:** Resume page and PDF
 
-**Description:** Your location for professional context.
-
-#### `NEXT_PUBLIC_AUTHOR_JOB_TITLE`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"Software Engineer & AI student"`  
-**Used in:** Homepage, About page, structured data
-
-**Description:** Your current job title or professional identity.
-
-### Education & Employment
-
-#### `NEXT_PUBLIC_AUTHOR_ALUMNI_OF`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"VIVES University of Applied Sciences"`  
-**Used in:** About page, structured data (schema.org Person)
-
-**Description:** Educational institution name.
-
-#### `NEXT_PUBLIC_AUTHOR_ALUMNI_OF_URL`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"https://www.vives.be/en"`  
-**Used in:** About page links, structured data
-
-**Description:** URL to educational institution website.
-
-#### `NEXT_PUBLIC_AUTHOR_CREDENTIAL`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"Computer Science - Software Engineering & AI (in progress)"`  
-**Used in:** About page, structured data
-
-**Description:** Degree or credential information.
-
-#### `NEXT_PUBLIC_AUTHOR_WORKS_FOR`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"Cerm"`  
-**Used in:** About page, structured data
-
-**Description:** Current employer name.
-
-#### `NEXT_PUBLIC_AUTHOR_WORKS_FOR_URL`
-
-**Type:** String (public)  
-**Required:** No  
-**Default:** `"https://www.cerm.be/"`  
-**Used in:** About page links, structured data
-
-**Description:** Employer website URL.
-
-### Social Links
-
-#### `NEXT_PUBLIC_GITHUB_URL`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"https://github.com/SimonStnn"`  
-**Used in:** Social links, footer, project links
-
-**Description:** Your GitHub profile URL.
-
-**Example:**
-
-```tsx
-import { siteConfig } from "@/lib/config";
-
-export function SocialLinks() {
-  return (
-    <a href={siteConfig.social.github} target="_blank" rel="noopener noreferrer">
-      GitHub
-    </a>
-  );
-}
-```
-
-#### `NEXT_PUBLIC_LINKEDIN_URL`
-
-**Type:** String (public)  
-**Required:** Yes  
-**Default:** `"https://www.linkedin.com/in/simon-stijnen/"`  
-**Used in:** Social links, footer, contact page
-
-**Description:** Your LinkedIn profile URL.
+**Description:** Phone number on the resume, hidden when empty. It is kept out of the repository, but is public on the site once set.
 
 ### Analytics
 
@@ -439,22 +230,34 @@ The project provides a centralized configuration module at `lib/config.ts`:
 ```typescript
 // lib/config.ts
 export const siteConfig = {
-  name: process.env.NEXT_PUBLIC_SITE_NAME || "Simon Stijnen",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://simon.stijnen.be",
+  name: "Simon Stijnen",
+  url: "https://simon.stijnen.be",
   description:
-    process.env.NEXT_PUBLIC_SITE_DESCRIPTION ||
-    "Software engineer and AI student in Belgium building scalable, reliable products.",
+    "AI & Software Engineering student at Ghent University crafting scalable, maintainable solutions integrating AI, IoT, and automation for real-world impact.",
+  recruiterSummary:
+    "Software engineer and AI student focused on scalable web apps, LLM automation, and data-driven systems.",
   author: {
-    name: process.env.NEXT_PUBLIC_AUTHOR_NAME || "Simon Stijnen",
-    email: process.env.NEXT_PUBLIC_AUTHOR_EMAIL || "simon.stijnen.23+portfolio@gmail.com",
+    name: "Simon Stijnen",
+    email: "simon.stijnen.23+portfolio@gmail.com",
+    // Kept out of the public repository
+    phone: process.env.NEXT_PUBLIC_AUTHOR_PHONE || "",
   },
   location: {
-    city: process.env.NEXT_PUBLIC_AUTHOR_CITY || "Bruges",
-    country: process.env.NEXT_PUBLIC_AUTHOR_COUNTRY || "Belgium",
+    city: "Oostkamp",
+    country: "Belgium",
   },
   social: {
-    github: process.env.NEXT_PUBLIC_GITHUB_URL || "https://github.com/SimonStnn",
-    linkedin: process.env.NEXT_PUBLIC_LINKEDIN_URL || "https://www.linkedin.com/in/simon-stijnen/",
+    github: "https://github.com/SimonStnn",
+    linkedin: "https://www.linkedin.com/in/simon-stijnen/",
+  },
+  person: {
+    jobTitle: "Software Engineer & AI student",
+    worksFor: [{ name: "Steadit", url: "https://steadit.be/" }],
+    /** Current school */
+    studiesAt: { name: "Ghent University", url: "https://www.ugent.be/en" },
+    alumniOf: [{ name: "VIVES University of Applied Sciences", url: "https://www.vives.be/en" }],
+    hasCredential: [{ name: "Electronics-ICT - Software Engineering & AI" }],
+    knowsAbout: ["TypeScript", "React", "Next.js" /* ... */],
   },
 };
 
@@ -483,9 +286,9 @@ export function Header() {
   return <h1>{siteConfig.name}</h1>;
 }
 
-// ❌ Avoid - Direct access bypasses defaults
+// ❌ Avoid - Duplicates a fact that lib/config.ts already holds
 export function Header() {
-  return <h1>{process.env.NEXT_PUBLIC_SITE_NAME}</h1>;
+  return <h1>Simon Stijnen</h1>;
 }
 ```
 
@@ -496,7 +299,6 @@ export function Header() {
 **File:** `.env` (local)
 
 ```env
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
 NEXT_PUBLIC_GA_ID=""  # Leave empty to disable analytics
 NEXT_PUBLIC_GTM_ID="" # Leave empty to disable GTM
 WEBHOOK_ENABLED="false"
@@ -522,14 +324,13 @@ Set environment variables in Vercel dashboard:
 
 **Docker:**
 
-```bash
-# Pass via docker-compose.yml
-environment:
-  - NEXT_PUBLIC_SITE_URL=https://simon.stijnen.be
-  - NEXT_PUBLIC_GA_ID=G-ABC123XYZ
+`NEXT_PUBLIC_*` variables are inlined during `npm run build`, so they must be present when the image is built (`docker-compose.yml` passes them as build args from the shell or `.env`). Setting them only on the running container has no effect on prerendered pages and client code. Server-only variables are read at runtime:
 
-# Or via .env file
-docker-compose up --env-file .env.production
+```yaml
+# docker-compose.yml
+environment:
+  - WEBHOOK_ENABLED=true
+  - WEBHOOK_URL=https://example.com/webhook
 ```
 
 ### Test Environment
@@ -537,8 +338,7 @@ docker-compose up --env-file .env.production
 **File:** `.env.test` (optional)
 
 ```env
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-NEXT_PUBLIC_SITE_NAME="Test Site"
+WEBHOOK_ENABLED="false"
 ```
 
 **Running:**
@@ -569,7 +369,6 @@ Terminal shows:
 
 ```typescript
 export default function DebugPage() {
-  console.log("Site URL:", process.env.NEXT_PUBLIC_SITE_URL);
   console.log("GA ID:", process.env.NEXT_PUBLIC_GA_ID);
   console.log("Webhook URL:", process.env.WEBHOOK_URL); // Server-only
 
@@ -583,7 +382,7 @@ export default function DebugPage() {
 "use client";
 
 export function DebugClient() {
-  console.log("Site URL:", process.env.NEXT_PUBLIC_SITE_URL); // ✅ Works
+  console.log("GA ID:", process.env.NEXT_PUBLIC_GA_ID); // ✅ Works
   console.log("Webhook URL:", process.env.WEBHOOK_URL); // ❌ undefined (server-only)
 
   return <div>Check browser console</div>;

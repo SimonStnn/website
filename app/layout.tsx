@@ -48,7 +48,6 @@ export const metadata: Metadata = {
     "Portfolio",
     "Full Stack",
     "TypeScript",
-    "Junior Software Engineer",
   ],
   authors: [{ name: siteConfig.author.name }],
   creator: siteConfig.author.name,

@@ -1,6 +1,6 @@
 ---
 title: "Pop-a-loon"
-shortDescription: "A full stack Chrome extension with 200+ users, featuring interactive balloons and real-time stats."
+shortDescription: "A full stack Chrome extension with {activeUsers} users, featuring interactive balloons and real-time stats."
 technologies:
   [
     "React",
@@ -24,9 +24,10 @@ images:
 demoUrl: "https://chromewebstore.google.com/detail/pop-a-loon/pahcoancbdjmffpmfbnjablnabomdocp"
 githubUrl: "https://github.com/SimonStnn/pop-a-loon"
 order: 2
+activeUsers: 300
 ---
 
-**Pop-a-loon** is a full-stack **Chrome extension** that injects playful, interactive balloons into any webpage, turning ordinary browsing into a light-hearted game. With **200+ active users** on the Chrome Web Store, it demonstrates end-to-end ownership from browser API integration to cloud-backed persistence.
+**Pop-a-loon** is a full-stack **Chrome extension** that injects playful, interactive balloons into any webpage, turning ordinary browsing into a light-hearted game. With **{activeUsers} active users** on the Chrome Web Store, it demonstrates end-to-end ownership from browser API integration to cloud-backed persistence.
 
 ## How It Works
 

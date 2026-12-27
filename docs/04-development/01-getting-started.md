@@ -144,17 +144,11 @@ code .env
 vim .env
 ```
 
-**Minimal configuration for development:**
+**Configuration for development (everything is optional):**
 
 ```env
-# Public variables (exposed to browser)
-NEXT_PUBLIC_SITE_NAME="Your Name"
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-NEXT_PUBLIC_SITE_DESCRIPTION="Your portfolio description"
-NEXT_PUBLIC_AUTHOR_NAME="Your Name"
-NEXT_PUBLIC_AUTHOR_EMAIL="your.email@example.com"
-NEXT_PUBLIC_GITHUB_URL="https://github.com/yourusername"
-NEXT_PUBLIC_LINKEDIN_URL="https://www.linkedin.com/in/yourprofile/"
+# Phone number on the resume
+NEXT_PUBLIC_AUTHOR_PHONE=""
 
 # Optional analytics (can be left empty for development)
 NEXT_PUBLIC_GA_ID=""
@@ -165,7 +159,7 @@ WEBHOOK_URL=""
 WEBHOOK_ENABLED="false"
 ```
 
-> **Note:** Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser. Server-side only variables (like `WEBHOOK_URL`) are never sent to the client.
+> **Note:** Site and author details are hardcoded in `lib/config.ts`. Variables prefixed with `NEXT_PUBLIC_` are exposed to the browser. Server-side only variables (like `WEBHOOK_URL`) are never sent to the client.
 
 See [Environment Variables](./03-environment-variables.md) for complete documentation.
 

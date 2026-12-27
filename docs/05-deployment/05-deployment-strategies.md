@@ -135,9 +135,6 @@ vercel --prod
   "outputDirectory": ".next",
   "framework": "nextjs",
   "regions": ["iad1"],
-  "env": {
-    "NEXT_PUBLIC_SITE_URL": "https://simonstijnen.com"
-  },
   "headers": [
     {
       "source": "/(.*)",

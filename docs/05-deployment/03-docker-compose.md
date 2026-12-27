@@ -68,9 +68,7 @@ services:
       # NEXT_PUBLIC_* values are baked into the client bundle at build time.
       # Compose reads them from the shell or from .env (which itself stays out of the image).
       args:
-        NEXT_PUBLIC_SITE_NAME: ${NEXT_PUBLIC_SITE_NAME:-}
-        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
-        # ... one entry per NEXT_PUBLIC_* variable ...
+        NEXT_PUBLIC_AUTHOR_PHONE: ${NEXT_PUBLIC_AUTHOR_PHONE:-}
         NEXT_PUBLIC_GA_ID: ${NEXT_PUBLIC_GA_ID:-}
         NEXT_PUBLIC_GTM_ID: ${NEXT_PUBLIC_GTM_ID:-}
     restart: unless-stopped
@@ -87,7 +85,7 @@ services:
       - "8000:80"
 ```
 
-> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t personal-website .`. Empty values fall back to the defaults in `lib/config.ts`.
+> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX -t personal-website .`. All of them are optional; site and author details are hardcoded in `lib/config.ts`.
 
 ### Line-by-Line Explanation
 
@@ -408,7 +406,6 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=3000
-      - NEXT_PUBLIC_SITE_URL=${SITE_URL}
     env_file:
       - .env.production
     volumes:
@@ -475,8 +472,8 @@ services:
 
 ```bash
 NODE_ENV=production
-NEXT_PUBLIC_SITE_URL=https://simonstijnen.com
-NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
+WEBHOOK_ENABLED=true
+WEBHOOK_URL=https://example.com/webhook
 ```
 
 #### Variable Substitution

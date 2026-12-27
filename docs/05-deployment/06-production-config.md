@@ -32,9 +32,7 @@ This comprehensive guide covers production configuration for the Simon Stijnen P
 NODE_ENV=production
 PORT=3000
 
-# Site Configuration
-NEXT_PUBLIC_SITE_URL=https://simonstijnen.com
-NEXT_PUBLIC_SITE_NAME="Simon Stijnen"
+# Site and author details are hardcoded in lib/config.ts
 
 # Analytics (Optional)
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
@@ -99,7 +97,6 @@ services:
   website:
     environment:
       - NODE_ENV=production
-      - NEXT_PUBLIC_SITE_URL=${SITE_URL}
     env_file:
       - .env.production
 ```
@@ -114,7 +111,6 @@ metadata:
   name: website-config
 data:
   NODE_ENV: "production"
-  NEXT_PUBLIC_SITE_URL: "https://simonstijnen.com"
 
 ---
 # Secret for sensitive data

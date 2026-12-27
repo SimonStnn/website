@@ -50,10 +50,6 @@ cp .env.example .env
 Edit `.env` with your local configuration:
 
 ```bash
-# Site Configuration
-NEXT_PUBLIC_SITE_NAME="Simon Stijnen"
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-
 # Analytics (optional for development)
 NEXT_PUBLIC_GA_ID=""
 NEXT_PUBLIC_GTM_ID=""

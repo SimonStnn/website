@@ -209,7 +209,7 @@ docker run -d -p 3000:3000 -p 9229:9229 personal-website
 
 ### Environment Variables
 
-> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_SITE_URL=https://example.com -t personal-website .`. Empty values fall back to the defaults in `lib/config.ts`.
+> **`NEXT_PUBLIC_*` variables are build-time values.** They are inlined into the client bundle (and into pages prerendered at build time) during `npm run build`, so setting them with `docker run -e` has no effect on those. `.env` is excluded from the build context by `.dockerignore`, so server secrets are not baked into the image. Instead the `Dockerfile` builder stage declares an `ARG`/`ENV` pair for each `NEXT_PUBLIC_*` variable, and `docker-compose.yml` passes them as build args from the shell or `.env` (Compose reads `.env` for variable substitution). With plain `docker build`, pass them yourself: `docker build --build-arg NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX -t personal-website .`. All of them are optional; site and author details are hardcoded in `lib/config.ts`.
 
 Runtime variables (server-only, `NODE_ENV`, `PORT`) can be set when starting the container:
 
@@ -228,8 +228,8 @@ docker run -d \
 
 # Multiple environment variables
 docker run -d \
-  -e NEXT_PUBLIC_SITE_URL=https://example.com \
-  -e NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX \
+  -e WEBHOOK_ENABLED=true \
+  -e WEBHOOK_URL=https://example.com/webhook \
   -e PORT=3000 \
   -p 3000:3000 \
   personal-website

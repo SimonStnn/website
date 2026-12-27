@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { getFeaturedProjects } from "@/lib/projects";
+import { getFeaturedProjects, getProjectBySlug } from "@/lib/projects";
 import { getAchievements } from "@/lib/achievements";
 import { Button } from "@/components/ui/button";
 import ResumeDownloadButton from "@/components/cv/resume-download-button";
@@ -33,6 +33,7 @@ export default async function Home() {
   const projects = await getFeaturedProjects();
   const achievements = await getAchievements();
   const skills = await getSkills();
+  const popALoonUsers = (await getProjectBySlug("pop-a-loon"))?.activeUsers;
 
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -92,7 +93,7 @@ export default async function Home() {
             />
           </h1>
           <p className="">
-            <b>Software Engineering & AI student</b> at VIVES University of Applied Sciences.
+            <b>Software Engineering & AI student</b> at Ghent University.
           </p>
           <Separator />
           <p className="text-xl text-pretty md:text-xl">
@@ -217,9 +218,9 @@ export default async function Home() {
 
           <div className="prose dark:prose-invert max-w-none">
             <p className="mb-6 text-lg">
-              Hello! I&apos;m {siteConfig.author.name}, a software Engineering & AI student at VIVES
-              University of Applied Sciences. I build software that works, scales, and is
-              maintainable; even under heavy load.
+              Hello! I&apos;m {siteConfig.author.name}, a Software Engineering & AI student at Ghent
+              University. I build software that works, scales, and is maintainable; even under heavy
+              load.
             </p>
 
             <h3 className="mt-8 mb-4 text-2xl font-bold">My Background</h3>
@@ -232,8 +233,18 @@ export default async function Home() {
             <p className="mb-4">
               I learn fast and apply new technology in practice. At 17, I built a system to
               determine device locations using Bluetooth signal strength, similar to how satellites
-              operate. Today, I work with AI and developed Pop-a-loon, a browser extension with over{" "}
-              <b>300 active users</b>.
+              operate. Today, I work with AI and developed Pop-a-loon, a browser extension
+              {popALoonUsers && (
+                <>
+                  {" "}
+                  with over <b>{popALoonUsers} active users</b>
+                </>
+              )}
+              .
+            </p>
+            <p className="mb-4">
+              In 2026, I graduated magna cum laude from VIVES University of Applied Sciences and won
+              the VIVES Technology prize for best bachelor thesis.
             </p>
             <p className="mb-4">
               In 2023, Rotary International recognized me as the top graduating student in secondary
