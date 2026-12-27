@@ -51,6 +51,8 @@ function Carousel({
 }: React.ComponentProps<"div"> & CarouselProps) {
   const [carouselRef, api] = useEmblaCarousel(
     {
+      // No sliding for visitors who prefer reduced motion: the next slide is there at once.
+      breakpoints: { "(prefers-reduced-motion: reduce)": { duration: 0 } },
       ...opts,
       axis: orientation === "horizontal" ? "x" : "y",
     },
@@ -75,6 +77,8 @@ function Carousel({
 
   const handleKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
+      // The arrow keys seek in a video.
+      if ((event.target as HTMLElement).closest("video")) return;
       if (event.key === "ArrowLeft") {
         event.preventDefault();
         scrollPrev();

@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { ConsentProvider } from "@/components/consent/ConsentProvider";
 import { CookieBanner } from "@/components/consent/CookieBanner";
 import { CookieSettingsButton } from "@/components/consent/CookieSettingsButton";
@@ -9,6 +10,7 @@ function renderConsent() {
   return render(
     <ConsentProvider>
       <CookieBanner />
+      <main id="main-content" tabIndex={-1} />
       <CookieSettingsButton />
     </ConsentProvider>
   );
@@ -24,9 +26,41 @@ describe("cookie consent", () => {
     expect(localStorage.getItem("cookie-consent")).toBe("declined");
     expect(screen.queryByRole("button", { name: "Decline" })).not.toBeInTheDocument();
 
+    expect(screen.getByRole("status")).toHaveTextContent("Cookies declined.");
+
+    // Asking again keeps the current choice until there is a new one.
     fireEvent.click(screen.getByRole("button", { name: "Cookie Settings" }));
-    expect(localStorage.getItem("cookie-consent")).toBeNull();
-    expect(screen.getByRole("button", { name: "Accept" })).toBeInTheDocument();
+    expect(localStorage.getItem("cookie-consent")).toBe("declined");
+    expect(screen.getByText(/Your current choice: declined/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(localStorage.getItem("cookie-consent")).toBe("accepted");
+  });
+
+  it("moves focus to the content after the first choice", () => {
+    renderConsent();
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+    expect(screen.getByRole("main")).toHaveFocus();
+  });
+
+  it("moves focus to the banner and back when opened from the footer", () => {
+    localStorage.setItem("cookie-consent", "accepted");
+    renderConsent();
+    const settings = screen.getByRole("button", { name: "Cookie Settings" });
+    settings.focus();
+    fireEvent.click(settings);
+    expect(screen.getByRole("region", { name: "Cookie settings" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+    expect(settings).toHaveFocus();
+  });
+
+  it("leaves the banner out of the server HTML, so it cannot flash", () => {
+    expect(
+      renderToString(
+        <ConsentProvider>
+          <CookieBanner />
+        </ConsentProvider>
+      )
+    ).not.toContain("Accept");
   });
 
   it("does not show the banner after an earlier choice", () => {
@@ -41,7 +75,6 @@ describe("cookie consent", () => {
     };
     jest.spyOn(Storage.prototype, "getItem").mockImplementation(blocked);
     jest.spyOn(Storage.prototype, "setItem").mockImplementation(blocked);
-    jest.spyOn(Storage.prototype, "removeItem").mockImplementation(blocked);
 
     renderConsent();
     fireEvent.click(screen.getByRole("button", { name: "Decline" }));

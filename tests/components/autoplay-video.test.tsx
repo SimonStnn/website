@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 import { AutoplayVideo } from "@/components/autoplay-video";
 
 type ObserverCallback = (entries: Array<{ isIntersecting: boolean }>) => void;
@@ -7,11 +7,15 @@ describe("AutoplayVideo", () => {
   let trigger: ObserverCallback = () => {};
   const disconnect = jest.fn();
   const originalObserver = global.IntersectionObserver;
+  const originalMatchMedia = window.matchMedia;
+  let reducedMotion = false;
   let play: jest.SpyInstance;
   let pause: jest.SpyInstance;
 
   beforeEach(() => {
     disconnect.mockClear();
+    reducedMotion = false;
+    window.matchMedia = jest.fn(() => ({ matches: reducedMotion })) as unknown as typeof matchMedia;
     global.IntersectionObserver = jest.fn((callback: ObserverCallback) => {
       trigger = callback;
       return { observe: jest.fn(), disconnect, unobserve: jest.fn(), takeRecords: jest.fn() };
@@ -23,6 +27,7 @@ describe("AutoplayVideo", () => {
 
   afterEach(() => {
     global.IntersectionObserver = originalObserver;
+    window.matchMedia = originalMatchMedia;
     play.mockRestore();
     pause.mockRestore();
   });
@@ -53,9 +58,10 @@ describe("AutoplayVideo", () => {
   });
 
   it("plays while visible and pauses when hidden", () => {
-    const { unmount } = render(<AutoplayVideo src="/v.mp4" />);
+    const { container, unmount } = render(<AutoplayVideo src="/v.mp4" />);
     trigger([{ isIntersecting: true }]);
     expect(play).toHaveBeenCalledTimes(1);
+    jest.spyOn(container.querySelector("video")!, "paused", "get").mockReturnValue(false);
     trigger([{ isIntersecting: false }]);
     expect(pause).toHaveBeenCalledTimes(1);
 
@@ -83,5 +89,37 @@ describe("AutoplayVideo", () => {
     expect(container.querySelector("video")).toBeInTheDocument();
     expect(play).not.toHaveBeenCalled();
     expect(() => unmount()).not.toThrow();
+  });
+
+  it("does not start by itself for visitors who prefer reduced motion", () => {
+    reducedMotion = true;
+    const { container } = render(<AutoplayVideo src="/v.mp4" />);
+    trigger([{ isIntersecting: true }]);
+    expect(play).not.toHaveBeenCalled();
+    expect(container.querySelector("video")).toHaveAttribute("preload", "metadata");
+  });
+
+  it("stays paused after the visitor paused it, until they play it again", () => {
+    const { container } = render(<AutoplayVideo src="/v.mp4" />);
+    const video = container.querySelector("video")!;
+    trigger([{ isIntersecting: true }]);
+    fireEvent.pause(video);
+    trigger([{ isIntersecting: false }]);
+    trigger([{ isIntersecting: true }]);
+    expect(play).toHaveBeenCalledTimes(1);
+
+    fireEvent.play(video);
+    trigger([{ isIntersecting: true }]);
+    expect(play).toHaveBeenCalledTimes(2);
+  });
+
+  it("starts again after it was paused for being out of view", () => {
+    const { container } = render(<AutoplayVideo src="/v.mp4" />);
+    const video = container.querySelector("video")!;
+    jest.spyOn(video, "paused", "get").mockReturnValue(false);
+    trigger([{ isIntersecting: false }]);
+    fireEvent.pause(video);
+    trigger([{ isIntersecting: true }]);
+    expect(play).toHaveBeenCalledTimes(1);
   });
 });

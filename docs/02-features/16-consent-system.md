@@ -4,7 +4,7 @@
 
 The consent system asks visitors for cookie consent and stores their choice. It is meant to gate all analytics for GDPR and ePrivacy Directive compliance, but the analytics component does not use the stored choice yet.
 
-> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4, GTM, Vercel Analytics and Speed Insights whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
+> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4 and GTM whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
 
 ## Table of Contents
 
@@ -22,9 +22,9 @@ ConsentProvider (wraps entire app in layout.tsx)
 ├── Analytics          ← does NOT read consent yet (known issue)
 ├── ThemeProvider
 │   └── ...pages
-│       └── CookieBanner   ← visible only when consent === null
+│       └── CookieBanner   ← visible while isAsking
 └── Footer
-    └── CookieSettingsButton  ← resets consent to re-show banner
+    └── CookieSettingsButton  ← shows the banner again
 ```
 
 Consent state is stored in `localStorage` under the key `cookie-consent`. Using `localStorage` (not a cookie) means the consent mechanism itself doesn't require consent.
@@ -36,16 +36,18 @@ Consent state is stored in `localStorage` under the key `cookie-consent`. Using 
 ```typescript
 type ConsentState = "accepted" | "declined" | null;
 
-const { consent, accept, decline, reset } = useConsent();
+const { consent, isAsking, accept, decline, openSettings } = useConsent();
 ```
 
-| Value        | Meaning                             |
-| ------------ | ----------------------------------- |
-| `null`       | No decision yet — banner is visible |
-| `'accepted'` | User accepted                       |
-| `'declined'` | User declined                       |
+| Value        | Meaning         |
+| ------------ | --------------- |
+| `null`       | No decision yet |
+| `'accepted'` | User accepted   |
+| `'declined'` | User declined   |
 
-**Reads** `localStorage` on mount (client-side only, safe for SSR). **Writes** on every `accept()`, `decline()`, or `reset()` call.
+**Reads** `localStorage` on mount (client-side only, safe for SSR). **Writes** on every `accept()` or `decline()` call.
+
+`isAsking` is true while the banner should be visible: after reading `localStorage` without finding a choice, or after `openSettings()`. The banner is not in the server HTML, so it does not flash for visitors who already chose.
 
 Browsers that block site data throw on every use of `localStorage`. The provider catches that: the choice then lasts until the next page load.
 
@@ -53,7 +55,7 @@ Browsers that block site data throw on every use of `localStorage`. The provider
 
 **File:** `components/consent/CookieBanner.tsx`
 
-Fixed bottom bar, only renders when `consent === null`. Styled with existing Tailwind design tokens.
+Bar at the bottom of the screen, only rendered while `isAsking`. It comes right after the skip link in the page, so it is early in the tab order.
 
 - **Decline** button (outline): calls `decline()` and the banner disappears
 - **Accept** button (primary): calls `accept()` and the banner disappears
@@ -61,13 +63,15 @@ Fixed bottom bar, only renders when `consent === null`. Styled with existing Tai
 The choice is stored, but analytics does not act on it yet (see the known issue above).
 
 - Links to `/privacy` for the full privacy policy
+- When opened from the footer it takes the focus and shows the current choice
+- After a choice it announces the result and returns the focus to the footer button, or to `#main-content` on the first visit
 - While it is open, it sets its height as `--cookie-banner-height` on `<html>`. `app/globals.css` uses that for the bottom padding of the page and `scroll-padding-bottom`, so the banner never hides the end of the page or the focused element
 
 ## CookieSettingsButton
 
 **File:** `components/consent/CookieSettingsButton.tsx`
 
-Placed in the footer's Navigate section. Calls `reset()`, which sets consent back to `null` and causes the banner to reappear, allowing the user to change their preference.
+Placed in the footer's Navigate section. Calls `openSettings()`, which shows the banner again. The current choice stays valid until the visitor makes a new one.
 
 ## Analytics Integration
 
@@ -77,8 +81,6 @@ The `Analytics` component is a `'use client'` component. It returns `null` when 
 
 - Google Analytics 4 (`gtag.js`, via `next/script` with `strategy="afterInteractive"`)
 - Google Tag Manager
-- Vercel Analytics
-- Vercel Speed Insights
 
 There is no consent check (see the known issue at the top of this page).
 

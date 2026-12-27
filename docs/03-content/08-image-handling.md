@@ -100,12 +100,12 @@ not a video. It is used as:
   `lib/metadata.ts`);
 - the `image` in the project's JSON-LD (`components/meta/project-structured-data.tsx`).
 
-Without such an image both fall back to `defaultOgImage` (`/images/og.jpg`, 1200×630). Put
-the image that should appear in link previews first (ignoring videos).
+Without such an image both fall back to `defaultOgImage` (`/images/og.jpg`, 1200×630). A
+`cover` in the frontmatter comes first; without it, the first non-video item is used.
 
 Project cards (`components/project-card.tsx`) show the `cover` from the frontmatter, or else the
 first non-video item. They do not use the `/images/og.jpg` fallback: without an image they show a
-"[Project Image]" placeholder. Use a `cover` (16:9, about 960 px wide) when the first image is not
+decorative icon. Use a `cover` (16:9, about 960 px wide) when the first image is not
 readable at card size.
 
 ---
@@ -149,8 +149,8 @@ filters"`), not `"screenshot"` or `"image1"`.
 | ---------------------------------- | ----------------------------------------------------------------------------------------- |
 | Image not shown / 404              | Path must start with `/images/` and match the file in `public/` exactly (case-sensitive). |
 | Error "hostname is not configured" | External host missing from `images.remotePatterns` in `next.config.ts`.                   |
-| Wrong image in link preview        | Reorder `images`: the first non-video item is used.                                       |
-| Card shows "[Project Image]"       | Project has no images, or only videos.                                                    |
+| Wrong image in link preview        | Set `cover`, or reorder `images`: the first non-video item is used.                       |
+| Card shows only an icon            | Project has no images, or only videos.                                                    |
 | Image looks cropped on the card    | Cards use `object-cover` at 16:9; use a 16:9-ish image as the first item.                 |
 
 ---

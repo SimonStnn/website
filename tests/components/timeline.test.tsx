@@ -159,6 +159,8 @@ describe("Timeline", () => {
       expect(button).toHaveAttribute("aria-expanded", "false");
       fireEvent.click(button);
       expect(screen.getByText("Four")).toBeVisible();
+      // Keyboard and screen reader users continue at the first new item.
+      expect(screen.getByText("Four").closest("li")).toHaveFocus();
 
       fireEvent.click(screen.getByRole("button", { name: "Show less", expanded: true }));
       expect(screen.getByText("Four")).not.toBeVisible();
@@ -195,6 +197,7 @@ describe("Timeline", () => {
       render(<Timeline items={items} initialCount={3} />);
       const item = screen.getByText("Four").closest("li")!;
       expect(item).toHaveAttribute("hidden", "until-found");
+      expect(item).toHaveAttribute("aria-hidden", "true");
       fireEvent(item, new Event("beforematch"));
       expect(screen.getByText("Four")).toBeVisible();
       expect(screen.getByRole("button", { name: "Show less" })).toBeInTheDocument();

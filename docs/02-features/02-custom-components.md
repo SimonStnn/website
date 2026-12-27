@@ -8,7 +8,7 @@
 - [Project Card Component](#project-card-component)
 - [Achievement Card Component](#achievement-card-component)
 - [Skills Data Table Component](#skills-data-table-component)
-- [Badge Overflow Component](#badge-overflow-component)
+- [Technology Badges Component](#technology-badges-component)
 - [Related Projects Component](#related-projects-component)
 - [Timeline Component](#timeline-component)
 - [Theme Toggle Component](#theme-toggle-component)
@@ -39,90 +39,15 @@ Custom components are purpose-built for this portfolio website, handling domain-
 
 ### Implementation
 
-```typescript:1:75:components/project-card.tsx
-import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-  interactiveCard,
-} from "@/components/ui/card";
-import { cn, getPrimaryImage } from "@/lib/utils";
-import { Project } from "@/lib/projects";
-import BadgeOverflow from "@/components/badge-overflow";
-
-interface ProjectCardProps {
-  project: Project;
-}
-
-export default function ProjectCard({ project }: ProjectCardProps) {
-  const heroimg = project.cover ?? getPrimaryImage(project.images);
-
-  return (
-    <Card className={cn("group relative overflow-hidden pt-0", interactiveCard)}>
-      <CardHeader
-        className={cn(
-          "from-accent via-muted to-primary bg-gradient-to-br",
-          "flex h-48 items-center justify-center px-1 pt-1",
-          "text-muted-foreground",
-          "transition-all group-hover:p-0"
-        )}
-      >
-        {heroimg ? (
-          <Image
-            src={heroimg.src}
-            alt={heroimg.alt}
-            width={400}
-            height={225}
-            className="bg-muted/60 h-full w-full rounded-t-md object-cover transition-all group-hover:rounded-t-lg"
-          />
-        ) : (
-          <div className="bg-muted/60 flex h-full w-full items-center justify-center rounded-t-md transition-all group-hover:rounded-t-lg">
-            [Project Image]
-          </div>
-        )}
-      </CardHeader>
-      <CardContent className="grow">
-        <CardTitle className="mb-1 text-lg">
-          {/* Stretched link: the ::after covers the whole card, so a click anywhere opens the project. */}
-          <Link
-            href={`/projects/${project.slug}`}
-            className="focus-visible:after:ring-primary outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
-          >
-            {project.title}
-          </Link>
-        </CardTitle>
-        <CardDescription title={project.shortDescription}>
-          {project.shortDescription}
-        </CardDescription>
-      </CardContent>
-      <CardContent className="-my-2">
-        <BadgeOverflow technologies={project.technologies} />
-      </CardContent>
-      <CardFooter>
-        {/* Same target as the title link, which keyboard and screen reader users already get. */}
-        <Button variant="secondary" size="sm" className="z-10 w-full" asChild>
-          <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true">
-            View Details
-          </Link>
-        </Button>
-      </CardFooter>
-    </Card>
-  );
-}
-```
+See `components/project-card.tsx`. The card is a shadcn/ui `Card` with the image on top, the title as `<h3>`,
+the short description, the technologies and a "View Details" button.
 
 ### Key Design Decisions
 
-1. **Card Image**: Uses the `cover` from the frontmatter, or else the first non-video image
+1. **Card Image**: Uses the `cover` from the frontmatter, or else the first non-video image, or else a decorative icon
 2. **Gradient Background**: Three-color gradient (`accent → muted → primary`) for visual appeal
 3. **Hover Effects**: Padding and border radius transitions on group hover
-4. **Badge Integration**: Delegates technology display to `BadgeOverflow` component
+4. **Badge Integration**: Delegates technology display to `TechnologyBadges`
 5. **Image Optimization**: Next.js `Image` component with explicit dimensions
 6. **Clickable Card**: The title link is stretched over the whole card (`after:inset-0`). "View Details" is a
    visual duplicate, hidden from keyboard and screen reader users
@@ -146,7 +71,7 @@ export default async function ProjectsPage() {
 }
 ```
 
-**See:** [Badge Overflow](./08-badge-overflow.md) for technology badge handling
+**See:** [Technology Badges](./08-technology-badges.md)
 
 ---
 
@@ -289,10 +214,10 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
               />
             )}
             <div>
-              <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
+              <CardTitle className="text-lg leading-tight text-pretty">
                 {achievement.title}
               </CardTitle>
-              <CardDescription className="text-link line-clamp-1 font-medium">
+              <CardDescription className="text-link font-medium">
                 {achievement.issuer}
               </CardDescription>
             </div>
@@ -331,216 +256,22 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
 ### Features
 
 - Sortable columns (skill name, project count)
-- Search/filter functionality
-- Pagination (10 rows per page)
-- Column visibility toggles
+- Forgiving search with a clear button
+- Pagination (5 rows per page)
 - Dropdown menu for project links
 - Featured vs. non-featured project grouping
-
-### Implementation Overview
-
-```typescript:1:40:components/skills-data-table.tsx
-"use client";
-
-import * as React from "react";
-import {
-  ColumnDef,
-  ColumnFiltersState,
-  SortingState,
-  VisibilityState,
-  flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
-} from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, ExternalLink, MoreHorizontal } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
-import { Skill } from "@/lib/skills";
-import Link from "next/link";
-import { Project } from "@/lib/projects";
-```
-
-### Column Definitions
-
-The table uses TanStack React Table with custom column definitions:
-
-```typescript:42:87:components/skills-data-table.tsx
-export const columns: ColumnDef<Skill>[] = [
-  {
-    accessorKey: "name",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="text-card-foreground !px-0"
-        >
-          Skill
-          <ArrowUpDown className="size-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
-  },
-  {
-    accessorKey: "projects",
-    header: ({ column }) => {
-      return (
-        <Button
-          variant="ghost"
-          onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="text-card-foreground !px-0"
-        >
-          Projects
-          <ArrowUpDown className="size-4" />
-        </Button>
-      );
-    },
-    cell: ({ row }) => {
-      const projects = row.getValue("projects") as Project[];
-
-      return (
-        <Badge variant="outline">
-          {projects.length} project{projects.length !== 1 ? "s" : ""}
-        </Badge>
-      );
-    },
-    sortingFn: (rowA, rowB) => {
-      const projectsA = rowA.getValue("projects") as Project[];
-      const projectsB = rowB.getValue("projects") as Project[];
-      return projectsA.length - projectsB.length;
-    },
-  },
-  // ... actions column
-];
-```
-
-### Table State Management
-
-```typescript:161:189:components/skills-data-table.tsx
-export function SkillsDataTable({ data }: DataTableProps) {
-  const [sorting, setSorting] = React.useState<SortingState>([{ id: "projects", desc: true }]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState({});
-
-  const table = useReactTable({
-    data,
-    columns,
-    onSortingChange: setSorting,
-    onColumnFiltersChange: setColumnFilters,
-    getCoreRowModel: getCoreRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
-    initialState: {
-      pagination: {
-        pageSize: 10, // Show 10 skills per page
-      },
-    },
-    state: {
-      sorting,
-      columnFilters,
-      columnVisibility,
-      rowSelection,
-    },
-  });
-  // ... render table
-}
-```
 
 **See:** [Skills Table Documentation](./04-skills-table.md) for complete implementation details
 
 ---
 
-## Badge Overflow Component
+## Technology Badges Component
 
-**File:** `components/badge-overflow.tsx`  
-**Type:** Client Component  
-**Purpose:** Dynamically display technology badges with overflow detection
+**File:** `components/technology-badges.tsx`  
+**Type:** Server Component  
+**Purpose:** Show the first five technologies of a project as badges that wrap, and how many more there are
 
-### Features
-
-- Automatic overflow calculation
-- Responsive design (adjusts on window resize)
-- Tooltip showing hidden badges
-- Performance-optimized with `requestAnimationFrame`
-- Graceful degradation
-
-### Core Algorithm
-
-```typescript:18:62:components/badge-overflow.tsx
-  useEffect(() => {
-    const checkOverflow = () => {
-      if (!containerRef.current || !countRef.current) return;
-
-      // Reset badge visibility
-      const badges = containerRef.current.querySelectorAll("li[data-tech]");
-      badges.forEach((badge) => ((badge as HTMLElement).style.display = "inline-block"));
-
-      // Hide count badge initially
-      countRef.current.style.display = "none";
-
-      // Measure container
-      const containerWidth = containerRef.current.getBoundingClientRect().width;
-      const hidden: string[] = [];
-
-      // Calculate which badges fit
-      let currentWidth = 0;
-      badges.forEach((badge, i) => {
-        const badgeWidth = badge.getBoundingClientRect().width + 8; // 8px for gap
-        const tech = technologies[i];
-
-        // Check if this badge would overflow (reserve 60px for count badge)
-        if (currentWidth + badgeWidth > containerWidth - 60) {
-          (badge as HTMLElement).style.display = "none";
-          hidden.push(tech);
-        } else {
-          currentWidth += badgeWidth;
-        }
-      });
-
-      // Update hidden techs and count badge
-      setHiddenTechs(hidden);
-
-      if (hidden.length > 0) {
-        countRef.current.style.display = "inline";
-      }
-    };
-
-    // Run after DOM update
-    requestAnimationFrame(checkOverflow);
-    window.addEventListener("resize", checkOverflow);
-
-    return () => window.removeEventListener("resize", checkOverflow);
-  }, [technologies]);
-```
-
-**See:** [Badge Overflow Detection](./08-badge-overflow.md) for algorithm deep dive
+**See:** [Technology Badges](./08-technology-badges.md)
 
 ---
 
@@ -623,52 +354,9 @@ This feature automatically replaces future end dates with "Present" for ongoing 
 
 ### Theme Management
 
-Uses `next-themes` for theme persistence:
-
-```typescript:15:54:components/theme-toggle.tsx
-export function ThemeToggle() {
-  const { theme, setTheme, themes } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  // useEffect only runs on the client, so now we can safely show the UI
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Render a placeholder button until mounted to prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <DropdownMenu>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Toggle theme"
-                className="text-primary-foreground/90 hover:text-primary-foreground"
-              >
-                <Monitor className="h-5 w-5" />
-                <span className="sr-only">Toggle theme</span>
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Change theme</p>
-          </TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-            <Monitor className="h-4 w-4" />
-            <span className="flex-1">System</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-  // ... mounted UI
-}
-```
+Uses `next-themes` for theme persistence. The button is a skeleton until the component is mounted, because the server does not know
+the theme. The menu is a radio group, so screen readers hear which theme is active. In a narrow header the text
+"Change theme" is only there for screen readers.
 
 **See:** [Theme System](./09-theme-system.md) for dark mode implementation
 
@@ -835,7 +523,7 @@ className="flex flex-col md:flex-row lg:grid-cols-3"
 
 - [Components Overview](./01-components-overview.md) - Architecture overview
 - [Skills Table](./04-skills-table.md) - Detailed table documentation
-- [Badge Overflow](./08-badge-overflow.md) - Overflow algorithm
+- [Technology Badges](./08-technology-badges.md) - Technologies on project cards
 - [Theme System](./09-theme-system.md) - Dark mode details
 
 ## Next Steps

@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
-@custom-variant dark (&:is(.dark *));
+/* Screen only: paper is white, so everything prints with the light theme. */
+@custom-variant dark {
+  @media screen {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 /* One motion language for the whole UI: a soft ease-out. Every transition-* utility without
    its own duration or easing uses these, so all components move the same way. */
@@ -34,6 +41,7 @@
   --color-ring: var(--ring);
   --color-link: var(--link);
   --color-input: var(--input);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
@@ -82,6 +90,8 @@
   --destructive: #b3261e;
   --border: #ddd2ba;
   --input: var(--primary);
+  /* Border of text fields: at least 3:1 on the page and on cards. */
+  --field: var(--primary);
   /* Focus ring: a darker gold than --accent, at least 3:1 on every ivory surface. The green
      header, footer and resume sidebar set --ring to --ring-on-primary. */
   --ring-page: #8a6a1f;
@@ -107,52 +117,57 @@
   /* Hero name: a deeper green than --primary and a cream glow, so it stays readable
      where a light beam passes behind it. */
   --hero-name: #174634;
+  --hero-shine: #1f5a42;
   --hero-halo: rgb(246 241 230 / 0.85);
   --cta-from: #1f5a42;
   --cta-to: #2b7355;
 }
 
-.dark {
-  /* "Racing green & gold", dark: deep green exposed carbon with champagne gold accents. */
-  --radius: 0.65rem;
-  --background: #0b1612;
-  --foreground: #ede7d8;
-  --card: #11201a;
-  --card-foreground: #ede7d8;
-  --popover: #11201a;
-  --popover-foreground: #ede7d8;
-  --primary: #3d8f6a;
-  --primary-foreground: #f6f1e6;
-  --secondary: #1a3328;
-  --secondary-foreground: #ede7d8;
-  --muted: #15271f;
-  --muted-foreground: #a7b3a8;
-  --accent: #d4b25f;
-  --accent-foreground: #0b1612;
-  /* --primary is a surface color here: as text it stays below 4.5:1 on cards. */
-  --link: #5fb88f;
-  --destructive: #e5484d;
-  --border: #213a2f;
-  --input: #2a4a3c;
-  --ring-page: #d4b25f;
-  --chart-1: #3d8f6a;
-  --chart-2: #d4b25f;
-  --chart-3: #7fbf9f;
-  --chart-4: #8a7038;
-  --chart-5: #c9d6cc;
-  --sidebar: #11201a;
-  --sidebar-foreground: #ede7d8;
-  --sidebar-primary: #1a3328;
-  --sidebar-primary-foreground: #ede7d8;
-  --sidebar-accent: #d4b25f;
-  --sidebar-accent-foreground: #0b1612;
-  --sidebar-border: #213a2f;
-  /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --hero-name: #5fb88f;
-  --hero-halo: rgb(11 22 18 / 0.85);
-  --cta-from: #173f2f;
-  --cta-to: #2b704f;
+@media screen {
+  .dark {
+    /* "Racing green & gold", dark: deep green exposed carbon with champagne gold accents. */
+    --radius: 0.65rem;
+    --background: #0b1612;
+    --foreground: #ede7d8;
+    --card: #11201a;
+    --card-foreground: #ede7d8;
+    --popover: #11201a;
+    --popover-foreground: #ede7d8;
+    --primary: #3d8f6a;
+    --primary-foreground: #f6f1e6;
+    --secondary: #1a3328;
+    --secondary-foreground: #ede7d8;
+    --muted: #15271f;
+    --muted-foreground: #a7b3a8;
+    --accent: #d4b25f;
+    --accent-foreground: #0b1612;
+    /* --primary is a surface color here: as text it stays below 4.5:1 on cards. */
+    --link: #5fb88f;
+    --destructive: #e5484d;
+    --border: #213a2f;
+    --input: #2a4a3c;
+    --field: #4f7d69;
+    --ring-page: #d4b25f;
+    --chart-1: #3d8f6a;
+    --chart-2: #d4b25f;
+    --chart-3: #7fbf9f;
+    --chart-4: #8a7038;
+    --chart-5: #c9d6cc;
+    --sidebar: #11201a;
+    --sidebar-foreground: #ede7d8;
+    --sidebar-primary: #1a3328;
+    --sidebar-primary-foreground: #ede7d8;
+    --sidebar-accent: #d4b25f;
+    --sidebar-accent-foreground: #0b1612;
+    --sidebar-border: #213a2f;
+    /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --hero-name: #5fb88f;
+    --hero-shine: #a7d8c1;
+    --hero-halo: rgb(11 22 18 / 0.85);
+    --cta-from: #173f2f;
+    --cta-to: #2b704f;
+  }
 }
 
 /* Text selection: one gold highlight with dark text everywhere (5.7:1 light, 9.1:1 dark),
@@ -193,6 +208,8 @@
   h3 {
     font-family: var(--font-display);
     letter-spacing: -0.01em;
+    /* A long word breaks instead of leaving the screen when the text is enlarged. */
+    overflow-wrap: break-word;
   }
 }
 
@@ -306,14 +323,28 @@ body::before {
 
 /* Dark theme only: a soft shade between the Beams and the hero text, so the text stays readable
    (WCAG AA) while a bright beam passes behind it. The beams keep their full light around it. */
-.dark .hero-scrim::before {
-  content: "";
-  position: absolute;
-  inset: -1.5rem;
-  z-index: -15;
-  pointer-events: none;
-  background: rgb(11 22 18 / 0.7);
-  filter: blur(1.5rem);
+@media screen {
+  .dark .hero-scrim::before {
+    content: "";
+    position: absolute;
+    inset: -1.5rem;
+    z-index: -15;
+    pointer-events: none;
+    background: rgb(11 22 18 / 0.7);
+    filter: blur(1.5rem);
+  }
+}
+
+/* Phones and narrow windows do not load the WebGL beams: a still version of the same light. */
+@utility hero-beams-still {
+  background-image: repeating-linear-gradient(
+    116deg,
+    transparent 0 3rem,
+    color-mix(in srgb, var(--accent) 9%, transparent) 6rem,
+    transparent 8rem 11rem,
+    color-mix(in srgb, var(--primary) 12%, transparent) 14rem,
+    transparent 17rem
+  );
 }
 
 /* Thin gold rule under section headings: a fine accent, not a fill. */

@@ -69,7 +69,7 @@ components/
 │   ├── linkedin-icon.tsx
 │   └── file-download-icon.tsx
 ├── achievement-card.tsx     # Achievement display
-├── badge-overflow.tsx       # Dynamic badge overflow
+├── technology-badges.tsx    # Technology badges on project cards
 ├── copyright.tsx            # Copyright notice
 ├── email-copy-button.tsx    # Email copy utility
 ├── experience-tabs.tsx      # Work and education tabs
@@ -106,7 +106,7 @@ graph TB
     Pages --> ExperienceTabs[ExperienceTabs]
     Pages --> RelatedProjects[RelatedProjects]
 
-    ProjectCard --> BadgeOverflow[BadgeOverflow]
+    ProjectCard --> TechnologyBadges[TechnologyBadges]
     ProjectCard --> Card[UI: Card]
     ProjectCard --> Button[UI: Button]
 
@@ -119,8 +119,7 @@ graph TB
     SkillsTable --> DropdownMenu[UI: DropdownMenu]
     SkillsTable --> Badge
 
-    BadgeOverflow --> Tooltip[UI: Tooltip]
-    BadgeOverflow --> Badge
+    TechnologyBadges --> Badge
 
     ExperienceTabs --> Timeline[Timeline]
     ExperienceTabs --> Tabs[UI: Tabs]
@@ -159,10 +158,10 @@ Custom components are built specifically for this portfolio and handle domain-sp
 
 | Component               | Purpose                       | Client/Server | Key Features                       |
 | ----------------------- | ----------------------------- | ------------- | ---------------------------------- |
-| `project-card.tsx`      | Display project summaries     | Server        | Image optimization, badge overflow |
+| `project-card.tsx`      | Display project summaries     | Server        | Image optimization, stretched link |
 | `achievement-card.tsx`  | Show achievements with modals | Client        | Dialog integration, type badges    |
 | `skills-data-table.tsx` | Interactive skills table      | Client        | Sorting, filtering, pagination     |
-| `badge-overflow.tsx`    | Dynamic technology badges     | Client        | Responsive overflow detection      |
+| `technology-badges.tsx` | Technologies on project cards | Server        | Wraps, "+n more"                   |
 | `related-projects.tsx`  | Suggest related projects      | Server        | Algorithm-based matching           |
 | `experience-tabs.tsx`   | Work and education tabs       | Client        | Closed tab stays searchable        |
 | `timeline.tsx`          | Experience timeline           | Client        | Smart date formatting              |
@@ -231,11 +230,11 @@ The UI layer uses shadcn/ui components configured with the **New York** style an
 
 Consent components implement GDPR-compliant cookie consent:
 
-| Component                          | Purpose                                                                               | Client/Server |
-| ---------------------------------- | ------------------------------------------------------------------------------------- | ------------- |
-| `consent/ConsentProvider.tsx`      | React context exposing `accept()`, `decline()`, `reset()`; persists to `localStorage` | Client        |
-| `consent/CookieBanner.tsx`         | Fixed bottom banner shown until user makes a choice                                   | Client        |
-| `consent/CookieSettingsButton.tsx` | Footer button that calls `reset()` to re-show the banner                              | Client        |
+| Component                          | Purpose                                                                                      | Client/Server |
+| ---------------------------------- | -------------------------------------------------------------------------------------------- | ------------- |
+| `consent/ConsentProvider.tsx`      | React context exposing `accept()`, `decline()`, `openSettings()`; persists to `localStorage` | Client        |
+| `consent/CookieBanner.tsx`         | Fixed bottom banner shown until user makes a choice                                          | Client        |
+| `consent/CookieSettingsButton.tsx` | Footer button that calls `openSettings()` to re-show the banner                              | Client        |
 
 **See:** [Consent System](./16-consent-system.md)
 
@@ -243,7 +242,7 @@ Consent components implement GDPR-compliant cookie consent:
 
 Meta components handle SEO, analytics, and structured data:
 
-- **Analytics** (`meta/analytics.tsx`): Google Analytics 4, GTM, Vercel Analytics, and Speed Insights; rendered when both GA and GTM IDs are set and the app is not in development. **Known issue:** it does not check cookie consent yet (see [Consent System](./16-consent-system.md))
+- **Analytics** (`meta/analytics.tsx`): Google Analytics 4 and GTM; rendered when both GA and GTM IDs are set and the app is not in development. **Known issue:** it does not check cookie consent yet (see [Consent System](./16-consent-system.md))
 - **Structured Data** (`meta/structured-data.tsx`): JSON-LD schemas
 - **Project Structured Data** (`meta/project-structured-data.tsx`): Project-specific schemas
 
@@ -265,12 +264,11 @@ Custom SVG icons exported from `icons/index.ts`:
 
 ```mermaid
 graph LR
-    ProjectCard[project-card.tsx] --> BadgeOverflow[badge-overflow.tsx]
+    ProjectCard[project-card.tsx] --> TechnologyBadges[technology-badges.tsx]
     ProjectCard --> Card[ui/card.tsx]
     ProjectCard --> Button[ui/button.tsx]
 
-    BadgeOverflow --> Tooltip[ui/tooltip.tsx]
-    BadgeOverflow --> Badge[ui/badge.tsx]
+    TechnologyBadges --> Badge[ui/badge.tsx]
 
     AchievementCard[achievement-card.tsx] --> Dialog[ui/dialog.tsx]
     AchievementCard --> Card
@@ -297,7 +295,7 @@ graph LR
     style ProjectCard fill:#d4edda
     style AchievementCard fill:#d4edda
     style SkillsDataTable fill:#d4edda
-    style BadgeOverflow fill:#d4edda
+    style TechnologyBadges fill:#d4edda
 ```
 
 ### External Dependencies
@@ -342,7 +340,7 @@ import { Badge } from "@/components/ui/badge";
 
 // Custom Components
 import ProjectCard from "@/components/project-card";
-import BadgeOverflow from "@/components/badge-overflow";
+import TechnologyBadges from "@/components/technology-badges";
 
 // Icons
 import { GitHubIcon, LinkedInIcon } from "@/components/icons";

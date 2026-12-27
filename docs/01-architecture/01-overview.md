@@ -36,7 +36,7 @@ data lives in TypeScript modules.
 | Content       | `gray-matter` (YAML frontmatter), `remark`/`rehype` (GFM, emoji, smartypants, `rehype-pretty-code`)                              |
 | Interactive   | `embla-carousel-react` (project media), `@tanstack/react-table` (skills table), `three` + `@react-three/fiber` (hero background) |
 | Images        | `next/image` with `sharp`                                                                                                        |
-| Analytics     | Google Analytics 4 / Google Tag Manager, Vercel Analytics, Speed Insights                                                        |
+| Analytics     | Google Analytics 4 / Google Tag Manager                                                                                          |
 | Resume PDF    | Puppeteer (`scripts/generate-resume-pdf.ts`, runs as `postbuild`)                                                                |
 | Quality       | Jest + Testing Library, ESLint 9, Prettier (Tailwind plugin), Husky + lint-staged                                                |
 | Deployment    | Docker (`output: "standalone"`), GitHub Actions; documentation built with MkDocs                                                 |
@@ -146,7 +146,7 @@ sequenceDiagram
 - **Lightweight client payloads**: the skills table receives `SkillProject` objects
   (`slug`, `title`, `order`), not full projects with their Markdown.
 - **Lazy heavy code**: `components/beams-background.tsx` loads `Beams` (three.js) with
-  `next/dynamic` and `ssr: false`, skips it with `prefers-reduced-motion` and pauses it
+  `next/dynamic` and `ssr: false`, skips it on phones and with `prefers-reduced-motion`, stops it after 5 seconds and pauses it
   while out of view.
 - **Shared helpers**: `isFeaturedProject()` (order 1–6), `getPrimaryImage()` and
   `isVideoFile()` in `lib/utils.ts`; `pageMetadata()` / `defaultOgImage` in

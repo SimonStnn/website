@@ -8,7 +8,10 @@ interface ConsentContextValue {
   consent: ConsentState;
   accept: () => void;
   decline: () => void;
-  reset: () => void;
+  /** True while the banner should be visible: no choice yet, or opened from the footer. */
+  isAsking: boolean;
+  /** Ask again. The current choice stays valid until the visitor makes a new one. */
+  openSettings: () => void;
 }
 
 const ConsentContext = createContext<ConsentContextValue | null>(null);
@@ -28,10 +31,9 @@ function readChoice(): ConsentState {
   }
 }
 
-function storeChoice(choice: ConsentState) {
+function storeChoice(choice: "accepted" | "declined") {
   try {
-    if (choice === null) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, choice);
+    localStorage.setItem(STORAGE_KEY, choice);
   } catch {
     // Nothing to do: see readChoice.
   }
@@ -40,21 +42,27 @@ function storeChoice(choice: ConsentState) {
 export function ConsentProvider({ children }: { children: ReactNode }) {
   const [consent, setConsent] = useState<ConsentState>(null);
 
+  const [isAsking, setIsAsking] = useState(false);
+
+  // The server cannot know the choice. Ask only after reading it, so that the banner does not
+  // flash for visitors who already chose.
   useEffect(() => {
     const stored = readChoice();
-    if (stored) setConsent(stored);
+    setConsent(stored);
+    setIsAsking(stored === null);
   }, []);
 
-  const choose = (choice: ConsentState) => {
+  const choose = (choice: "accepted" | "declined") => {
     setConsent(choice);
+    setIsAsking(false);
     storeChoice(choice);
   };
   const accept = () => choose("accepted");
   const decline = () => choose("declined");
-  const reset = () => choose(null);
+  const openSettings = () => setIsAsking(true);
 
   return (
-    <ConsentContext.Provider value={{ consent, accept, decline, reset }}>
+    <ConsentContext.Provider value={{ consent, isAsking, accept, decline, openSettings }}>
       {children}
     </ConsentContext.Provider>
   );

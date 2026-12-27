@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: ProjectPageProps) {
   }
 
   // Project media has arbitrary dimensions: pass none rather than a wrong 1200x630.
-  const primaryImage = getPrimaryImage(project.images);
+  const primaryImage = project.cover ?? getPrimaryImage(project.images);
 
   return pageMetadata({
     title: project.title,
@@ -72,7 +72,7 @@ function renderMediaContent(src: string, alt: string, isFirst: boolean, isSingle
 
   if (isVideoFile(src)) {
     return (
-      <AutoplayVideo src={src} controls eager={isFirst} className={videoClasses}>
+      <AutoplayVideo src={src} aria-label={alt} controls eager={isFirst} className={videoClasses}>
         Your browser does not support the video tag.
       </AutoplayVideo>
     );
@@ -99,7 +99,7 @@ function ActionButtons({ demoUrl, githubUrl }: { demoUrl?: string; githubUrl?: s
   if (!demoUrl && !githubUrl) return null;
 
   return (
-    <div className="mt-8 flex gap-4">
+    <div className="mt-8 flex flex-wrap gap-4">
       {demoUrl && (
         <Button size="lg" asChild>
           <Link href={demoUrl} target="_blank" rel="noopener noreferrer">
@@ -129,7 +129,7 @@ function ProjectContent({
 }) {
   return (
     <div className="prose dark:prose-invert max-w-none">
-      <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      <div className="max-w-[52ch]" dangerouslySetInnerHTML={{ __html: contentHtml }} />
 
       <h2 className="mt-8 mb-4 text-2xl font-bold">Technologies Used</h2>
       <ul className="mb-8 flex flex-wrap gap-2">
@@ -180,7 +180,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             description={project.shortDescription}
             slug={project.slug}
             technologies={project.technologies}
-            images={project.images}
+            image={project.cover ?? getPrimaryImage(project.images)}
           />
           <Button variant="link" className="mb-6 !px-0" asChild>
             <Link href="/projects" className="text-link">
@@ -190,13 +190,20 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </Button>
           <h1 className="mb-6 text-4xl font-bold">{project.title}</h1>
           {project.images.length > 1 && (
-            <Carousel className="w-full overflow-hidden rounded-md" opts={{ loop: true }}>
+            <Carousel
+              className="w-full overflow-hidden rounded-md"
+              opts={{ loop: true }}
+              aria-label={`Images and videos of ${project.title}`}
+            >
               <CarouselContent>
                 {project.images.map((image, index) => {
                   const alt = image.alt || `${project.title} screenshot ${index + 1}`;
 
                   return (
-                    <CarouselItem key={image.src}>
+                    <CarouselItem
+                      key={image.src}
+                      aria-label={`${index + 1} of ${project.images.length}`}
+                    >
                       <GradientContainer>
                         {renderMediaContent(image.src, alt, index === 0)}
                       </GradientContainer>
@@ -229,11 +236,13 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       </section>
       {/* Add related projects section */}
       <hr />
-      <RelatedProjects
-        currentProject={project}
-        allProjects={projects}
-        className="container mx-auto my-8 max-w-4xl"
-      />
+      <div className="px-4 py-8 md:px-6">
+        <RelatedProjects
+          currentProject={project}
+          allProjects={projects}
+          className="container mx-auto max-w-4xl"
+        />
+      </div>
     </>
   );
 }

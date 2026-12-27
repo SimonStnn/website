@@ -33,11 +33,14 @@ export default function SocialLink({
   imgHeight = 32,
   label,
 }: SocialLinkProps) {
+  // Only other sites: a mail program or a download in a new tab leaves an empty tab behind.
+  const isExternal = /^https?:/.test(href);
+
   return (
     <Link
       href={href}
-      target="_blank"
-      rel="noopener noreferrer"
+      target={isExternal ? "_blank" : undefined}
+      rel={isExternal ? "noopener noreferrer" : undefined}
       aria-label={ariaLabel}
       className={cn("hover:text-link transition-[color,scale,translate]", className)}
       download={download}

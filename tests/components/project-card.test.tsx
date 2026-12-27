@@ -34,10 +34,9 @@ jest.mock("@/components/ui/card", () => ({
     </p>
   ),
   CardFooter: ({ children, className }: Props) => <div className={className}>{children}</div>,
-  CardTitle: ({ children, className }: Props) => <h3 className={className}>{children}</h3>,
 }));
 
-jest.mock("@/components/badge-overflow", () => ({
+jest.mock("@/components/technology-badges", () => ({
   __esModule: true,
   default: ({ technologies }: { technologies: string[] }) => <div>{technologies.join(", ")}</div>,
 }));
@@ -49,6 +48,11 @@ const mockProject = makeProject({
   technologies: ["React", "TypeScript"],
   images: [{ src: "/image.jpg", alt: "Test image" }],
 });
+
+function expectDecorativePlaceholder() {
+  expect(document.querySelector("img")).not.toBeInTheDocument();
+  expect(document.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+}
 
 describe("ProjectCard", () => {
   it("renders project title", () => {
@@ -82,7 +86,7 @@ describe("ProjectCard", () => {
   it("renders placeholder when no images", () => {
     const projectNoImage = { ...mockProject, images: [] };
     render(<ProjectCard project={projectNoImage} />);
-    expect(screen.getByText("[Project Image]")).toBeInTheDocument();
+    expectDecorativePlaceholder();
   });
 
   it("filters out video files for hero image", () => {
@@ -105,7 +109,7 @@ describe("ProjectCard", () => {
       ],
     });
     render(<ProjectCard project={projectAllVideos} />);
-    expect(screen.getByText("[Project Image]")).toBeInTheDocument();
+    expectDecorativePlaceholder();
   });
 
   it("handles missing title gracefully", () => {
@@ -134,7 +138,7 @@ describe("ProjectCard", () => {
   it("handles empty technologies", () => {
     const projectNoTech = { ...mockProject, technologies: [] };
     render(<ProjectCard project={projectNoTech} />);
-    // BadgeOverflow renders empty div
+    // The mocked badges render an empty div
     expect(screen.queryByText("React, TypeScript")).not.toBeInTheDocument();
   });
 });

@@ -4,10 +4,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardAction,
   CardContent,
   CardDescription,
-  CardHeader,
   CardTitle,
   interactiveCard,
 } from "@/components/ui/card";
@@ -72,49 +70,49 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
   return (
     <Dialog>
       <Card className={cn("group relative cursor-pointer gap-2.5", interactiveCard)}>
-        <CardHeader className="grid-rows-1 gap-0">
-          <CardAction className="text-muted-foreground flex flex-row-reverse justify-baseline gap-2 text-sm select-none">
-            <span className="flex flex-nowrap items-center gap-1">
-              <Calendar className="size-4" />
-              {achievement.date}
-            </span>
+        <CardContent className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
+          <AchievementBadge achievement={achievement} />
+          <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 text-sm select-none">
             {achievement.link && (
               <Button variant="link" asChild>
                 <Link
                   href={achievement.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="relative z-10 h-auto justify-start !gap-1 !p-0 text-sm leading-tight"
+                  className="relative z-10 h-auto justify-start !gap-1 !px-0 !py-1"
                 >
                   <ExternalLink className="size-4" />
-                  Cert
+                  Certificate
+                  <span className="sr-only">for {achievement.title} (opens in a new tab)</span>
                 </Link>
               </Button>
             )}
-          </CardAction>
-          <AchievementBadge achievement={achievement} />
-        </CardHeader>
+            <span className="flex flex-nowrap items-center gap-1">
+              <Calendar className="size-4" />
+              {achievement.date}
+            </span>
+          </div>
+        </CardContent>
         <CardContent className="flex gap-2">
           {achievement.image && (
             <Image
               src={achievement.image.src}
-              alt={achievement.image.alt}
+              // Decorative: the issuer is in the text next to it.
+              alt=""
               width={40}
               height={40}
-              className="border-secondary size-10 rounded-full border object-contain p-0.5"
+              className="border-secondary size-10 shrink-0 rounded-full border object-contain p-0.5"
             />
           )}
-          <div>
-            <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
-              {achievement.title}
-            </CardTitle>
-            <CardDescription className="text-link line-clamp-1 font-medium">
+          <div className="min-w-0 wrap-anywhere">
+            <CardTitle className="text-lg leading-tight text-pretty">{achievement.title}</CardTitle>
+            <CardDescription className="text-link font-medium">
               {achievement.issuer}
             </CardDescription>
           </div>
         </CardContent>
         {/* Stretched trigger: covers the whole card so it stays clickable without
-              nesting interactive elements. The "Cert" link above sits on top (z-10). */}
+              nesting interactive elements. The certificate link above sits on top (z-10). */}
         <DialogTrigger asChild>
           <Button
             variant="ghost"
@@ -132,19 +130,19 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
       </Card>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="mb-1 flex items-center gap-2">
+          <div className="mb-1 flex items-center gap-2 pr-6">
             {achievement.image && (
               <Image
                 src={achievement.image.src}
-                alt={achievement.image.alt}
+                alt=""
                 width={36}
                 height={36}
-                className="border-secondary size-9 rounded-full border object-contain p-0.5"
+                className="border-secondary size-9 shrink-0 rounded-full border object-contain p-0.5"
               />
             )}
-            {achievement.title}
-          </DialogTitle>
-          <div className="flex items-center justify-between">
+            <DialogTitle className="text-left">{achievement.title}</DialogTitle>
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <AchievementBadge achievement={achievement} />
             <span className="text-muted-foreground flex items-center gap-1 text-sm">
               <Calendar className="size-4" />

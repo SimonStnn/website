@@ -22,9 +22,9 @@ jest.mock("lucide-react", () => ({
   ArrowDown: () => <div data-testid="arrow-down" />,
   ArrowUp: () => <div data-testid="arrow-up" />,
   ArrowUpDown: () => <div data-testid="arrow-up-down" />,
-  ChevronDown: () => <div data-testid="chevron-down" />,
   ExternalLink: () => <div data-testid="external-link" />,
   MoreHorizontal: () => <div data-testid="more-horizontal" />,
+  X: () => <div data-testid="x" />,
 }));
 
 // Mock UI components
@@ -38,20 +38,6 @@ jest.mock("@/components/ui/button", () => ({
 
 jest.mock("@/components/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: Props) => <div>{children}</div>,
-  DropdownMenuCheckboxItem: ({
-    children,
-    checked,
-    onCheckedChange,
-  }: Props & { checked?: boolean; onCheckedChange: (checked: boolean) => void }) => (
-    <label>
-      <input
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onCheckedChange(e.target.checked)}
-      />
-      {children}
-    </label>
-  ),
   DropdownMenuContent: ({ children }: Props) => <div>{children}</div>,
   DropdownMenuItem: ({ children, asChild }: Props) => (asChild ? children : <div>{children}</div>),
   DropdownMenuLabel: ({ children, className }: Props) => (
@@ -90,7 +76,6 @@ jest.mock("@/components/ui/badge", () => ({
 // Mock TanStack Table
 jest.mock("@tanstack/react-table", () => ({
   columnFilteringFeature: {},
-  columnVisibilityFeature: {},
   createColumnHelper: () => ({
     accessor: (accessorKey: string, column: object) => ({ accessorKey, ...column }),
     display: (column: object) => column,
@@ -99,7 +84,6 @@ jest.mock("@tanstack/react-table", () => ({
   createFilteredRowModel: jest.fn(),
   createPaginatedRowModel: jest.fn(),
   createSortedRowModel: jest.fn(),
-  filterFn_includesString: jest.fn(),
   flexRender: jest.fn((component: unknown, props: unknown) => {
     if (typeof component === "function") {
       return component(props);
@@ -107,7 +91,6 @@ jest.mock("@tanstack/react-table", () => ({
     return component;
   }),
   rowPaginationFeature: {},
-  rowSelectionFeature: {},
   rowSortingFeature: {},
   tableFeatures: jest.fn(() => ({})),
   useTable: jest.fn(() => ({
@@ -152,7 +135,7 @@ jest.mock("@tanstack/react-table", () => ({
       rows: [
         {
           id: "row1",
-          getVisibleCells: () => [
+          getAllCells: () => [
             { id: "cell1", getContext: () => ({}), column: { columnDef: { cell: "React" } } },
             {
               id: "cell2",
@@ -172,7 +155,6 @@ jest.mock("@tanstack/react-table", () => ({
       getFilterValue: () => "",
       setFilterValue: jest.fn(),
     }),
-    getAllColumns: () => [],
     state: { pagination: { pageIndex: 0 } },
     getPageCount: () => 1,
     getFilteredRowModel: () => ({ rows: [] }),
@@ -202,7 +184,8 @@ type CellColumn = {
 };
 function renderCell(index: number, projects: SkillProject[]) {
   const column = (columns as unknown as CellColumn[])[index];
-  return render(<>{column.cell({ row: { getValue: () => projects } })}</>);
+  const getValue = (key: string) => (key === "projects" ? projects : "React");
+  return render(<>{column.cell({ row: { getValue } })}</>);
 }
 
 describe("SkillsDataTable", () => {
@@ -216,11 +199,6 @@ describe("SkillsDataTable", () => {
   it("renders search input", () => {
     render(<SkillsDataTable data={mockSkills} />);
     expect(screen.getByPlaceholderText("Search skills...")).toBeInTheDocument();
-  });
-
-  it("renders columns dropdown", () => {
-    render(<SkillsDataTable data={mockSkills} />);
-    expect(screen.getByText("Columns")).toBeInTheDocument();
   });
 
   it("renders pagination controls", () => {

@@ -32,6 +32,14 @@ describe("SocialLink", () => {
     expect(link).toHaveAttribute("rel", "noopener noreferrer");
   });
 
+  it.each(["mailto:me@example.com", "/download/resume.pdf"])(
+    "does not open a new tab for %s",
+    (href) => {
+      render(<SocialLink href={href} ariaLabel="Example" />);
+      expect(screen.getByRole("link")).not.toHaveAttribute("target");
+    }
+  );
+
   it("renders icon when provided", () => {
     render(<SocialLink href="https://example.com" ariaLabel="Example" icon={MockIcon} />);
     expect(screen.getByTestId("mock-icon")).toBeInTheDocument();

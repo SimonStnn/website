@@ -60,7 +60,7 @@ function ContactRow({
         </span>
         <Link
           href={href}
-          className="text-foreground text-sm font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-lg"
+          className="text-foreground text-sm font-medium wrap-anywhere after:absolute after:inset-0 after:rounded-lg focus-visible:outline-hidden"
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
           {value}
@@ -77,7 +77,8 @@ function ContactRow({
 interface ContactDialogContextValue {
   open: boolean;
   dialogId: string;
-  openContact: () => void;
+  /** @param returnFocus gets focus on close, for an opener that disappears itself. */
+  openContact: (returnFocus?: HTMLElement | null) => void;
 }
 
 const ContactDialogContext = createContext<ContactDialogContextValue>({
@@ -99,7 +100,7 @@ export function ContactButton(props: Omit<React.ComponentProps<typeof Button>, "
       aria-expanded={open}
       aria-controls={open ? dialogId : undefined}
       {...props}
-      onClick={openContact}
+      onClick={() => openContact()}
     />
   );
 }
@@ -112,9 +113,10 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
   const openerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
 
-  const openContact = useCallback(() => {
+  const openContact = useCallback((returnFocus?: HTMLElement | null) => {
     openerRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      returnFocus ??
+      (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     setOpen(true);
   }, []);
 

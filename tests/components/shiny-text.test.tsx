@@ -1,13 +1,8 @@
-import { act, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { useReducedMotion } from "motion/react";
 import ShinyText from "@/components/ShinyText";
 
-let mockResolvedTheme = "light";
-jest.mock("next-themes", () => ({
-  useTheme: () => ({ theme: "system", resolvedTheme: mockResolvedTheme }),
-}));
-
-let mockFrame: (time: number) => void = () => {};
+let mockFrame: (time: number, delta: number) => void = () => {};
 const mockSetProgress = jest.fn();
 jest.mock("motion/react", () => ({
   motion: {
@@ -15,7 +10,7 @@ jest.mock("motion/react", () => ({
       <span className={className}>{children}</span>
     ),
   },
-  useAnimationFrame: (callback: (time: number) => void) => {
+  useAnimationFrame: (callback: (time: number, delta: number) => void) => {
     mockFrame = callback;
   },
   useMotionValue: () => ({ set: mockSetProgress }),
@@ -23,48 +18,35 @@ jest.mock("motion/react", () => ({
   useTransform: () => "150% center",
 }));
 
-const mockUseReducedMotion = jest.mocked(useReducedMotion);
+const text = <ShinyText text="Name" color="green" shineColor="lime" speed={2} repeat={2} />;
 
-/** Runs the animation for a moment and returns how often the shine moved. */
-function countShineMoves(): number {
-  mockSetProgress.mockClear();
-  [0, 100, 200].forEach((time) => mockFrame(time));
-  return mockSetProgress.mock.calls.length;
+/** Runs `count` frames of a tenth of a second. */
+function runFrames(count: number) {
+  for (let i = 1; i <= count; i++) mockFrame(i * 100, 100);
 }
 
 describe("ShinyText", () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    mockResolvedTheme = "light";
-    mockUseReducedMotion.mockReturnValue(false);
+    mockSetProgress.mockClear();
+    jest.mocked(useReducedMotion).mockReturnValue(false);
   });
 
-  afterEach(() => {
-    jest.useRealTimers();
+  it("does not move for visitors who prefer reduced motion", () => {
+    jest.mocked(useReducedMotion).mockReturnValue(true);
+    render(text);
+    runFrames(5);
+    expect(mockSetProgress).not.toHaveBeenCalled();
   });
 
-  it("moves the shine, but not for visitors who prefer reduced motion", () => {
-    const { rerender } = render(<ShinyText text="Name" />);
-    expect(countShineMoves()).toBeGreaterThan(0);
+  it("stops after the last sweep, with the shine off the text", () => {
+    render(text);
+    runFrames(30);
+    expect(mockSetProgress).toHaveBeenCalledTimes(30);
 
-    mockUseReducedMotion.mockReturnValue(true);
-    rerender(<ShinyText text="Name" speed={3} />);
-    expect(countShineMoves()).toBe(0);
-  });
-
-  it("resolves its colors again when the system theme switches", () => {
-    const { rerender } = render(<ShinyText text="Name" />);
-    act(() => jest.runAllTimers());
-
-    const getColor = jest.spyOn(window, "getComputedStyle");
-    rerender(<ShinyText text="Name" />);
-    act(() => jest.runAllTimers());
-    expect(getColor).not.toHaveBeenCalled();
-
-    mockResolvedTheme = "dark";
-    rerender(<ShinyText text="Name" speed={3} />);
-    act(() => jest.runAllTimers());
-    expect(getColor).toHaveBeenCalled();
-    getColor.mockRestore();
+    runFrames(30);
+    expect(mockSetProgress).toHaveBeenLastCalledWith(100);
+    const calls = mockSetProgress.mock.calls.length;
+    runFrames(30);
+    expect(mockSetProgress).toHaveBeenCalledTimes(calls);
   });
 });

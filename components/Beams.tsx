@@ -77,8 +77,10 @@ function extendMaterial<T extends THREE.Material = THREE.Material>(
 
 const CanvasWrapper: FC<{ children: ReactNode; paused: boolean }> = ({ children, paused }) => (
   <Canvas
-    dpr={[1, 2]}
-    frameloop={paused ? "never" : "always"}
+    // Soft light without detail: more pixels cost a lot and show nothing.
+    dpr={[1, 1.5]}
+    // "demand" still draws once when something changes, such as the theme.
+    frameloop={paused ? "demand" : "always"}
     camera={{ position: [0, 0, 20], fov: 30 }}
     className="relative h-full w-full"
   >
@@ -182,15 +184,22 @@ interface BeamsProps {
   noiseIntensity?: number;
   scale?: number;
   rotation?: number;
-  /** Stop rendering frames (e.g. while off-screen). */
+  /** Stop moving (e.g. while off-screen). */
   paused?: boolean;
   /** Called once, when the first frame is on screen (shaders compiled). */
   onReady?: () => void;
+  /** Called once, when the beams have come to rest. */
+  onSettled?: () => void;
 }
+
+/** The beams slow down over the last seconds of their run and then stay as they are. */
+const RUN_SECONDS = 5;
+const SLOW_DOWN_SECONDS = 2.5;
 
 const Beams: FC<BeamsProps> = ({
   paused = false,
   onReady,
+  onSettled,
   beamWidth = 2,
   beamHeight = 15,
   beamNumber = 12,
@@ -280,6 +289,7 @@ const Beams: FC<BeamsProps> = ({
           count={beamNumber}
           width={beamWidth}
           height={beamHeight}
+          onSettled={onSettled}
         />
         <DirLight color={isDark ? lightColor : lightThemeLightColor} position={[0, 3, 10]} />
       </group>
@@ -361,16 +371,22 @@ const MergedPlanes = forwardRef<
     width: number;
     count: number;
     height: number;
+    onSettled?: () => void;
   }
->(({ material, width, count, height }, ref) => {
+>(({ material, width, count, height, onSettled }, ref) => {
   const mesh = useRef<THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>>(null!);
   useImperativeHandle(ref, () => mesh.current);
   const geometry = useMemo(
     () => createStackedPlanesBufferGeometry(count, width, height, 0, 100),
     [count, width, height]
   );
+  const elapsed = useRef(0);
   useFrame((_, delta) => {
-    mesh.current.material.uniforms.time.value += 0.1 * delta;
+    if (elapsed.current >= RUN_SECONDS) return;
+    elapsed.current += delta;
+    const speed = Math.min(1, Math.max(0, RUN_SECONDS - elapsed.current) / SLOW_DOWN_SECONDS);
+    mesh.current.material.uniforms.time.value += 0.1 * delta * speed;
+    if (elapsed.current >= RUN_SECONDS) onSettled?.();
   });
   return <mesh ref={mesh} geometry={geometry} material={material} />;
 });
@@ -383,6 +399,7 @@ const PlaneNoise = forwardRef<
     width: number;
     count: number;
     height: number;
+    onSettled?: () => void;
   }
 >((props, ref) => (
   <MergedPlanes
@@ -391,6 +408,7 @@ const PlaneNoise = forwardRef<
     width={props.width}
     count={props.count}
     height={props.height}
+    onSettled={props.onSettled}
   />
 ));
 PlaneNoise.displayName = "PlaneNoise";

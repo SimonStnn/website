@@ -26,11 +26,6 @@ The portfolio uses both Google Analytics 4 (GA4) and Google Tag Manager (GTM) fo
 - Conversion tracking
 - Real-time monitoring
 
-**Additional analytics:**
-
-- Vercel Analytics (built-in)
-- Vercel Speed Insights (performance monitoring)
-
 ## Google Analytics Setup
 
 ### Create GA4 Property
@@ -96,7 +91,7 @@ The code is automatically installed via the Analytics component.
 
 Analytics are meant to be gated behind GDPR cookie consent, but that is not implemented yet. See [Consent System](../../02-features/16-consent-system.md).
 
-> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4, GTM, Vercel Analytics and Speed Insights whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
+> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4 and GTM whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
 
 ### Analytics Component
 
@@ -108,8 +103,6 @@ Analytics are meant to be gated behind GDPR cookie consent, but that is not impl
 import Script from "next/script";
 
 import { analyticsConfig, appConfig } from "@/lib/config";
-import { Analytics as VercelAnalytics } from "@vercel/analytics/react";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export function Analytics() {
   // Note: no consent check yet (known issue)
@@ -120,8 +113,6 @@ export function Analytics() {
       <Script id="ga-gtag-loader" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtag/js?id=${analyticsConfig.gaId}`} />
       <Script id="ga-gtag-config" strategy="afterInteractive">{`...gtag config...`}</Script>
       <Script id="gtm-loader" strategy="afterInteractive">{`...GTM loader...`}</Script>
-      <VercelAnalytics />
-      <SpeedInsights />
     </>
   );
 }
@@ -317,7 +308,7 @@ The consent setup is meant to comply with the EU ePrivacy Directive and GDPR, bu
 1. **Consent-first (not implemented yet)**: analytics scripts should not load until the user clicks Accept
 2. **Cookie banner**: `components/consent/CookieBanner.tsx` — fixed bottom bar with equal-prominence Accept/Decline buttons
 3. **Persistent preference**: consent stored in `localStorage` (`cookie-consent: 'accepted' | 'declined'`)
-4. **Revocable**: "Cookie Settings" link in the footer resets consent so the banner reappears
+4. **Revocable**: "Cookie Settings" link in the footer shows the banner again
 5. **Privacy policy**: `/privacy` page covers data controller, cookie table, legal basis, retention, GDPR rights
 
 **See:** [Privacy & Compliance Guide](../07-privacy-compliance.md)
@@ -329,7 +320,7 @@ The consent setup is meant to comply with the EU ePrivacy Directive and GDPR, bu
 type ConsentState = "accepted" | "declined" | null; // null = no decision yet
 
 // From useConsent() hook
-const { consent, accept, decline, reset } = useConsent();
+const { consent, isAsking, accept, decline, openSettings } = useConsent();
 ```
 
 ### Anonymize IP Addresses
