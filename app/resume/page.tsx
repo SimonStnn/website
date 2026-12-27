@@ -111,7 +111,7 @@ function TimelineEntry({
     <div className="relative flex gap-3 not-last:pb-3 print:break-inside-avoid">
       <EntryDot />
       <div className="min-w-0 flex-1">
-        <div className="flex items-baseline justify-between gap-2">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 sm:flex-nowrap print:flex-nowrap">
           {typeof title === "string" ? <span className="text-sm font-bold">{title}</span> : title}
           {typeof meta === "string" ? (
             <span className="text-muted-foreground text-xs whitespace-nowrap">{meta}</span>
@@ -204,7 +204,7 @@ export default async function CVPage() {
   return (
     <div>
       {/* Action bar */}
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4 print:hidden">
+      <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2 px-6 py-4 print:hidden">
         <Button variant="ghost" asChild>
           <Link href="/">
             <ArrowLeft />
@@ -215,12 +215,12 @@ export default async function CVPage() {
       </div>
 
       {/* Sidebar background repeated on every print page */}
-      <div className="print:bg-primary -z-10 hidden [print-color-adjust:exact] print:fixed print:inset-y-0 print:left-0 print:block print:w-[33%]" />
+      <div className="print:bg-primary-strong -z-10 hidden [print-color-adjust:exact] print:fixed print:inset-y-0 print:left-0 print:block print:w-[33%]" />
 
-      {/* CV Layout */}
-      <div className="cv-layout mx-auto flex max-w-5xl shadow-lg print:max-w-none print:shadow-none">
+      {/* CV Layout: one column on phones, the two columns of the A4 page from `md` and in print */}
+      <div className="cv-layout mx-auto flex max-w-5xl flex-col shadow-lg md:flex-row print:max-w-none print:flex-row print:shadow-none">
         {/* Left Sidebar */}
-        <aside className="cv-sidebar bg-primary text-primary-foreground print:bg-primary flex w-[33%] flex-col gap-4 p-6 [--ring:var(--ring-on-primary)] [print-color-adjust:exact] print:text-white">
+        <aside className="cv-sidebar bg-primary-strong text-primary-foreground print:bg-primary-strong flex w-full flex-col gap-4 p-6 [--ring:var(--ring-on-primary)] [print-color-adjust:exact] md:w-[33%] print:w-[33%] print:text-white">
           {/* Profile */}
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="relative size-36">
@@ -377,7 +377,7 @@ export default async function CVPage() {
         </aside>
 
         {/* Right Main Content (the root layout already provides <main>) */}
-        <div className="dark:bg-card flex w-[67%] flex-col gap-7 bg-white p-8 pb-16 print:bg-white print:text-black">
+        <div className="dark:bg-card flex w-full flex-col gap-7 bg-white p-6 pb-16 md:w-[67%] md:p-8 md:pb-16 print:w-[67%] print:bg-white print:p-8 print:pb-16 print:text-black">
           {/* Experience */}
           <section className="print:break-inside-avoid">
             <RightSectionHeader icon={Briefcase} title="Experience" />

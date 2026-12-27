@@ -44,6 +44,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -66,6 +67,9 @@
   --popover-foreground: var(--foreground);
   --primary: #1f5a42;
   --primary-foreground: #f6f1e6;
+  /* Green surface with small text on it, such as the resume sidebar: the same in both themes,
+     because the dark --primary is too light for that. */
+  --primary-strong: #1f5a42;
   --secondary: #e6dcc6;
   --secondary-foreground: #14211b;
   --muted: #ebe3d1;
@@ -169,8 +173,19 @@
     outline: 2px solid var(--ring);
     outline-offset: 2px;
   }
+  /* Keep anchors and the focused element clear of the sticky header (61px) and, while it is
+     open, the cookie banner (CookieBanner.tsx sets its height). */
+  html {
+    scroll-padding-top: 4.25rem;
+    scroll-padding-bottom: calc(var(--cookie-banner-height, 0px) + 0.5rem);
+  }
   body {
     @apply bg-background text-foreground;
+  }
+  @media screen {
+    body {
+      padding-bottom: var(--cookie-banner-height, 0px);
+    }
   }
   /* Classic display serif for headings; Domine stays for running text. */
   h1,

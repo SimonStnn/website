@@ -317,6 +317,8 @@ export function ThemeToggle() {
 | `--ring-on-primary` | Focus ring on green surfaces: set `[--ring:var(--ring-on-primary)]` on the surface       |
 | `--ring-page`       | Default value of `--ring`, to go back to it inside a green surface (navigation dropdown) |
 
+`--primary-strong` is the green for surfaces with small text on them (the resume sidebar). It is the same in both themes: the dark `--primary` is too light for small ivory text.
+
 Plain links get a 2px `--ring` outline from `:focus-visible` in `app/globals.css`.
 
 ### Color Format: HSL

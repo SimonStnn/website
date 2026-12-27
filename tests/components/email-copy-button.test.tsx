@@ -47,7 +47,9 @@ jest.mock("@/components/ui/tooltip", () => ({
 }));
 
 jest.mock("lucide-react", () => ({
+  Check: () => <svg data-testid="check-icon" />,
   Copy: () => <svg data-testid="copy-icon" />,
+  X: () => <svg data-testid="failed-icon" />,
 }));
 
 describe("EmailCopyButton", () => {
@@ -86,7 +88,7 @@ describe("EmailCopyButton", () => {
     fireEvent.click(button);
 
     expect(navigator.clipboard.writeText).toHaveBeenCalledWith(siteConfig.author.email);
-    await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Email Copied!"));
   });
 
   it("shows an error message and no success when the clipboard write fails", async () => {
@@ -96,7 +98,8 @@ describe("EmailCopyButton", () => {
     fireEvent.click(screen.getByRole("button"));
 
     await waitFor(() => {
-      expect(screen.getByText("Copy failed")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Copy failed");
+      expect(screen.getByTestId("failed-icon")).toBeInTheDocument();
     });
     expect(screen.queryByText("Email Copied!")).not.toBeInTheDocument();
   });
@@ -108,7 +111,7 @@ describe("EmailCopyButton", () => {
     const { unmount } = render(<EmailCopyButton />);
 
     fireEvent.click(screen.getByRole("button"));
-    await waitFor(() => expect(screen.getByText("Email Copied!")).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Email Copied!"));
 
     // waitFor schedules and clears its own timers, so look up the component's 2 s reset timer.
     const resetCall = setSpy.mock.calls.findIndex(([, delay]) => delay === 2000);
@@ -128,7 +131,7 @@ describe("EmailCopyButton", () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      expect(screen.getByText("Email Copied!")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Email Copied!");
     });
   });
 
@@ -140,7 +143,7 @@ describe("EmailCopyButton", () => {
     fireEvent.click(button);
 
     await waitFor(() => {
-      expect(screen.getByText("Email Copied!")).toBeInTheDocument();
+      expect(screen.getByRole("status")).toHaveTextContent("Email Copied!");
     });
 
     act(() => {

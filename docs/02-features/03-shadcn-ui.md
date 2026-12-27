@@ -402,6 +402,8 @@ import {
 
 ### Dialog Pattern
 
+`DialogContent` never gets taller than the screen: longer content scrolls inside the dialog.
+
 ```typescript
 import {
   Dialog,

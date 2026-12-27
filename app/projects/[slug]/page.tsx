@@ -9,6 +9,7 @@ import { AutoplayVideo } from "@/components/autoplay-video";
 import {
   Carousel,
   CarouselContent,
+  CarouselCounter,
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
@@ -172,7 +173,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <>
-      <section className="scroll-mt-16 px-4 py-16 md:px-6">
+      <section className="px-4 py-16 md:px-6">
         <div className="container mx-auto max-w-4xl">
           <ProjectStructuredData
             title={project.title}
@@ -204,8 +205,12 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
                   );
                 })}
               </CarouselContent>
-              <CarouselPrevious className="left-2" />
-              <CarouselNext className="right-2" />
+              {/* Below the media: on top of it, they cover the play button of a video on phones. */}
+              <div className="mt-3 flex items-center justify-center gap-4 pb-1">
+                <CarouselPrevious className="static size-11 translate-y-0" />
+                <CarouselCounter />
+                <CarouselNext className="static size-11 translate-y-0" />
+              </div>
             </Carousel>
           )}
           {singleMedia && (

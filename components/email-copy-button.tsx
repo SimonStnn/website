@@ -3,18 +3,24 @@
 import React from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Copy } from "lucide-react";
+import { Check, Copy, X } from "lucide-react";
 import { siteConfig } from "@/lib/config";
 
 interface EmailCopyButtonProps {
   className?: string;
 }
 
-const DEFAULT_TOOLTIP = "Copy Email";
+const MESSAGES = {
+  idle: "Copy Email",
+  copied: "Email Copied!",
+  failed: "Copy failed. Please copy the address by hand.",
+};
+const ICONS = { idle: Copy, copied: Check, failed: X };
 const RESET_DELAY_MS = 2000;
 
 export function EmailCopyButton({ className }: EmailCopyButtonProps) {
-  const [tooltipContent, setTooltipContent] = React.useState(DEFAULT_TOOLTIP);
+  const [status, setStatus] = React.useState<keyof typeof MESSAGES>("idle");
+  const [hovered, setHovered] = React.useState(false);
   const resetTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   React.useEffect(() => {
@@ -23,11 +29,11 @@ export function EmailCopyButton({ className }: EmailCopyButtonProps) {
     };
   }, []);
 
-  const showTemporaryTooltip = (message: string) => {
-    setTooltipContent(message);
+  const showResult = (result: "copied" | "failed") => {
+    setStatus(result);
     if (resetTimeoutRef.current) clearTimeout(resetTimeoutRef.current);
     resetTimeoutRef.current = setTimeout(() => {
-      setTooltipContent(DEFAULT_TOOLTIP);
+      setStatus("idle");
       resetTimeoutRef.current = null;
     }, RESET_DELAY_MS);
   };
@@ -35,14 +41,17 @@ export function EmailCopyButton({ className }: EmailCopyButtonProps) {
   const handleCopyEmail = async () => {
     try {
       await navigator.clipboard.writeText(siteConfig.author.email);
-      showTemporaryTooltip("Email Copied!");
+      showResult("copied");
     } catch {
-      showTemporaryTooltip("Copy failed");
+      showResult("failed");
     }
   };
 
+  const Icon = ICONS[status];
+
   return (
-    <Tooltip>
+    // Radix closes a tooltip on click: keep it open while there is a result to show.
+    <Tooltip open={hovered || status !== "idle"} onOpenChange={setHovered}>
       <TooltipTrigger asChild>
         <Button
           size="icon"
@@ -51,11 +60,15 @@ export function EmailCopyButton({ className }: EmailCopyButtonProps) {
           aria-label="Copy email address"
           className={className}
         >
-          <Copy className="size-4" aria-hidden="true" />
+          <Icon className="size-4" aria-hidden="true" />
         </Button>
       </TooltipTrigger>
-      <TooltipContent>
-        <p aria-live="polite">{tooltipContent}</p>
+      {/* Always in the page, so screen readers announce the result. */}
+      <span role="status" className="sr-only">
+        {status !== "idle" && MESSAGES[status]}
+      </span>
+      <TooltipContent onEscapeKeyDown={() => setStatus("idle")}>
+        <p>{MESSAGES[status]}</p>
       </TooltipContent>
     </Tooltip>
   );

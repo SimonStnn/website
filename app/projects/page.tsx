@@ -16,7 +16,7 @@ export default async function ProjectsPage() {
   const nonFeaturedProjects = projects.filter((project) => !isFeaturedProject(project));
 
   return (
-    <section className="scroll-mt-16 px-4 py-16 md:px-6">
+    <section className="px-4 py-16 md:px-6">
       <div className="mx-auto max-w-6xl">
         <h1 className="mb-8 text-center text-3xl font-bold">All Projects</h1>
         <p className="text-muted-foreground mx-auto mb-12 max-w-2xl text-center text-lg">

@@ -7,6 +7,12 @@
 }
 
 @media print {
+  /* White paper below the last entry. Only on body, which then colors the whole page: a
+     background on html too would make body cover the green sidebar strip (z-index -10). */
+  body {
+    background: #fff !important;
+  }
+
   /* Global selectors — cannot target these from individual elements */
   header,
   footer {

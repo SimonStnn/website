@@ -19,6 +19,8 @@ jest.mock("next/link", () => ({
 
 // Mock lucide icons
 jest.mock("lucide-react", () => ({
+  ArrowDown: () => <div data-testid="arrow-down" />,
+  ArrowUp: () => <div data-testid="arrow-up" />,
   ArrowUpDown: () => <div data-testid="arrow-up-down" />,
   ChevronDown: () => <div data-testid="chevron-down" />,
   ExternalLink: () => <div data-testid="external-link" />,
@@ -117,19 +119,31 @@ jest.mock("@tanstack/react-table", () => ({
             id: "name",
             isPlaceholder: false,
             getContext: () => ({}),
-            column: { columnDef: { header: "Skill" } },
+            column: {
+              columnDef: { header: "Skill" },
+              getCanSort: (): boolean => true,
+              getIsSorted: (): boolean => false,
+            },
           },
           {
             id: "projects",
             isPlaceholder: false,
             getContext: () => ({}),
-            column: { columnDef: { header: "Projects" } },
+            column: {
+              columnDef: { header: "Projects" },
+              getCanSort: (): boolean => true,
+              getIsSorted: (): boolean => false,
+            },
           },
           {
             id: "actions",
             isPlaceholder: false,
             getContext: () => ({}),
-            column: { columnDef: { header: null } },
+            column: {
+              columnDef: { header: null },
+              getCanSort: (): boolean => false,
+              getIsSorted: (): boolean => false,
+            },
           },
         ],
       },
