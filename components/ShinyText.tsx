@@ -1,6 +1,12 @@
 "use client";
 import React, { useState, useCallback, useEffect, useLayoutEffect, useRef } from "react";
-import { motion, useMotionValue, useAnimationFrame, useTransform } from "motion/react";
+import {
+  motion,
+  useAnimationFrame,
+  useMotionValue,
+  useReducedMotion,
+  useTransform,
+} from "motion/react";
 import { useTheme } from "next-themes";
 
 interface ShinyTextProps {
@@ -38,7 +44,9 @@ const ShinyText: React.FC<ShinyTextProps> = ({
   const [isPaused, setIsPaused] = useState(false);
   const [resolvedColor, setResolvedColor] = useState(color);
   const [resolvedShineColor, setResolvedShineColor] = useState(shineColor);
-  const { theme } = useTheme();
+  // resolvedTheme, not theme: with "system" the latter stays the same when the OS switches.
+  const { resolvedTheme } = useTheme();
+  const isStatic = useReducedMotion() || disabled;
   const progress = useMotionValue(0);
   const elapsedRef = useRef(0);
   const lastTimeRef = useRef<number | null>(null);
@@ -128,13 +136,13 @@ const ShinyText: React.FC<ShinyTextProps> = ({
         setResolvedShineColor(resolveColor(shineColor));
       }
     }, 0);
-  }, [color, shineColor, brightnessIncrease, theme]);
+  }, [color, shineColor, brightnessIncrease, resolvedTheme]);
 
   const animationDuration = speed * 1000;
   const delayDuration = delay * 1000;
 
   useAnimationFrame((time) => {
-    if (disabled || isPaused) {
+    if (isStatic || isPaused) {
       lastTimeRef.current = null;
       return;
     }

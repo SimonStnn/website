@@ -10,21 +10,19 @@ import {
   CardTitle,
   interactiveCard,
 } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn, getPrimaryImage } from "@/lib/utils";
 import { Project } from "@/lib/projects";
 import BadgeOverflow from "@/components/badge-overflow";
-import { isVideoFile } from "@/lib/utils";
 
 interface ProjectCardProps {
   project: Project;
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
-  // Get first image that isn't a video
-  const heroimg = project.images.filter((p) => !isVideoFile(p.src))[0];
+  const heroimg = project.cover ?? getPrimaryImage(project.images);
 
   return (
-    <Card className={cn("group overflow-hidden pt-0", interactiveCard)}>
+    <Card className={cn("group relative overflow-hidden pt-0", interactiveCard)}>
       <CardHeader
         className={cn(
           "from-accent via-muted to-primary bg-gradient-to-br",
@@ -33,7 +31,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           "transition-all group-hover:p-0"
         )}
       >
-        {project.images && project.images.length > 0 && heroimg ? (
+        {heroimg ? (
           <Image
             src={heroimg.src}
             alt={heroimg.alt}
@@ -48,7 +46,15 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         )}
       </CardHeader>
       <CardContent className="grow">
-        <CardTitle className="mb-1 text-lg">{project.title}</CardTitle>
+        <CardTitle className="mb-1 text-lg">
+          {/* Stretched link: the ::after covers the whole card, so a click anywhere opens the project. */}
+          <Link
+            href={`/projects/${project.slug}`}
+            className="focus-visible:after:ring-primary outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
+          >
+            {project.title}
+          </Link>
+        </CardTitle>
         <CardDescription title={project.shortDescription}>
           {project.shortDescription}
         </CardDescription>
@@ -57,8 +63,11 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         <BadgeOverflow technologies={project.technologies} />
       </CardContent>
       <CardFooter>
-        <Button variant="secondary" size="sm" className="w-full" asChild>
-          <Link href={`/projects/${project.slug}`}>View Details</Link>
+        {/* Same target as the title link, which keyboard and screen reader users already get. */}
+        <Button variant="secondary" size="sm" className="z-10 w-full" asChild>
+          <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true">
+            View Details
+          </Link>
         </Button>
       </CardFooter>
     </Card>

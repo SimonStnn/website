@@ -44,10 +44,10 @@ export function ThemeToggle() {
           variant="ghost"
           size="default"
           aria-label="Toggle theme"
-          className="text-primary-foreground/80 hover:text-primary-foreground"
+          className="text-primary-foreground/90 hover:text-primary-foreground"
         >
           {getThemeIcon(theme ?? "system", "size-5")}
-          <span>Change theme</span>
+          <span className="max-[380px]:hidden">Change theme</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">

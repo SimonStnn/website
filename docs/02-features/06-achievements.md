@@ -181,7 +181,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
                     href={achievement.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-primary h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
+                    className="text-muted-foreground hover:text-link h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <ExternalLink className="size-4" />
@@ -206,7 +206,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
               <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
                 {achievement.title}
               </CardTitle>
-              <CardDescription className="text-primary line-clamp-1 font-medium">
+              <CardDescription className="text-link line-clamp-1 font-medium">
                 {achievement.issuer}
               </CardDescription>
             </div>
@@ -268,8 +268,8 @@ className = "line-clamp-1 text-lg leading-tight text-pretty";
 // - text-pretty: Better line breaking
 
 // Issuer
-className = "text-primary line-clamp-1 font-medium";
-// - text-primary: Use primary color
+className = "text-link line-clamp-1 font-medium";
+// - text-link: Use link color
 ```
 
 ## Dialog Integration
@@ -298,7 +298,7 @@ className = "text-primary line-clamp-1 font-medium";
               {achievement.date}
             </span>
           </div>
-          <div className="text-primary text-left font-medium">{achievement.issuer}</div>
+          <div className="text-link text-left font-medium">{achievement.issuer}</div>
         </DialogHeader>
         {achievement.description && (
           <DialogDescription className="text-left text-base">

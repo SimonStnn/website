@@ -32,6 +32,7 @@
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
+  --color-link: var(--link);
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
@@ -72,10 +73,16 @@
   /* Gold is too light for text on ivory: use it for lines, glints and fills only. */
   --accent: #b8913a;
   --accent-foreground: #14211b;
+  /* Text links and icons: the same green as --primary here, a lighter one in the dark theme. */
+  --link: #1f5a42;
   --destructive: #b3261e;
   --border: #ddd2ba;
   --input: var(--primary);
-  --ring: #b8913a;
+  /* Focus ring: a darker gold than --accent, at least 3:1 on every ivory surface. The green
+     header, footer and resume sidebar set --ring to --ring-on-primary. */
+  --ring-page: #8a6a1f;
+  --ring-on-primary: #e8cf8a;
+  --ring: var(--ring-page);
   --chart-1: #1f5a42;
   --chart-2: #b8913a;
   --chart-3: #4f8a6e;
@@ -88,7 +95,7 @@
   --sidebar-accent: #e6dcc6;
   --sidebar-accent-foreground: #14211b;
   --sidebar-border: #ddd2ba;
-  --sidebar-ring: #b8913a;
+  --sidebar-ring: var(--ring);
   /* Satin grain overlay: dark grain on ivory. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.13 0 0 0 0 0.1 0 0 0 0.07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   /* Primary button (same look as the CTA in the GitHub banner). The end color
@@ -118,10 +125,12 @@
   --muted-foreground: #a7b3a8;
   --accent: #d4b25f;
   --accent-foreground: #0b1612;
+  /* --primary is a surface color here: as text it stays below 4.5:1 on cards. */
+  --link: #5fb88f;
   --destructive: #e5484d;
   --border: #213a2f;
   --input: #2a4a3c;
-  --ring: #d4b25f;
+  --ring-page: #d4b25f;
   --chart-1: #3d8f6a;
   --chart-2: #d4b25f;
   --chart-3: #7fbf9f;
@@ -134,7 +143,6 @@
   --sidebar-accent: #d4b25f;
   --sidebar-accent-foreground: #0b1612;
   --sidebar-border: #213a2f;
-  --sidebar-ring: #d4b25f;
   /* Satin grain overlay: light grain on deep green, like a matte satin finish. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   --hero-name: #5fb88f;
@@ -154,7 +162,12 @@
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
+  }
+  /* One focus style for plain links and other elements without their own ring. */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
   body {
     @apply bg-background text-foreground;
@@ -274,6 +287,18 @@ body::before {
     filter: brightness(0.97);
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.1);
   }
+}
+
+/* Dark theme only: a soft shade between the Beams and the hero text, so the text stays readable
+   (WCAG AA) while a bright beam passes behind it. The beams keep their full light around it. */
+.dark .hero-scrim::before {
+  content: "";
+  position: absolute;
+  inset: -1.5rem;
+  z-index: -15;
+  pointer-events: none;
+  background: rgb(11 22 18 / 0.7);
+  filter: blur(1.5rem);
 }
 
 /* Thin gold rule under section headings: a fine accent, not a fill. */

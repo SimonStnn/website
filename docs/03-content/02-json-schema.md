@@ -59,6 +59,7 @@ Start from `content/projects/project.md.template`.
 | `shortDescription` | string           | no       | `""`        | Card text, meta description, Open Graph description.            |
 | `technologies`     | string[]         | no       | `[]`        | Badges, skills table, related projects.                         |
 | `images`           | `{ src, alt }[]` | no       | `[]`        | Carousel (images and videos), card image, social/JSON-LD image. |
+| `cover`            | `{ src, alt }`   | no       | `undefined` | 16:9 card image; default is the first non-video image.          |
 | `demoUrl`          | string           | no       | `undefined` | "Live Demo" button.                                             |
 | `githubUrl`        | string           | no       | `undefined` | "View Code" button.                                             |
 | `order`            | number           | no       | `undefined` | Sort position; 1–6 = featured.                                  |

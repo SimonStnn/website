@@ -23,7 +23,7 @@ images:
     alt: "Pop-history graph displaying user's balloon popping activity over time"
 demoUrl: "https://chromewebstore.google.com/detail/pop-a-loon/pahcoancbdjmffpmfbnjablnabomdocp"
 githubUrl: "https://github.com/SimonStnn/pop-a-loon"
-order: 2
+order: 1
 activeUsers: 300
 ---
 

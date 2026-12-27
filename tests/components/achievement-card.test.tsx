@@ -92,7 +92,7 @@ describe("AchievementBadge", () => {
   it("applies correct color classes for certification", () => {
     render(<AchievementBadge achievement={mockAchievement} />);
     const badge = screen.getByText("certification");
-    expect(badge).toHaveClass("bg-primary/15", "text-primary");
+    expect(badge).toHaveClass("bg-primary/15", "text-link");
   });
 
   it("renders award icon for award type", () => {

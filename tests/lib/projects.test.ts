@@ -89,6 +89,19 @@ describe("getProjects", () => {
     expect(project.contentHtml).toContain("300+ active users");
   });
 
+  it("reads the cover and ignores an incomplete one", async () => {
+    const cover = { src: "/cover.webp", alt: "Cover" };
+    mockReaddir(["a.md", "b.md", "c.md"]);
+    mockedFs.readFileSync
+      .mockReturnValueOnce(mkMd({ title: "A", cover }))
+      .mockReturnValueOnce(mkMd({ title: "B", cover: { src: "/cover.webp" } }))
+      .mockReturnValueOnce(mkMd({ title: "C" }));
+
+    const projects = await getProjects();
+
+    expect(projects.map((p) => p.cover)).toEqual([cover, undefined, undefined]);
+  });
+
   it("sorts projects by order, then alphabetically", async () => {
     mockReaddir(["b.md", "a.md", "c.md"]);
     mockedFs.readFileSync

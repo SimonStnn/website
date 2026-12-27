@@ -13,6 +13,9 @@ technologies:
     "Keycloak",
     "Docker",
   ]
+cover:
+  src: /images/projects/bemed/cover.webp
+  alt: "Beyond Plastic Med logo"
 images:
   - src: /images/projects/bemed/logo-bemed.webp
     alt: "BEMED project logo - Zero Waste Montenegro environmental management platform"

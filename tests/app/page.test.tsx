@@ -28,7 +28,7 @@ jest.mock("@/components/ShinyText", () => ({
 }));
 jest.mock("@/components/timeline", () => ({
   __esModule: true,
-  default: () => <div data-testid="timeline" />,
+  Timeline: () => <div data-testid="timeline" />,
 }));
 
 // Child components have their own tests; here we only count what the page renders.
@@ -99,6 +99,13 @@ describe("Home Page", () => {
     ]) {
       expect(screen.getByRole("heading", { level: 2, name })).toBeInTheDocument();
     }
+  });
+
+  it("shows the projects before the work experience", async () => {
+    render(await Home());
+
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.slice(0, 2)).toEqual(["Featured Projects", "Experience"]);
   });
 
   it("renders one card per featured project and a link to all projects", async () => {

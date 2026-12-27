@@ -49,7 +49,6 @@ export default function BadgeOverflow({ technologies, className }: BadgeOverflow
       setHiddenTechs(hidden);
 
       if (hidden.length > 0) {
-        countRef.current.textContent = `+${hidden.length} more`;
         countRef.current.style.display = "inline";
       }
     };
@@ -72,22 +71,27 @@ export default function BadgeOverflow({ technologies, className }: BadgeOverflow
         </Badge>
       ))}
 
-      {/* "+x more" badge with tooltip */}
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <li
-            className="text-muted-foreground cursor-help text-xs text-nowrap"
-            style={{ display: "none" }}
-            ref={countRef}
-            role="tooltip"
-            aria-label="Additional technologies"
-            data-count
-          />
-        </TooltipTrigger>
-        <TooltipContent>
-          <span>{hiddenTechs.length > 0 ? hiddenTechs.join(", ") : "Additional technologies"}</span>
-        </TooltipContent>
-      </Tooltip>
+      {/* "+x more" with a tooltip; screen readers get the hidden names as text. */}
+      <li
+        className="text-muted-foreground relative z-10 text-xs text-nowrap"
+        style={{ display: "none" }}
+        ref={countRef}
+        data-count
+      >
+        {hiddenTechs.length > 0 && (
+          <>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <span className="cursor-help">{`+${hiddenTechs.length} more`}</span>
+              </TooltipTrigger>
+              <TooltipContent>
+                <span>{hiddenTechs.join(", ")}</span>
+              </TooltipContent>
+            </Tooltip>
+            <span className="sr-only">: {hiddenTechs.join(", ")}</span>
+          </>
+        )}
+      </li>
     </ul>
   );
 }

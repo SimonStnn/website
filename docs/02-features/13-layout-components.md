@@ -101,7 +101,7 @@ interface FooterProps {
 export function Footer({ className }: FooterProps) {
   return (
     <footer
-      className={cn("bg-primary/70 dark:bg-primary/30 text-primary-foreground w-full", className)}
+      className={cn("bg-primary dark:bg-primary/30 text-primary-foreground w-full", className)}
     >
       <Separator className="from-accent via-muted to-primary bg-gradient-to-r" />
       <div className="container mx-auto grid max-w-6xl grid-cols-1 gap-8 px-8 py-12 md:grid-cols-5">
@@ -110,19 +110,19 @@ export function Footer({ className }: FooterProps) {
           <Link href="/" className="text-xl font-bold">
             {siteConfig.name}
           </Link>
-          <p className="text-primary-foreground/80">
+          <p className="text-primary-foreground/90">
             Software Engineering & AI student building scalable software solutions.
           </p>
-          <p className="text-primary-foreground/70 text-sm">
+          <p className="text-primary-foreground/90 text-sm">
             Currently studying at Ghent University, with a focus on AI applications and modern
             software development practices.
           </p>
         </div>
 
-        {/* Quick Links */}
-        <div className="hidden md:block">
-          <h3 className="mb-3 font-semibold">Navigate</h3>
-          <ul className="space-y-0 text-sm">
+        {/* Quick links; on phones only the legal links stay visible */}
+        <div className="order-last md:order-none">
+          <h3 className="mb-3 hidden font-semibold md:block">Navigate</h3>
+          <ul className="hidden space-y-0 text-sm md:block">
             <li>
               <Button variant="link" asChild>
                 <Link
@@ -296,19 +296,16 @@ Three-color gradient (accent → muted → primary) provides visual interest.
 
 ### Navigation Links Section
 
-**Desktop Only** (hidden on mobile):
+The section links are hidden on phones, where the header menu has them. The legal links (Privacy, Cookie
+Settings, Sitemap) are always visible, because the footer is the only place that has them.
 
-```typescript:37:37:components/layout/footer.tsx
-        <div className="hidden md:block">
-```
-
-Provides quick links to main sections:
+Quick links to main sections (desktop only):
 
 - About
-- Experience
 - Projects
+- Experience
 - Achievements
-- Sitemap
+- Documentation
 
 ### Connect Section
 
@@ -391,7 +388,7 @@ className = "bg-primary/95 text-primary-foreground";
 className = "supports-[backdrop-filter]:bg-primary/70 backdrop-blur";
 
 // Footer
-className = "bg-primary/70 dark:bg-primary/30";
+className = "bg-primary dark:bg-primary/30";
 ```
 
 **Benefits:**

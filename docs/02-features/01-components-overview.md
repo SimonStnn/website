@@ -72,6 +72,7 @@ components/
 ├── badge-overflow.tsx       # Dynamic badge overflow
 ├── copyright.tsx            # Copyright notice
 ├── email-copy-button.tsx    # Email copy utility
+├── experience-tabs.tsx      # Work and education tabs
 ├── project-card.tsx         # Project card display
 ├── related-projects.tsx     # Related project suggestions
 ├── skills-data-table.tsx    # Interactive skills table
@@ -102,7 +103,7 @@ graph TB
     Pages --> ProjectCard[ProjectCard]
     Pages --> AchievementCard[AchievementCard]
     Pages --> SkillsTable[SkillsDataTable]
-    Pages --> Timeline[Timeline]
+    Pages --> ExperienceTabs[ExperienceTabs]
     Pages --> RelatedProjects[RelatedProjects]
 
     ProjectCard --> BadgeOverflow[BadgeOverflow]
@@ -121,6 +122,8 @@ graph TB
     BadgeOverflow --> Tooltip[UI: Tooltip]
     BadgeOverflow --> Badge
 
+    ExperienceTabs --> Timeline[Timeline]
+    ExperienceTabs --> Tabs[UI: Tabs]
     Timeline --> Button
 
     ThemeToggle --> DropdownMenu
@@ -161,6 +164,7 @@ Custom components are built specifically for this portfolio and handle domain-sp
 | `skills-data-table.tsx` | Interactive skills table      | Client        | Sorting, filtering, pagination     |
 | `badge-overflow.tsx`    | Dynamic technology badges     | Client        | Responsive overflow detection      |
 | `related-projects.tsx`  | Suggest related projects      | Server        | Algorithm-based matching           |
+| `experience-tabs.tsx`   | Work and education tabs       | Client        | Closed tab stays searchable        |
 | `timeline.tsx`          | Experience timeline           | Client        | Smart date formatting              |
 | `theme-toggle.tsx`      | Dark mode switcher            | Client        | Theme persistence                  |
 | `social-link.tsx`       | Social media links            | Server        | Icon flexibility                   |

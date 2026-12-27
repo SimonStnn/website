@@ -7,11 +7,9 @@ import { Button } from "@/components/ui/button";
 import ResumeDownloadButton from "@/components/cv/resume-download-button";
 import { ContactButton } from "@/components/contact-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
 import ProjectCard from "@/components/project-card";
 import AchievementCard from "@/components/achievement-card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Timeline from "@/components/timeline";
+import { ExperienceTabs } from "@/components/experience-tabs";
 import { cn } from "@/lib/utils";
 import SocialLink from "@/components/social-link";
 import { ArrowRight, Mail, MapPin } from "lucide-react";
@@ -49,7 +47,7 @@ export default async function Home() {
         scale={0.2}
         rotation={26}
       />
-      <div className="container mx-auto flex flex-col justify-center gap-4 px-6 py-10 md:flex-row md:items-center md:gap-12 lg:w-4/5">
+      <div className="container mx-auto flex flex-col justify-center gap-4 px-6 py-4 md:flex-row md:items-center md:gap-12 md:py-10 lg:w-4/5">
         <aside className="">
           <div
             className={cn(
@@ -75,7 +73,10 @@ export default async function Home() {
             />
           </div>
         </aside>
-        <section id="home" className="hero-in flex flex-col space-y-4 py-24">
+        <section
+          id="home"
+          className="hero-in hero-scrim relative flex flex-col gap-4 pb-4 md:py-24"
+        >
           <h1 className="text-5xl font-bold md:text-7xl">
             Hi, I&apos;m{" "}
             <ShinyText
@@ -96,15 +97,16 @@ export default async function Home() {
             <b>Software Engineering & AI student</b> at Ghent University.
           </p>
           <Separator />
-          <p className="text-xl text-pretty md:text-xl">
+          <p className="text-base text-pretty md:text-xl">
             With over 5 years of hands-on experience, I craft scalable, maintainable software
             solutions that integrate AI, IoT, and automation to solve real-world problems—from
             LLM-powered workflow tools to thermal monitoring systems. Passionate about turning ideas
             into efficient code that performs under pressure.
           </p>
-          <div className="flex items-center gap-4">
+          {/* On phones below the buttons, so the cookie banner does not cover "View My Work" */}
+          <div className="order-last flex items-center gap-4 md:order-none">
             <span className="mr-auto flex items-center gap-2">
-              <MapPin className="text-primary -mr-1" />
+              <MapPin className="text-link -mr-1" />
               <span className="sr-only">Based in: &#x1f1e7;&#x1f1ea; {/* Belgian flag */}</span>
               Oostkamp, Belgium
               <Image
@@ -119,19 +121,19 @@ export default async function Home() {
               href={siteConfig.social.linkedin}
               ariaLabel="LinkedIn"
               icon={LinkedInIcon}
-              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
+              className="text-link hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
             <SocialLink
               href={siteConfig.social.github}
               ariaLabel="GitHub"
               icon={GitHubIcon}
-              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
+              className="text-link hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
             <SocialLink
               href={`mailto:${siteConfig.author.email}`}
               ariaLabel="Email"
               icon={Mail}
-              className="text-primary hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
+              className="text-link hover:text-accent hover:scale-110 motion-reduce:hover:scale-100"
             />
           </div>
           <div className="flex flex-wrap gap-4">
@@ -148,33 +150,6 @@ export default async function Home() {
           </div>
         </section>
       </div>
-
-      {/* Experience Section */}
-      <section id="experience" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
-        <div className="reveal mx-auto max-w-6xl">
-          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Experience</h2>
-          <Tabs defaultValue="work">
-            <TabsList className="w-full">
-              <TabsTrigger value="work">Work</TabsTrigger>
-              <TabsTrigger value="education">Education</TabsTrigger>
-            </TabsList>
-            <TabsContent value="work">
-              <Card className="p-0 shadow-md">
-                <CardContent className="grid gap-6 py-0">
-                  <Timeline smartDates items={workExperience} />
-                </CardContent>
-              </Card>
-            </TabsContent>
-            <TabsContent value="education">
-              <Card className="p-0 shadow-md">
-                <CardContent className="grid gap-6 py-0">
-                  <Timeline items={education} />
-                </CardContent>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </div>
-      </section>
 
       {/* Featured Projects Section */}
       <section id="projects" className="scroll-mt-16 px-4 py-16 md:px-6">
@@ -197,7 +172,13 @@ export default async function Home() {
         </div>
       </section>
 
-      <Separator />
+      {/* Experience Section */}
+      <section id="experience" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
+        <div className="reveal mx-auto max-w-6xl">
+          <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Experience</h2>
+          <ExperienceTabs work={workExperience} education={education} />
+        </div>
+      </section>
 
       {/* Skills Section */}
       <section id="skills" className="scroll-mt-16 px-4 py-16 md:px-6">

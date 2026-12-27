@@ -28,6 +28,8 @@ export interface Project {
   contentHtml: string;
   technologies: string[];
   images: ProjectImage[];
+  /** 16:9 image for the project card; without it the card shows the first non-video image */
+  cover?: ProjectImage;
   demoUrl?: string;
   githubUrl?: string;
   order?: number;
@@ -41,6 +43,13 @@ const projectsDirectory = path.join(process.cwd(), "content/projects");
 /** Replaces `{activeUsers}` with e.g. "300+", so the number is only written once per project */
 function fillActiveUsers(text: string, activeUsers?: number): string {
   return activeUsers === undefined ? text : text.replaceAll("{activeUsers}", `${activeUsers}+`);
+}
+
+/** Returns the frontmatter `cover` when it has both a source and an alt text */
+function parseCover(value: unknown): ProjectImage | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const { src, alt } = value as Record<string, unknown>;
+  return typeof src === "string" && typeof alt === "string" ? { src, alt } : undefined;
 }
 
 /** Converts a markdown string to an HTML string */
@@ -121,6 +130,7 @@ export const getProjects = cache(async function getProjects(): Promise<Project[]
               : "",
           technologies: Array.isArray(data.technologies) ? (data.technologies as string[]) : [],
           images: Array.isArray(data.images) ? (data.images as ProjectImage[]) : [],
+          cover: parseCover(data.cover),
           demoUrl: typeof data.demoUrl === "string" ? data.demoUrl : undefined,
           githubUrl: typeof data.githubUrl === "string" ? data.githubUrl : undefined,
           order: typeof data.order === "number" ? data.order : undefined,

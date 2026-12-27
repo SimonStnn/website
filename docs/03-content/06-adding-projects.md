@@ -104,6 +104,8 @@ are then sorted alphabetically.
 - Always write a meaningful `alt`: it is also shown as the caption under the image.
 - The first non-video item is used as the project's Open Graph / JSON-LD image
   (`getPrimaryImage()` in `lib/utils.ts`). Without one, `/images/og.jpg` is used.
+- Optional: add a `cover` (16:9, about 960 px wide) that shows the work itself at card size. Without
+  it the card shows the first non-video image.
 - External images need their host in `images.remotePatterns` in `next.config.ts`.
 
 ---

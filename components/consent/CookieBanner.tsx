@@ -11,8 +11,8 @@ export function CookieBanner() {
 
   return (
     <div className="border-border bg-background/95 fixed right-0 bottom-0 left-0 z-50 border-t backdrop-blur-sm print:hidden">
-      <div className="container mx-auto flex max-w-6xl flex-col gap-4 px-8 py-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-muted-foreground text-sm">
+      <div className="container mx-auto flex max-w-6xl flex-col gap-2 px-4 py-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:px-8 sm:py-4">
+        <p className="text-muted-foreground text-xs sm:text-sm">
           This site uses Google Analytics to understand visitor behaviour. No personal profiles are
           built.{" "}
           <Link href="/privacy" className="hover:text-foreground underline transition-colors">

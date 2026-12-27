@@ -39,7 +39,7 @@ Custom components are purpose-built for this portfolio website, handling domain-
 
 ### Implementation
 
-```typescript:1:65:components/project-card.tsx
+```typescript:1:75:components/project-card.tsx
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -50,22 +50,21 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  interactiveCard,
 } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { cn, getPrimaryImage } from "@/lib/utils";
 import { Project } from "@/lib/projects";
 import BadgeOverflow from "@/components/badge-overflow";
-import { isVideoFile } from "@/lib/utils";
 
 interface ProjectCardProps {
   project: Project;
 }
 
 export default function ProjectCard({ project }: ProjectCardProps) {
-  // Get first image that isn't a video
-  const heroimg = project.images.filter((p) => !isVideoFile(p.src))[0];
+  const heroimg = project.cover ?? getPrimaryImage(project.images);
 
   return (
-    <Card className="group overflow-hidden pt-0">
+    <Card className={cn("group relative overflow-hidden pt-0", interactiveCard)}>
       <CardHeader
         className={cn(
           "from-accent via-muted to-primary bg-gradient-to-br",
@@ -74,7 +73,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           "transition-all group-hover:p-0"
         )}
       >
-        {project.images && project.images.length > 0 && heroimg ? (
+        {heroimg ? (
           <Image
             src={heroimg.src}
             alt={heroimg.alt}
@@ -89,7 +88,15 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         )}
       </CardHeader>
       <CardContent className="grow">
-        <CardTitle className="mb-1 text-lg">{project.title}</CardTitle>
+        <CardTitle className="mb-1 text-lg">
+          {/* Stretched link: the ::after covers the whole card, so a click anywhere opens the project. */}
+          <Link
+            href={`/projects/${project.slug}`}
+            className="focus-visible:after:ring-primary outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
+          >
+            {project.title}
+          </Link>
+        </CardTitle>
         <CardDescription title={project.shortDescription}>
           {project.shortDescription}
         </CardDescription>
@@ -98,8 +105,11 @@ export default function ProjectCard({ project }: ProjectCardProps) {
         <BadgeOverflow technologies={project.technologies} />
       </CardContent>
       <CardFooter>
-        <Button variant="secondary" size="sm" className="w-full" asChild>
-          <Link href={`/projects/${project.slug}`}>View Details</Link>
+        {/* Same target as the title link, which keyboard and screen reader users already get. */}
+        <Button variant="secondary" size="sm" className="z-10 w-full" asChild>
+          <Link href={`/projects/${project.slug}`} tabIndex={-1} aria-hidden="true">
+            View Details
+          </Link>
         </Button>
       </CardFooter>
     </Card>
@@ -109,11 +119,13 @@ export default function ProjectCard({ project }: ProjectCardProps) {
 
 ### Key Design Decisions
 
-1. **Video Filtering**: Uses `isVideoFile()` utility to exclude videos from card hero images
+1. **Card Image**: Uses the `cover` from the frontmatter, or else the first non-video image
 2. **Gradient Background**: Three-color gradient (`accent → muted → primary`) for visual appeal
 3. **Hover Effects**: Padding and border radius transitions on group hover
 4. **Badge Integration**: Delegates technology display to `BadgeOverflow` component
 5. **Image Optimization**: Next.js `Image` component with explicit dimensions
+6. **Clickable Card**: The title link is stretched over the whole card (`after:inset-0`). "View Details" is a
+   visual duplicate, hidden from keyboard and screen reader users
 
 ### Usage Example
 
@@ -255,7 +267,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
                     href={achievement.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-muted-foreground hover:text-primary h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
+                    className="text-muted-foreground hover:text-link h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
                     onClick={(e) => e.stopPropagation()}
                   >
                     <ExternalLink className="size-4" />
@@ -280,7 +292,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
               <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
                 {achievement.title}
               </CardTitle>
-              <CardDescription className="text-primary line-clamp-1 font-medium">
+              <CardDescription className="text-link line-clamp-1 font-medium">
                 {achievement.issuer}
               </CardDescription>
             </div>
@@ -516,7 +528,6 @@ export function SkillsDataTable({ data }: DataTableProps) {
       setHiddenTechs(hidden);
 
       if (hidden.length > 0) {
-        countRef.current.textContent = `+${hidden.length} more`;
         countRef.current.style.display = "inline";
       }
     };
@@ -635,7 +646,7 @@ export function ThemeToggle() {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle theme"
-                className="text-primary-foreground/80 hover:text-primary-foreground"
+                className="text-primary-foreground/90 hover:text-primary-foreground"
               >
                 <Monitor className="h-5 w-5" />
                 <span className="sr-only">Toggle theme</span>
@@ -697,7 +708,7 @@ export default function SocialLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
-      className={cn("hover:text-primary transition-colors", className)}
+      className={cn("hover:text-link transition-colors", className)}
     >
       {/* If children are provided, render them directly */}
       {children || (

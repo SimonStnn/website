@@ -70,7 +70,7 @@ export default function SocialLink({
       target="_blank"
       rel="noopener noreferrer"
       aria-label={ariaLabel}
-      className={cn("hover:text-primary transition-colors", className)}
+      className={cn("hover:text-link transition-colors", className)}
     >
       {/* If children are provided, render them directly */}
       {children || (
@@ -194,7 +194,7 @@ The component checks props in this order:
 - `target="_blank"` - Opens in new tab
 - `rel="noopener noreferrer"` - Security best practice
 - `aria-label` - Screen reader description
-- `className="hover:text-primary transition-colors"` - Visual feedback
+- `className="hover:text-link transition-colors"` - Visual feedback
 
 ## EmailCopyButton Component
 

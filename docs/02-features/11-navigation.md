@@ -95,7 +95,7 @@ graph TB
 
 ```typescript:66:133:components/layout/header.tsx
       {/* Desktop Navigation */}
-      <NavigationMenu className="hidden md:flex md:w-full md:grow md:justify-end" viewport={false}>
+      <NavigationMenu className="hidden lg:flex lg:w-full lg:grow lg:justify-end" viewport={false}>
         <NavigationMenuList>
           {navigationItems.map((item) => (
             <NavigationMenuItem key={item.label}>
@@ -105,7 +105,7 @@ graph TB
                   <Button variant="link" asChild>
                     <Link
                       href={item.href}
-                      className="text-primary-foreground/80 hover:text-primary-foreground capitalize"
+                      className="text-primary-foreground/90 hover:text-primary-foreground capitalize"
                     >
                       {item.label}
                     </Link>
@@ -114,7 +114,7 @@ graph TB
               ) : (
                 // Dropdown menu
                 <>
-                  <NavigationMenuTrigger className="text-primary-foreground/80 hover:text-primary-foreground capitalize">
+                  <NavigationMenuTrigger className="text-primary-foreground/90 hover:text-primary-foreground capitalize">
                     {item.label}
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
@@ -180,7 +180,7 @@ const navigationItems: NavigationItem[] = [
 
 ```
 ┌──────────────────────────────────────────────────┐
-│ Logo    Home  About  Experience  [Projects▼]    │
+│ Logo    Home  About  [Projects▼]  Experience    │
 │                                    Skills  Theme │
 └──────────────────────────────────────────────────┘
                               │
@@ -197,14 +197,14 @@ const navigationItems: NavigationItem[] = [
 ### Responsive Classes
 
 ```typescript
-className = "hidden md:flex md:w-full md:grow md:justify-end";
+className = "hidden lg:flex lg:w-full lg:grow lg:justify-end";
 ```
 
 - `hidden`: Hidden on mobile
-- `md:flex`: Display as flex on medium+ screens
-- `md:w-full`: Full width
-- `md:grow`: Grow to fill space
-- `md:justify-end`: Align items to right
+- `lg:flex`: Display as flex on large+ screens (all links do not fit at 768px)
+- `lg:w-full`: Full width
+- `lg:grow`: Grow to fill space
+- `lg:justify-end`: Align items to right
 
 ## Mobile Navigation
 
@@ -218,7 +218,7 @@ className = "hidden md:flex md:w-full md:grow md:justify-end";
               variant="ghost"
               size="icon"
               aria-label="Toggle menu"
-              className="text-primary-foreground/80 hover:text-primary-foreground md:hidden"
+              className="text-primary-foreground/90 hover:text-primary-foreground lg:hidden"
             >
               <Menu className="size-5" />
             </Button>
@@ -368,19 +368,19 @@ href: "/projects"; // Navigates to /projects page
 
 ### Breakpoint Strategy
 
-| Screen Size       | Navigation Type | Components Visible     |
-| ----------------- | --------------- | ---------------------- |
-| < 768px (mobile)  | Sheet sidebar   | Logo, Hamburger, Theme |
-| ≥ 768px (tablet+) | Horizontal menu | Logo, Nav Menu, Theme  |
+| Screen Size               | Navigation Type | Components Visible     |
+| ------------------------- | --------------- | ---------------------- |
+| < 1024px (mobile, tablet) | Sheet sidebar   | Logo, Hamburger, Theme |
+| ≥ 1024px (desktop)        | Horizontal menu | Logo, Nav Menu, Theme  |
 
 ### CSS Classes
 
 ```typescript
 // Desktop-only navigation
-className = "hidden md:flex";
+className = "hidden lg:flex";
 
 // Mobile-only hamburger
-className = "md:hidden";
+className = "lg:hidden";
 ```
 
 ### Viewport Disable

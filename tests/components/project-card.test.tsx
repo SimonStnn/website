@@ -8,9 +8,7 @@ type Props = { children?: React.ReactNode; className?: string };
 // Mock Next.js components
 jest.mock("next/link", () => ({
   __esModule: true,
-  default: ({ children, href }: { children: React.ReactNode; href: string }) => (
-    <a href={href}>{children}</a>
-  ),
+  default: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
 }));
 
 jest.mock("next/image", () => ({
@@ -74,6 +72,13 @@ describe("ProjectCard", () => {
     expect(img).toHaveAttribute("src", "/image.jpg");
   });
 
+  it("prefers the cover over the first image", () => {
+    const cover = { src: "/cover.webp", alt: "Cover" };
+    render(<ProjectCard project={{ ...mockProject, cover }} />);
+    expect(screen.getByAltText("Cover")).toHaveAttribute("src", "/cover.webp");
+    expect(screen.queryByAltText("Test image")).not.toBeInTheDocument();
+  });
+
   it("renders placeholder when no images", () => {
     const projectNoImage = { ...mockProject, images: [] };
     render(<ProjectCard project={projectNoImage} />);
@@ -108,6 +113,14 @@ describe("ProjectCard", () => {
     render(<ProjectCard project={projectNoTitle} />);
     const title = screen.getByRole("heading", { level: 3 });
     expect(title).toHaveTextContent("");
+  });
+
+  it("exposes one link, named after the project, to assistive technology", () => {
+    render(<ProjectCard project={mockProject} />);
+    const link = screen.getByRole("link");
+    expect(link).toHaveAccessibleName("Test Project");
+    expect(link).toHaveAttribute("href", "/projects/test-project");
+    expect(screen.getByText("View Details")).toHaveAttribute("tabindex", "-1");
   });
 
   it("links to the project detail page", () => {

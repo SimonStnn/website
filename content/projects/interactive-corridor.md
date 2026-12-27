@@ -2,6 +2,9 @@
 title: "Interactive Corridor"
 shortDescription: "An immersive, interactive hallway."
 technologies: ["Typescript", "MQTT", "IoT", "ESP32", "Node.js", "Vue"]
+cover:
+  src: /images/projects/interactive-corridor/cover.webp
+  alt: "Corridor lit by LED strips that fade from blue and green to red and purple"
 images:
   - src: /images/projects/interactive-corridor/demo.webp
     alt: "Interactive corridor demonstration showing responsive LED lighting and user interaction"

@@ -32,7 +32,10 @@ function FooterNavLink({ link, size }: { link: NavLink; size?: "sm" }) {
 export function Footer({ className }: FooterProps) {
   return (
     <footer
-      className={cn("bg-primary/70 dark:bg-primary/30 text-primary-foreground w-full", className)}
+      className={cn(
+        "bg-primary dark:bg-primary/30 text-primary-foreground w-full [--ring:var(--ring-on-primary)]",
+        className
+      )}
     >
       <Separator className="from-accent via-muted to-primary bg-gradient-to-r" />
       <div className="container mx-auto grid max-w-6xl grid-cols-1 gap-8 px-8 py-12 md:grid-cols-5">
@@ -41,27 +44,28 @@ export function Footer({ className }: FooterProps) {
           <Link href="/" className="text-xl font-bold">
             {siteConfig.name}
           </Link>
-          <p className="text-primary-foreground/80">
+          <p className="text-primary-foreground/90">
             Software Engineering & AI student building scalable software solutions.
           </p>
-          <p className="text-primary-foreground/70 text-sm">
+          <p className="text-primary-foreground/90 text-sm">
             Currently studying at Ghent University, with a focus on AI applications and modern
             software development practices.
           </p>
         </div>
 
-        {/* Quick Links */}
-        <div className="hidden md:block">
-          <h3 className="mb-3 font-semibold">Navigate</h3>
-          <ul className="space-y-0 text-sm">
+        {/* Quick links. On phones the header menu has the section links, so only the legal links
+            (which are nowhere else) stay visible, below the contact links. */}
+        <div className="order-last md:order-none">
+          <h3 className="mb-3 hidden font-semibold md:block">Navigate</h3>
+          <ul className="hidden space-y-0 text-sm md:block">
             {footerNavigation.map((link) => (
               <li key={link.href}>
                 <FooterNavLink link={link} />
               </li>
             ))}
           </ul>
-          <Separator className="bg-primary-foreground/25 my-1 bg-none" />
-          <ul className="space-y-0 text-sm">
+          <Separator className="bg-primary-foreground/25 my-1 hidden bg-none md:block" />
+          <ul className="flex flex-wrap gap-x-6 text-sm md:block">
             <li>
               <FooterNavLink link={footerLegalLinks.privacy} size="sm" />
             </li>
@@ -118,7 +122,7 @@ export function Footer({ className }: FooterProps) {
                 <a
                   href={`mailto:${siteConfig.author.email}`}
                   aria-label="Email"
-                  className="hover:text-primary transition-colors"
+                  className="hover:text-link transition-colors"
                 >
                   <MailIcon className="size-6" />
                   <span>Email</span>
