@@ -24,7 +24,6 @@ const customJestConfig = {
     "^rehype-stringify$": "<rootDir>/__mocks__/remark-plugin-stub.cjs",
   },
   testEnvironment: "jest-environment-jsdom",
-  transformIgnorePatterns: ["node_modules/(?!(three|@react-three)/)"],
   modulePathIgnorePatterns: ["<rootDir>/.next/"],
   collectCoverageFrom: [
     "**/*.{js,jsx,ts,tsx}",
@@ -40,4 +39,13 @@ const customJestConfig = {
 };
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-module.exports = createJestConfig(customJestConfig);
+module.exports = async () => {
+  const config = await createJestConfig(customJestConfig)();
+  // next/jest adds its own pattern that skips all of node_modules, and one match is enough to
+  // skip a file. Replace it, so these ESM-only packages are compiled for Jest.
+  config.transformIgnorePatterns = [
+    ...config.transformIgnorePatterns.filter((pattern) => !pattern.includes("node_modules")),
+    "node_modules[/\\\\](?!(three|@react-three|@tanstack)[/\\\\])",
+  ];
+  return config;
+};

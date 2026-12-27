@@ -204,45 +204,9 @@ Provides a button that copies an email address to the clipboard with tooltip fee
 
 ### File: `components/email-copy-button.tsx`
 
-```typescript:1:37:components/email-copy-button.tsx
-"use client";
-
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Copy } from "lucide-react";
-import { siteConfig } from "@/lib/config";
-import { cn } from "@/lib/utils";
-
-interface EmailCopyButtonProps {
-  className?: string;
-}
-
-export function EmailCopyButton({ className }: EmailCopyButtonProps) {
-  const [tooltipContent, setTooltipContent] = React.useState("Copy Email");
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(siteConfig.author.email);
-    setTooltipContent("Email Copied!");
-    setTimeout(() => {
-      setTooltipContent("Copy Email");
-    }, 2000); // Reset tooltip after 2 seconds
-  };
-
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <Button size="icon" variant="ghost" onClick={handleCopyEmail} className={cn("", className)}>
-          <Copy className="size-4" />
-        </Button>
-      </TooltipTrigger>
-      <TooltipContent>
-        <p>{tooltipContent}</p>
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-```
+- `status` is `idle`, `copied` or `failed`. It sets the icon (copy, check, cross) and the tooltip text, and goes back to `idle` after 2 seconds.
+- The tooltip is controlled: `open={hovered || status !== "idle"}`. Radix closes a tooltip on click, which would hide the result at once.
+- A `role="status"` element that is always in the page announces the result to screen readers.
 
 ### User Flow
 
@@ -264,7 +228,7 @@ graph LR
 1. **Clipboard API**: Uses modern `navigator.clipboard.writeText()`
 2. **Visual Feedback**: Tooltip changes to "Email Copied!"
 3. **Auto-Reset**: Returns to "Copy Email" after 2 seconds
-4. **Icon Button**: Compact design with Copy icon
+4. **Failure**: Shows "Copy failed. Please copy the address by hand." when the browser refuses
 5. **Configuration**: Email sourced from `siteConfig.author.email`
 
 ### Browser Compatibility
@@ -280,7 +244,7 @@ navigator.clipboard.writeText(email);
 - Safari 13.1+
 - Edge 79+
 
-**Fallback for older browsers:**
+**Possible fallback for older browsers (not implemented):**
 
 ```typescript
 const handleCopyEmail = () => {

@@ -152,7 +152,7 @@ export default async function Home() {
       </div>
 
       {/* Featured Projects Section */}
-      <section id="projects" className="scroll-mt-16 px-4 py-16 md:px-6">
+      <section id="projects" className="px-4 py-16 md:px-6">
         <div className="reveal mx-auto max-w-6xl">
           <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Featured Projects</h2>
           <p className="mx-auto mb-12 max-w-2xl text-center text-lg">
@@ -173,7 +173,7 @@ export default async function Home() {
       </section>
 
       {/* Experience Section */}
-      <section id="experience" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
+      <section id="experience" className="bg-muted/30 px-4 py-16 md:px-6">
         <div className="reveal mx-auto max-w-6xl">
           <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Experience</h2>
           <ExperienceTabs work={workExperience} education={education} />
@@ -181,7 +181,7 @@ export default async function Home() {
       </section>
 
       {/* Skills Section */}
-      <section id="skills" className="scroll-mt-16 px-4 py-16 md:px-6">
+      <section id="skills" className="px-4 py-16 md:px-6">
         <div className="reveal container mx-auto max-w-2xl">
           <h2 className="heading-rule mb-8 text-center text-4xl font-bold">Technical Skills</h2>
           <p className="text-muted-foreground mx-auto mb-12 max-w-2xl text-center text-lg">
@@ -193,7 +193,7 @@ export default async function Home() {
       </section>
 
       {/* About Section */}
-      <section id="about" className="bg-muted/30 scroll-mt-16 px-4 py-16 md:px-6">
+      <section id="about" className="bg-muted/30 px-4 py-16 md:px-6">
         <div className="reveal container mx-auto max-w-4xl">
           <h2 className="heading-rule mb-8 text-center text-4xl font-bold">About Me</h2>
 
@@ -272,7 +272,7 @@ export default async function Home() {
       </section>
 
       {/* Certifications & Achievements Section */}
-      <section id="achievements" className="scroll-mt-16 px-4 py-16 md:px-6">
+      <section id="achievements" className="px-4 py-16 md:px-6">
         <div className="reveal container mx-auto max-w-6xl">
           <h2 className="heading-rule mb-8 text-center text-4xl font-bold">
             Certifications & Achievements

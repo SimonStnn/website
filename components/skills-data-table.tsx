@@ -20,7 +20,14 @@ import {
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronDown, ExternalLink, MoreHorizontal } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  ChevronDown,
+  ExternalLink,
+  MoreHorizontal,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -58,6 +65,16 @@ const features = tableFeatures({
   rowSelectionFeature,
 });
 
+type SortDirection = false | "asc" | "desc";
+
+function SortIcon({ direction }: { direction: SortDirection }) {
+  if (direction === "asc") return <ArrowUp className="size-4" />;
+  if (direction === "desc") return <ArrowDown className="size-4" />;
+  return <ArrowUpDown className="size-4 opacity-60" />;
+}
+
+const ARIA_SORT = { none: "none", asc: "ascending", desc: "descending" } as const;
+
 const columnHelper = createColumnHelper<typeof features, Skill>();
 
 export const columns = columnHelper.columns([
@@ -70,7 +87,7 @@ export const columns = columnHelper.columns([
           className="text-card-foreground !px-0"
         >
           Skill
-          <ArrowUpDown className="size-4" />
+          <SortIcon direction={column.getIsSorted()} />
         </Button>
       );
     },
@@ -85,7 +102,7 @@ export const columns = columnHelper.columns([
           className="text-card-foreground !px-0"
         >
           Projects
-          <ArrowUpDown className="size-4" />
+          <SortIcon direction={column.getIsSorted()} />
         </Button>
       );
     },
@@ -201,6 +218,9 @@ export function SkillsDataTable({ data }: DataTableProps) {
     },
   });
 
+  const query = ((table.getColumn("name")?.getFilterValue() as string) ?? "").trim();
+  const resultCount = table.getFilteredRowModel().rows.length;
+
   return (
     <div className="w-full">
       <div className="flex items-center py-4">
@@ -244,7 +264,15 @@ export function SkillsDataTable({ data }: DataTableProps) {
               <TableRow key={headerGroup.id} className="hover:bg-inherit">
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="w-full">
+                    <TableHead
+                      key={header.id}
+                      className="w-full"
+                      aria-sort={
+                        header.column.getCanSort()
+                          ? ARIA_SORT[header.column.getIsSorted() || "none"]
+                          : undefined
+                      }
+                    >
                       {header.isPlaceholder
                         ? null
                         : flexRender(header.column.columnDef.header, header.getContext())}
@@ -271,7 +299,7 @@ export function SkillsDataTable({ data }: DataTableProps) {
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-24 text-center">
-                  No results.
+                  {query ? <>No skills match &ldquo;{query}&rdquo;.</> : "No results."}
                 </TableCell>
               </TableRow>
             )}
@@ -279,15 +307,20 @@ export function SkillsDataTable({ data }: DataTableProps) {
         </Table>
       </div>
       <div className="flex items-center justify-between space-x-2 py-4">
-        <div className="text-muted-foreground flex flex-1 gap-2 text-sm">
-          <span>
-            Page {table.state.pagination.pageIndex + 1} of {table.getPageCount()}
-          </span>
-          -
+        {/* Announced by screen readers after a search or a page change. */}
+        <div role="status" className="text-muted-foreground flex flex-1 gap-2 text-sm">
+          {resultCount > 0 && (
+            <>
+              <span>
+                Page {table.state.pagination.pageIndex + 1} of {table.getPageCount()}
+              </span>
+              {" - "}
+            </>
+          )}
           <span className="italic">
-            {table.getFilteredRowModel().rows.length === data.length
+            {resultCount === data.length
               ? `${data.length} skill${data.length !== 1 ? "s" : ""}`
-              : `${table.getFilteredRowModel().rows.length} of ${data.length} skills`}
+              : `${resultCount} of ${data.length} skills`}
           </span>
         </div>
         <div className="flex items-center space-x-2">

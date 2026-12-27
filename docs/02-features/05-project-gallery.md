@@ -261,8 +261,12 @@ function CarouselNext({
                   );
                 })}
               </CarouselContent>
-              <CarouselPrevious className="left-2" />
-              <CarouselNext className="right-2" />
+              {/* Below the media: on top of it, they cover the play button of a video on phones. */}
+              <div className="mt-3 flex items-center justify-center gap-4 pb-1">
+                <CarouselPrevious className="static size-11 translate-y-0" />
+                <CarouselCounter />
+                <CarouselNext className="static size-11 translate-y-0" />
+              </div>
             </Carousel>
           )}
 ```
@@ -469,11 +473,12 @@ function CarouselItem({ className, ...props }: React.ComponentProps<"div">) {
 Override default button positions:
 
 ```typescript
-<CarouselPrevious className="left-2" />   {/* Default: -left-12 */}
-<CarouselNext className="right-2" />      {/* Default: -right-12 */}
+<CarouselPrevious className="static translate-y-0" />   {/* Default: absolute, -left-12 */}
+<CarouselNext className="static translate-y-0" />       {/* Default: absolute, -right-12 */}
 ```
 
-This moves buttons inside the carousel for better mobile UX.
+This puts the buttons in the normal flow. The project pages use it for a row below the media, with
+`CarouselCounter` ("2 / 4", announced by screen readers) in between.
 
 ### Button Variants
 

@@ -15,30 +15,43 @@ const ConsentContext = createContext<ConsentContextValue | null>(null);
 
 const STORAGE_KEY = "cookie-consent";
 
+/**
+ * Browsers that block site data throw on every use of `localStorage`. The choice then only
+ * lasts until the page is reloaded, but the site keeps working.
+ */
+function readChoice(): ConsentState {
+  try {
+    const stored = localStorage.getItem(STORAGE_KEY);
+    return stored === "accepted" || stored === "declined" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeChoice(choice: ConsentState) {
+  try {
+    if (choice === null) localStorage.removeItem(STORAGE_KEY);
+    else localStorage.setItem(STORAGE_KEY, choice);
+  } catch {
+    // Nothing to do: see readChoice.
+  }
+}
+
 export function ConsentProvider({ children }: { children: ReactNode }) {
   const [consent, setConsent] = useState<ConsentState>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === "accepted" || stored === "declined") {
-      setConsent(stored);
-    }
+    const stored = readChoice();
+    if (stored) setConsent(stored);
   }, []);
 
-  const accept = () => {
-    localStorage.setItem(STORAGE_KEY, "accepted");
-    setConsent("accepted");
+  const choose = (choice: ConsentState) => {
+    setConsent(choice);
+    storeChoice(choice);
   };
-
-  const decline = () => {
-    localStorage.setItem(STORAGE_KEY, "declined");
-    setConsent("declined");
-  };
-
-  const reset = () => {
-    localStorage.removeItem(STORAGE_KEY);
-    setConsent(null);
-  };
+  const accept = () => choose("accepted");
+  const decline = () => choose("declined");
+  const reset = () => choose(null);
 
   return (
     <ConsentContext.Provider value={{ consent, accept, decline, reset }}>

@@ -51,6 +51,7 @@ jest.mock("@/components/ui/carousel", () => ({
     <div data-testid="carousel">{children}</div>
   ),
   CarouselContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  CarouselCounter: () => <p>1 / 3</p>,
   CarouselItem: ({ children }: { children: React.ReactNode }) => (
     <div data-testid="carousel-item">{children}</div>
   ),

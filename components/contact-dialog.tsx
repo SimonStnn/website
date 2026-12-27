@@ -60,7 +60,7 @@ function ContactRow({
         </span>
         <Link
           href={href}
-          className="text-foreground truncate text-sm font-medium outline-none after:absolute after:inset-0 after:rounded-lg"
+          className="text-foreground text-sm font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-lg"
           {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         >
           {value}
@@ -154,7 +154,7 @@ export function ContactDialogProvider({ children }: { children: React.ReactNode 
               I&apos;m happy to discuss projects, ideas or collaboration.
             </DialogDescription>
           </DialogHeader>
-          <ul className="grid gap-3">
+          <ul className="grid grid-cols-1 gap-3">
             <ContactRow
               icon={<Mail className="size-4" aria-hidden="true" />}
               label="Email"

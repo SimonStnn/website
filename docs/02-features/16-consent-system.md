@@ -47,6 +47,8 @@ const { consent, accept, decline, reset } = useConsent();
 
 **Reads** `localStorage` on mount (client-side only, safe for SSR). **Writes** on every `accept()`, `decline()`, or `reset()` call.
 
+Browsers that block site data throw on every use of `localStorage`. The provider catches that: the choice then lasts until the next page load.
+
 ## CookieBanner
 
 **File:** `components/consent/CookieBanner.tsx`
@@ -59,6 +61,7 @@ Fixed bottom bar, only renders when `consent === null`. Styled with existing Tai
 The choice is stored, but analytics does not act on it yet (see the known issue above).
 
 - Links to `/privacy` for the full privacy policy
+- While it is open, it sets its height as `--cookie-banner-height` on `<html>`. `app/globals.css` uses that for the bottom padding of the page and `scroll-padding-bottom`, so the banner never hides the end of the page or the focused element
 
 ## CookieSettingsButton
 

@@ -27,7 +27,7 @@ The **Skills Data Table** (`components/skills-data-table.tsx`) is an interactive
 
 - ✅ **Sortable Columns**: Click headers to sort by skill name or project count
 - ✅ **Search/Filter**: Real-time skill name filtering
-- ✅ **Pagination**: 10 skills per page with navigation controls
+- ✅ **Pagination**: 5 skills per page with navigation controls
 - ✅ **Column Visibility**: Toggle column visibility via dropdown
 - ✅ **Project Dropdown**: Quick access to project pages
 - ✅ **Featured Project Grouping**: Separates featured from other projects
@@ -383,11 +383,10 @@ graph TD
 
 ### Toggle Sorting
 
-Clicking a column header toggles between three states:
+Clicking a column header toggles between two states:
 
 1. **Ascending**: A → Z or 0 → 9
 2. **Descending**: Z → A or 9 → 0
-3. **None**: Original order
 
 ```typescript
 onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
@@ -395,7 +394,7 @@ onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
 
 ### Visual Indicator
 
-The `ArrowUpDown` icon is always visible, indicating the column is sortable. The table doesn't show sort direction visually (could be enhanced).
+The sorted column shows `ArrowUp` or `ArrowDown`; the other sortable column shows a fainter `ArrowUpDown`. The `<th>` has the matching `aria-sort` (`ascending`, `descending` or `none`) for screen readers.
 
 ### Custom Sort Function
 
@@ -450,6 +449,8 @@ Shows either:
 
 - "50 skills" (no filter active)
 - "12 of 50 skills" (filter active)
+
+The page number and the count are in one `role="status"` element, so screen readers announce them after a search or a page change. Without results the page number is left out and the table says which search found nothing.
 
 ## Pagination
 

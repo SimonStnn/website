@@ -220,10 +220,46 @@ function CarouselNext({
   );
 }
 
+/** "2 / 4": the current slide and the number of slides. */
+function CarouselCounter({ className, ...props }: React.ComponentProps<"p">) {
+  const { api } = useCarousel();
+  const [position, setPosition] = React.useState<{ current: number; total: number } | null>(null);
+
+  React.useEffect(() => {
+    if (!api) return;
+    const update = () =>
+      setPosition({ current: api.selectedScrollSnap() + 1, total: api.scrollSnapList().length });
+    update();
+    api.on("reInit", update);
+    api.on("select", update);
+    return () => {
+      api.off("reInit", update);
+      api.off("select", update);
+    };
+  }, [api]);
+
+  return (
+    <p
+      data-slot="carousel-counter"
+      aria-live="polite"
+      className={cn("text-muted-foreground min-w-12 text-center text-sm tabular-nums", className)}
+      {...props}
+    >
+      {position && (
+        <>
+          <span className="sr-only">Slide </span>
+          {position.current} / {position.total}
+        </>
+      )}
+    </p>
+  );
+}
+
 export {
   type CarouselApi,
   Carousel,
   CarouselContent,
+  CarouselCounter,
   CarouselItem,
   CarouselPrevious,
   CarouselNext,

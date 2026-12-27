@@ -361,6 +361,7 @@ href: "/projects"; // Navigates to /projects page
 
 - Single-page navigation
 - Smooth scrolling (with CSS `scroll-behavior: smooth`)
+- Sections stop below the sticky header through `scroll-padding-top` on `html` (`app/globals.css`), so they need no `scroll-mt-*`. The same setting keeps the focused element out from under the header
 - Back button support
 - Shareable URLs
 
