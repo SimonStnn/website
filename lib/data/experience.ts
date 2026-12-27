@@ -14,6 +14,7 @@ export const workExperience: ExperienceItem[] = [
     title: "Student Developer",
     company: "Steadit",
     companyUrl: "https://steadit.be/",
+    logo: "/images/logos/steadit.webp",
     description: "Part-time, hybrid developer job alongside my engineering studies.",
   },
   {
@@ -81,6 +82,7 @@ export const education: ExperienceItem[] = [
     title: "Information Engineering Technology",
     company: "Ghent University \u2013 Ghent, Belgium",
     companyUrl: "https://www.ugent.be/en",
+    logo: "/images/logos/ghent-university.webp",
     description: "Engineering programme with a focus on informatics.",
   },
   {

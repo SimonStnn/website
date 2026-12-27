@@ -8,6 +8,7 @@
 - [Component Structure](#component-structure)
 - [Smart Date Formatting](#smart-date-formatting)
 - [Visual Design](#visual-design)
+- [Tabs on the Home Page](#tabs-on-the-home-page)
 - [TimelineItem Props](#timelineitem-props)
 - [Usage Examples](#usage-examples)
 - [See Also](#see-also)
@@ -180,7 +181,7 @@ function DateDisplay({ year, smartDates = false }: { year: string; smartDates?: 
     }
   }, [year, smartDates]);
 
-  return <div className="text-muted-foreground mb-1 pt-5 text-sm">{displayYear}</div>;
+  return <div className="text-muted-foreground mb-2 text-sm @xl:col-start-2 …">{displayYear}</div>;
 }
 ```
 
@@ -216,30 +217,26 @@ function DateDisplay({ year, smartDates = false }: { year: string; smartDates?: 
 
 ### CSS Structure
 
-```typescript:72:94:components/timeline.tsx
-    <div className="relative ml-5 pl-10 last:pb-5">
+```typescript:components/timeline.tsx
+    <li ref={ref} className="relative ml-5 pl-10 last:pb-5 @max-[12rem]:ml-0 @max-[12rem]:pl-0 …" hidden={hidden}>
       {/* Vertical line */}
-      <div className="bg-border absolute top-0 bottom-0 left-0 w-px"></div>
+      <div className="bg-border absolute top-0 bottom-0 left-0 w-px @max-[12rem]:hidden"></div>
 
       {/* Company logo or circle marker */}
       {logo ? (
-        <div
-          className={cn(
-            "bg-card absolute top-12 -left-6 h-12 w-12 rounded-full border-[1.5px] p-0.5"
-          )}
-        >
-          <Image
-            src={logo}
-            alt={`${company} logo`}
-            width={48}
-            height={48}
-            className="h-full w-full rounded-full object-contain text-xs"
-          />
+        <div className="bg-card absolute top-7 -left-6 h-12 w-12 rounded-full border-[1.5px] p-0.5 …">
+          <Image src={logo} alt="" width={48} height={48} className="…" />
         </div>
       ) : (
-        <div className="bg-primary absolute top-12 left-[-3.5px] mt-5 h-2 w-2 rounded-full"></div>
+        <div className="bg-accent ring-background absolute top-7 left-[-3.5px] mt-5 h-2 w-2 rounded-full ring-2 …"></div>
       )}
 ```
+
+- The entries are `li` elements in an `ol`, so screen readers announce how many there are.
+- From 36rem list width (`@xl`) the date is at the right, on the line of the title. Below that it is
+  below the company, next to the logo.
+- The list is a container (`@container`). Below 12rem (a phone with strongly enlarged text) the
+  line disappears and the logo moves above the text.
 
 ### Logo Marker
 
@@ -258,6 +255,26 @@ className = "bg-border absolute top-0 bottom-0 left-0 w-px";
 - 1px width
 - Uses theme border color
 - Absolute positioning
+
+## Timeline Props
+
+| Prop           | Type                  | Default     | Description                                            |
+| -------------- | --------------------- | ----------- | ------------------------------------------------------ |
+| `items`        | `TimelineItemProps[]` | —           | Entries, newest first                                  |
+| `smartDates`   | `boolean`             | `false`     | Replaces future end dates with "Present"               |
+| `initialCount` | `number`              | `undefined` | Shows only the first items, with a button for the rest |
+| `itemsLabel`   | `string`              | `"items"`   | Plural for the button text: "Show 4 more roles"        |
+
+The home page uses `initialCount={3}` and `itemsLabel="roles"` for work experience. The timeline line
+runs on into the button, which previews the logos of the hidden entries. "Show less" scrolls along, so the button
+stays where it was pressed.
+
+## Tabs on the Home Page
+
+`components/experience-tabs.tsx` shows the work and education timelines in two tabs. Both panels are
+always in the HTML. The closed panel and the items behind the button are hidden with
+`hidden="until-found"` (`lib/use-hidden-until-found.ts`): when the browser's "find in page" matches
+their text, the tab or the list opens. Browsers without support treat it as a normal `hidden`.
 
 ## TimelineItem Props
 
@@ -302,25 +319,23 @@ const timelineData: TimelineItemProps[] = [
 
 ### Project Link
 
-```typescript:100:110:components/timeline.tsx
+```typescript:components/timeline.tsx
         {projectLink && (
-          <Button variant="link" size="sm" className="h-full" asChild>
-            <Link
-              href={projectLink}
-              target={projectLink.startsWith("http") ? "_blank" : undefined}
-              rel={projectLink.startsWith("http") ? "noopener noreferrer" : undefined}
-            >
-              View Project
-              <ExternalLink className="size-4" />
+          <Button variant="link" size="sm" className="…" asChild>
+            <Link href={projectLink} target={isExternalProject ? "_blank" : undefined} rel={…}>
+              {isGitHubProject ? "View on GitHub" : "View Project"}{" "}
+              <span className="sr-only">for {title} at {company}</span>
+              {isExternalProject ? <ExternalLink className="size-4" /> : <ArrowRight className="size-4" />}
             </Link>
           </Button>
         )}
 ```
 
-**Smart External Link Detection:**
+The link wraps below a long title. Its accessible name contains the role and company, and only
+links to another site get the external-link icon.
 
-- If starts with `http`: Opens in new tab
-- Internal link: Normal navigation
+Projects on this site open in the same window, projects on another site in a new tab. A GitHub link
+reads "View on GitHub".
 
 ### Company Link
 

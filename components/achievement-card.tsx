@@ -33,7 +33,7 @@ interface AchievementCardProps {
 const getTypeColor = (type: Achievement["type"]) => {
   switch (type) {
     case "certification":
-      return "bg-primary/15 text-primary";
+      return "bg-primary/15 text-link";
     case "award":
       return "bg-accent/20 text-foreground";
     case "achievement":
@@ -84,7 +84,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
                   href={achievement.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-muted-foreground hover:text-primary relative z-10 h-auto justify-start !gap-1 !p-0 text-sm leading-tight transition-colors"
+                  className="relative z-10 h-auto justify-start !gap-1 !p-0 text-sm leading-tight"
                 >
                   <ExternalLink className="size-4" />
                   Cert
@@ -108,7 +108,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
             <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
               {achievement.title}
             </CardTitle>
-            <CardDescription className="text-primary line-clamp-1 font-medium">
+            <CardDescription className="text-link line-clamp-1 font-medium">
               {achievement.issuer}
             </CardDescription>
           </div>
@@ -151,7 +151,7 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
               {achievement.date}
             </span>
           </div>
-          <div className="text-primary text-left font-medium">{achievement.issuer}</div>
+          <div className="text-link text-left font-medium">{achievement.issuer}</div>
         </DialogHeader>
         {achievement.description && (
           <DialogDescription className="text-left text-base">

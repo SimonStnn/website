@@ -182,7 +182,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
             images={project.images}
           />
           <Button variant="link" className="mb-6 !px-0" asChild>
-            <Link href="/projects" className="text-primary">
+            <Link href="/projects" className="text-link">
               <ArrowLeft />
               Back to All Projects
             </Link>

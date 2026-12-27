@@ -30,7 +30,7 @@ function mockLayout(containerWidth: number) {
   });
 }
 
-const countBadge = () => screen.getByRole("tooltip", { hidden: true });
+const countBadge = () => document.querySelector("[data-count]");
 
 describe("BadgeOverflow", () => {
   let layoutSpy: jest.SpyInstance;
@@ -63,7 +63,6 @@ describe("BadgeOverflow", () => {
     // Wait for the measuring pass (requestAnimationFrame) to run.
     await waitFor(() => expect(screen.getByText("React")).toHaveStyle({ display: "inline-block" }));
     expect(countBadge()).toHaveStyle({ display: "none" });
-    expect(countBadge()).toHaveTextContent("");
   });
 
   it("hides overflowing badges and shows a '+N more' count", async () => {
@@ -87,6 +86,17 @@ describe("BadgeOverflow", () => {
 
     expect(await screen.findByText("+2 more")).toBeInTheDocument();
     expect(screen.getByTestId("tooltip-content")).toHaveTextContent("TypeScript, Next.js");
+  });
+
+  it("contains only list items and names the hidden technologies for screen readers", async () => {
+    layoutSpy.mockRestore();
+    layoutSpy = mockLayout(150);
+    render(<BadgeOverflow technologies={["React", "TypeScript", "Next.js"]} />);
+    await screen.findByText("+2 more");
+    const list = screen.getByRole("list");
+    expect([...list.children].every((child) => child.tagName === "LI")).toBe(true);
+    expect(countBadge()).not.toHaveAttribute("role");
+    expect(countBadge()?.querySelector(".sr-only")).toHaveTextContent(": TypeScript, Next.js");
   });
 
   it("re-measures on window resize", async () => {

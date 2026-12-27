@@ -121,7 +121,7 @@ export default function RootLayout({
               <a
                 // Skip to main content link for screen readers
                 href="#main-content"
-                className="focus:bg-primary focus:text-primary-foreground focus:ring-accent sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-8 focus:py-2 focus:shadow-lg"
+                className="focus:bg-primary focus:text-primary-foreground sr-only [--ring:var(--ring-on-primary)] focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:px-8 focus:py-2 focus:shadow-lg"
               >
                 Skip to main content
               </a>

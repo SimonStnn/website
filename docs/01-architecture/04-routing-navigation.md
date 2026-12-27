@@ -482,7 +482,7 @@ Example from project detail page:
 
 ```220:225:/workspaces/website/app/projects/[slug]/page.tsx
           <Button variant="link" className="mb-6 !px-0" asChild>
-            <Link href="/projects" className="text-primary hover:underline">
+            <Link href="/projects" className="text-link hover:underline">
               <ArrowLeft />
               Back to All Projects
             </Link>

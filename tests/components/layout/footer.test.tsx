@@ -68,6 +68,15 @@ describe("Footer", () => {
     expect(screen.getByText("Cookie Settings")).toBeInTheDocument();
   });
 
+  it("keeps the privacy and cookie links visible on phones", () => {
+    render(<Footer />);
+
+    for (const name of ["Privacy", "Cookie Settings"]) {
+      expect(screen.getByText(name).closest(".hidden")).toBeNull();
+    }
+    expect(screen.getByText("About").closest(".hidden")).not.toBeNull();
+  });
+
   it("renders every shared footer navigation link with its href", () => {
     render(<Footer />);
 

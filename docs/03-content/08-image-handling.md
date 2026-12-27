@@ -103,9 +103,10 @@ not a video. It is used as:
 Without such an image both fall back to `defaultOgImage` (`/images/og.jpg`, 1200×630). Put
 the image that should appear in link previews first (ignoring videos).
 
-Project cards do not use `getPrimaryImage()` or the `/images/og.jpg` fallback:
-`components/project-card.tsx` takes the first non-video item itself and shows a
-"[Project Image]" placeholder when there is none.
+Project cards (`components/project-card.tsx`) show the `cover` from the frontmatter, or else the
+first non-video item. They do not use the `/images/og.jpg` fallback: without an image they show a
+"[Project Image]" placeholder. Use a `cover` (16:9, about 960 px wide) when the first image is not
+readable at card size.
 
 ---
 

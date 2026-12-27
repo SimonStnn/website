@@ -114,7 +114,7 @@ Each folder is a route segment; `page.tsx` makes it a page and `route.ts` a rout
 
 | Route                         | File                                 | Notes                                                   |
 | ----------------------------- | ------------------------------------ | ------------------------------------------------------- |
-| `/`                           | `app/page.tsx`                       | Hero, about, experience, projects, skills, achievements |
+| `/`                           | `app/page.tsx`                       | Hero, projects, experience, skills, about, achievements |
 | `/projects`                   | `app/projects/page.tsx`              | All projects                                            |
 | `/projects/<slug>`            | `app/projects/[slug]/page.tsx`       | Static params from `getProjects()`; unknown slugs 404   |
 | `/resume`                     | `app/resume/page.tsx`                | Print-friendly CV                                       |

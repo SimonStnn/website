@@ -55,6 +55,8 @@ export interface Project {
   contentHtml: string;
   technologies: string[];
   images: ProjectImage[];
+  /** 16:9 image for the project card; without it the card shows the first non-video image */
+  cover?: ProjectImage;
   demoUrl?: string;
   githubUrl?: string;
   order?: number;
@@ -75,6 +77,7 @@ How each field is filled by `getProjects()`:
 | `contentHtml`      | `content` rendered with remark/rehype                      |
 | `technologies`     | Frontmatter, `[]` if not an array                          |
 | `images`           | Frontmatter, `[]` if not an array (may contain video URLs) |
+| `cover`            | Frontmatter, `undefined` without a string `src` and `alt`  |
 | `demoUrl`          | Frontmatter, `undefined` if not a string                   |
 | `githubUrl`        | Frontmatter, `undefined` if not a string                   |
 | `order`            | Frontmatter, `undefined` if not a number                   |

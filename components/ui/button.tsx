@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
   cn(
-    "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring/50 focus-visible:ring-[3px] aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive cursor-pointer select-none",
+    "relative inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:border-ring focus-visible:ring-ring focus-visible:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 aria-invalid:border-destructive cursor-pointer select-none",
     // One shared motion for every variant: a soft ease-out on hover, a quick press that
     // springs back on release. No motion for visitors who prefer reduced motion.
     "transition-[color,background-color,border-color,text-decoration-color,box-shadow,filter,transform,scale,--btn-fill]",
@@ -19,7 +19,7 @@ const buttonVariants = cva(
         // Same look as the CTA in the GitHub banner: see .btn-banner in app/globals.css.
         default: cn("btn-banner font-bold"),
         destructive: cn(
-          "bg-destructive text-white shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60"
+          "bg-destructive text-white shadow-xs hover:bg-destructive/90 dark:bg-destructive/60"
         ),
         outline: cn(
           "border bg-background text-foreground shadow-xs hover:bg-accent/30 hover:text-accent-foreground dark:bg-input/30 dark:border-input dark:hover:bg-input/60 dark:hover:text-foreground"
@@ -29,7 +29,7 @@ const buttonVariants = cva(
         ghost: cn("bg-transparent text-foreground/80 hover:text-foreground"),
         // The underline is always there but transparent, so it fades in (gold) instead of popping.
         link: cn(
-          "text-primary underline decoration-transparent underline-offset-4 hover:decoration-accent active:scale-100"
+          "text-link underline decoration-transparent underline-offset-4 hover:decoration-accent active:scale-100"
         ),
       },
       size: {

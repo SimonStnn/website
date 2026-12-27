@@ -184,10 +184,13 @@ interface BeamsProps {
   rotation?: number;
   /** Stop rendering frames (e.g. while off-screen). */
   paused?: boolean;
+  /** Called once, when the first frame is on screen (shaders compiled). */
+  onReady?: () => void;
 }
 
 const Beams: FC<BeamsProps> = ({
   paused = false,
+  onReady,
   beamWidth = 2,
   beamHeight = 15,
   beamNumber = 12,
@@ -280,10 +283,21 @@ const Beams: FC<BeamsProps> = ({
         />
         <DirLight color={isDark ? lightColor : lightThemeLightColor} position={[0, 3, 10]} />
       </group>
+      <FirstFrame onReady={onReady} />
       <ambientLight intensity={ambientIntensity} />
       <color attach="background" args={[backgroundColor]} />
     </CanvasWrapper>
   );
+};
+
+/** useFrame runs before each render, so the second call means the first frame has been drawn. */
+const FirstFrame: FC<{ onReady?: () => void }> = ({ onReady }) => {
+  const frames = useRef(0);
+  useFrame(() => {
+    frames.current += 1;
+    if (frames.current === 2) onReady?.();
+  });
+  return null;
 };
 
 function createStackedPlanesBufferGeometry(

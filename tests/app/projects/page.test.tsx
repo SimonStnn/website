@@ -44,12 +44,12 @@ describe("Projects Page", () => {
     expect(featured.getByText("Featured Project")).toBeInTheDocument();
     expect(featured.queryByText("Other Project")).not.toBeInTheDocument();
     expect(featured.queryByText("Late Project")).not.toBeInTheDocument();
-    expect(featured.getAllByRole("link", { name: "View Details" })).toHaveLength(1);
+    expect(featured.getAllByRole("link", { name: "Featured Project" })).toHaveLength(1);
 
     expect(other.getByText("Other Project")).toBeInTheDocument();
     expect(other.getByText("Late Project")).toBeInTheDocument();
     expect(other.queryByText("Featured Project")).not.toBeInTheDocument();
-    expect(other.getAllByRole("link", { name: "View Details" })).toHaveLength(2);
+    expect(other.getAllByRole("link")).toHaveLength(2);
   });
 
   it("does not render sections when no projects", async () => {

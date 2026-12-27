@@ -142,7 +142,7 @@ import SocialLink from "@/components/social-link";
 ### Hover Effects
 
 ```typescript
-<GitHubIcon className="h-6 w-6 text-foreground hover:text-primary transition-colors" />
+<GitHubIcon className="h-6 w-6 text-foreground hover:text-link transition-colors" />
 ```
 
 ### Responsive Sizing
@@ -241,7 +241,7 @@ import { TwitterIcon } from "@/components/icons";
 
 ```typescript
 // ✅ Good - Use text color (works with currentColor)
-<GitHubIcon className="text-primary" />
+<GitHubIcon className="text-link" />
 <GitHubIcon className="text-blue-500 hover:text-blue-600" />
 
 // ❌ Avoid - fill attribute (overrides currentColor)

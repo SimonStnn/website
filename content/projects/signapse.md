@@ -13,6 +13,9 @@ technologies:
     "Docker",
     "TypeScript",
   ]
+cover:
+  src: /images/projects/signapse/cover.webp
+  alt: "Signapse recognizing the sign for goodbye in a live demo with 99% confidence"
 images:
   - src: /images/projects/signapse/stack.webp
     alt: "While presenting the tech stack used in the Signapse project."
@@ -21,7 +24,7 @@ images:
   - src: /images/projects/signapse/tablet-home-1-2527x1422.webp
     alt: "Signapse application home page."
 githubUrl: "https://github.com/vives-project-xp/Signapse"
-order: 1
+order: 2
 ---
 
 Signapse is an accessibility application built during **VIVES Project Experience** that closes the communication gap between deaf or hard-of-hearing individuals and hearing people. It uses the phone's camera to recognise sign language gestures in real time and converts them to text and synthesised speech — no interpreter required.

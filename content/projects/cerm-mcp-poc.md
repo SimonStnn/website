@@ -13,13 +13,16 @@ technologies:
     "Microsoft Graph API",
     "Docker",
   ]
+cover:
+  src: /images/projects/cerm-mcp-poc/cover.webp
+  alt: "Tool calls of the CERM email agent: classifying messages and adding categories"
 images:
   - src: /images/projects/cerm-mcp-poc/chat.webp
     alt: "Chat interface of the CERM MCP email agent application"
   - src: /images/projects/cerm-mcp-poc/outlook.webp
     alt: "Outlook integration showing email management capabilities"
 githubUrl: "https://github.com/SimonStnn/email-agent"
-order: 2
+order: 3
 ---
 
 This proof of concept explores what happens when a **LangChain** agent gains structured access to a full Microsoft 365 account. Rather than screen-scraping or fragile automation, the integration is built on the **Model Context Protocol (MCP)** — a typed tool-calling standard that lets the AI reason about which action to take and then invoke it precisely.

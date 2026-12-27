@@ -50,8 +50,8 @@ function ContactRow({
   external?: boolean;
 }) {
   return (
-    <li className="bg-card hover:border-accent/60 hover:bg-accent/5 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring/50 relative flex items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] has-[a:focus-visible]:ring-[3px]">
-      <span className="border-accent/40 bg-primary/10 text-primary dark:text-accent flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors">
+    <li className="bg-card hover:border-accent/60 hover:bg-accent/5 has-[a:focus-visible]:border-ring has-[a:focus-visible]:ring-ring relative flex items-center gap-3 rounded-lg border p-3 transition-[border-color,background-color,box-shadow] has-[a:focus-visible]:ring-2">
+      <span className="border-accent/40 bg-primary/10 text-link dark:text-accent flex size-9 shrink-0 items-center justify-center rounded-full border transition-colors">
         {icon}
       </span>
       <span className="flex min-w-0 flex-1 flex-col">

@@ -38,20 +38,20 @@ export function Header({ className }: HeaderProps) {
     <header
       className={cn(
         // Racing green bar with a gold hairline; deep carbon green in the dark theme.
-        "bg-primary/95 text-primary-foreground border-accent/40 flex w-full justify-between border-b px-5 py-3",
+        "bg-primary/95 text-primary-foreground border-accent/40 flex w-full justify-between border-b px-5 py-3 [--ring:var(--ring-on-primary)]",
         "supports-[backdrop-filter]:bg-primary/90 backdrop-blur",
         "dark:bg-background/90 dark:supports-[backdrop-filter]:bg-background/70",
         className
       )}
     >
       <div className="flex items-center gap-2">
-        <Link href="/" className="text-xl font-bold">
+        <Link href="/" className="text-xl font-bold sm:whitespace-nowrap">
           {siteConfig.name}
         </Link>
       </div>
 
-      {/* Desktop Navigation */}
-      <NavigationMenu className="hidden md:flex md:w-full md:grow md:justify-end" viewport={false}>
+      {/* Desktop navigation: from lg, because all links plus the theme button do not fit at 768px */}
+      <NavigationMenu className="hidden lg:flex lg:w-full lg:grow lg:justify-end" viewport={false}>
         <NavigationMenuList>
           {mainNavigation.map((item) => (
             <NavigationMenuItem key={item.label}>
@@ -61,7 +61,7 @@ export function Header({ className }: HeaderProps) {
                   <Button variant="link" asChild>
                     <Link
                       href={item.href}
-                      className="text-primary-foreground/80 hover:text-primary-foreground capitalize"
+                      className="text-primary-foreground/90 hover:text-primary-foreground capitalize"
                     >
                       {item.label}
                     </Link>
@@ -73,7 +73,7 @@ export function Header({ className }: HeaderProps) {
                   <Button
                     variant="link"
                     onClick={handleContactClick}
-                    className="text-primary-foreground/80 hover:text-primary-foreground capitalize"
+                    className="text-primary-foreground/90 hover:text-primary-foreground capitalize"
                   >
                     {item.label}
                   </Button>
@@ -81,7 +81,7 @@ export function Header({ className }: HeaderProps) {
               ) : (
                 // Dropdown menu
                 <>
-                  <NavigationMenuTrigger className="text-primary-foreground/80 hover:text-primary-foreground capitalize">
+                  <NavigationMenuTrigger className="text-primary-foreground/90 hover:text-primary-foreground capitalize">
                     {item.label}
                   </NavigationMenuTrigger>
                   <NavigationMenuContent>
@@ -124,7 +124,7 @@ export function Header({ className }: HeaderProps) {
               variant="ghost"
               size="icon"
               aria-label="Toggle menu"
-              className="text-primary-foreground/80 hover:text-primary-foreground md:hidden"
+              className="text-primary-foreground/90 hover:text-primary-foreground lg:hidden"
             >
               <Menu className="size-5" />
             </Button>

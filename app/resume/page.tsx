@@ -59,7 +59,7 @@ function RightSectionHeader({ icon: Icon, title }: { icon: LucideIcon; title: st
   return (
     <div className="mb-4 -ml-1">
       <div className="mb-1 flex items-center gap-2">
-        <Icon className="text-primary h-5 w-5" />
+        <Icon className="text-link h-5 w-5" />
         <h2 className="text-xl font-bold print:break-after-avoid">{title}</h2>
       </div>
       <hr className="border-primary/30" />
@@ -220,7 +220,7 @@ export default async function CVPage() {
       {/* CV Layout */}
       <div className="cv-layout mx-auto flex max-w-5xl shadow-lg print:max-w-none print:shadow-none">
         {/* Left Sidebar */}
-        <aside className="cv-sidebar bg-primary text-primary-foreground print:bg-primary flex w-[33%] flex-col gap-4 p-6 [print-color-adjust:exact] print:text-white">
+        <aside className="cv-sidebar bg-primary text-primary-foreground print:bg-primary flex w-[33%] flex-col gap-4 p-6 [--ring:var(--ring-on-primary)] [print-color-adjust:exact] print:text-white">
           {/* Profile */}
           <div className="flex flex-col items-center gap-3 text-center">
             <div className="relative size-36">

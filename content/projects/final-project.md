@@ -15,6 +15,9 @@ technologies:
     "Data Processing",
     "Trilateration",
   ]
+cover:
+  src: /images/projects/final-project/cover.webp
+  alt: "Three beacons on a floor plan, with the estimated device position in the middle of the circle"
 images:
   - src: https://github.com/SimonStnn/website/releases/download/media/website-demo.mp4
     alt: "Starting the application. You can see the bluetooth beacons are discovered automatically. Then we give each beacon a position in the room. Once at least three beacons have a position they can start discovering devices."

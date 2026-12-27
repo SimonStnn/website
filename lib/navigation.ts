@@ -58,8 +58,8 @@ const documentation: NavLink = {
 export const mainNavigation: NavigationItem[] = [
   home,
   about,
-  experience,
   { label: "Projects", icon: FolderOpen, items: [featuredProjects, allProjects] },
+  experience,
   skills,
   achievements,
   { label: "Contact", action: "contact", icon: Mail },
@@ -68,8 +68,8 @@ export const mainNavigation: NavigationItem[] = [
 /** Primary links in the footer "Navigate" column. */
 export const footerNavigation: NavLink[] = [
   about,
-  experience,
   { ...featuredProjects, label: "Projects", description: undefined },
+  experience,
   achievements,
   documentation,
 ];

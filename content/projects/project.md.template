@@ -2,6 +2,9 @@
 title: "Project Title"
 shortDescription: "One-sentence summary shown on the project card and in metadata."
 technologies: ["Tech1", "Tech2", "Tech3"]
+# cover:                                 # optional 16:9 image for the project card; default: first image
+#   src: /images/projects/slug/cover.webp
+#   alt: "Description of the cover"
 images:
   - src: /images/projects/slug/screenshot.webp
     alt: "Description of the screenshot"

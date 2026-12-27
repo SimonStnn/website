@@ -145,7 +145,7 @@ export function ThemeToggle() {
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle theme"
-                className="text-primary-foreground/80 hover:text-primary-foreground"
+                className="text-primary-foreground/90 hover:text-primary-foreground"
               >
                 <Monitor className="h-5 w-5" />
                 <span className="sr-only">Toggle theme</span>
@@ -207,7 +207,7 @@ export function ThemeToggle() {
               variant="ghost"
               size="icon"
               aria-label="Toggle theme"
-              className="text-primary-foreground/80 hover:text-primary-foreground"
+              className="text-primary-foreground/90 hover:text-primary-foreground"
             >
               {getCurrentIcon()}
               <span className="sr-only">Toggle theme</span>
@@ -308,6 +308,17 @@ export function ThemeToggle() {
 }
 ```
 
+### Link and Focus Colors
+
+| Variable            | Use                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| `--link`            | Text links and icons (`text-link`). `--primary` is for surfaces: too dark as dark text   |
+| `--ring`            | Focus ring, at least 3:1 on every page surface. Never use it with opacity                |
+| `--ring-on-primary` | Focus ring on green surfaces: set `[--ring:var(--ring-on-primary)]` on the surface       |
+| `--ring-page`       | Default value of `--ring`, to go back to it inside a green surface (navigation dropdown) |
+
+Plain links get a 2px `--ring` outline from `:focus-visible` in `app/globals.css`.
+
 ### Color Format: HSL
 
 Variables use **HSL without units** for flexibility:
@@ -367,7 +378,7 @@ Server renders `"system"` (default), but client immediately loads `"dark"` from 
                 variant="ghost"
                 size="icon"
                 aria-label="Toggle theme"
-                className="text-primary-foreground/80 hover:text-primary-foreground"
+                className="text-primary-foreground/90 hover:text-primary-foreground"
               >
                 <Monitor className="h-5 w-5" />
                 <span className="sr-only">Toggle theme</span>
