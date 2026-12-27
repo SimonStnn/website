@@ -135,7 +135,7 @@ See [Routing & Navigation](./04-routing-navigation.md).
 - `consent/`: cookie consent state and banner.
 - `cv/`: resume print and download buttons.
 - Feature components at the top level: `project-card`, `related-projects`,
-  `achievement-card`, `skills-data-table`, `badge-overflow`, `timeline`, `contact-dialog`,
+  `achievement-card`, `skills-data-table`, `technology-badges`, `timeline`, `contact-dialog`,
   `email-copy-button`, `social-link`, `theme-toggle`, `copyright`, `ShinyText`,
   `beams-background` + `Beams`.
 

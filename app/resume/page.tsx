@@ -45,6 +45,10 @@ import type { ClassValue } from "clsx";
 // variable used for sections that are at the top of the second page. This gives them spacing from the page break when printed, improving readability.
 const topOfSecondPageClass: ClassValue = "pt-8";
 
+/** 24px to tap on screen; on paper as small as the icon, so the resume stays two pages. */
+const projectIconLink =
+  "text-muted-foreground hover:text-foreground flex size-6 items-center justify-center print:size-auto";
+
 export const metadata: Metadata = {
   ...pageMetadata({
     title: "Resume",
@@ -449,13 +453,13 @@ export default async function CVPage() {
                     </Link>
                   }
                   meta={
-                    <div className="flex items-center gap-1.5">
+                    <div className="-my-1 flex items-center gap-1.5 self-center print:my-0">
                       {project.demoUrl && (
                         <Link
                           href={project.demoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-muted-foreground hover:text-foreground"
+                          className={projectIconLink}
                           title="View demo"
                         >
                           <ExternalLink className="size-3.5 flex-shrink-0" />
@@ -466,7 +470,7 @@ export default async function CVPage() {
                           href={project.githubUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-muted-foreground hover:text-foreground"
+                          className={projectIconLink}
                           title="View GitHub repository"
                         >
                           <GitHubIcon className="size-3.5 flex-shrink-0" />
@@ -474,7 +478,7 @@ export default async function CVPage() {
                       )}
                       <Link
                         href={`${siteConfig.url}/projects/${project.slug}`}
-                        className="text-muted-foreground hover:text-foreground"
+                        className={projectIconLink}
                         title="View project details"
                       >
                         <ArrowUpRight className="size-3.5 flex-shrink-0" />

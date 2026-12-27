@@ -13,9 +13,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="container mx-auto max-w-3xl px-8 py-16">
+    <div className="container mx-auto max-w-3xl px-4 py-16 wrap-anywhere sm:px-8">
       <h1 className="mb-2 text-3xl font-bold">Privacy Policy</h1>
-      <p className="text-muted-foreground mb-10 text-sm">Last updated: July 2025</p>
+      <p className="text-muted-foreground mb-10 text-sm">Last updated: December 2026</p>
 
       <section className="mb-10">
         <h2 className="mb-3 text-xl font-semibold">Data Controller</h2>
@@ -50,12 +50,19 @@ export default function PrivacyPage() {
           No personal profiles are built. No data is sold or shared with third parties beyond
           Google&rsquo;s analytics infrastructure.
         </p>
+        <p className="text-muted-foreground mt-4">
+          For technical monitoring, the server can also log the time and the address of each
+          requested page through a private webhook. This log contains no cookies, IP address or
+          browser details.
+        </p>
       </section>
 
       <section className="mb-10">
         <h2 className="mb-3 text-xl font-semibold">Cookies Set</h2>
         <p className="text-muted-foreground mb-4">
-          Analytics cookies are only placed after you give consent.
+          Analytics cookies are only placed after you give consent. Your choice itself is kept in
+          your browser (local storage, <span className="font-mono text-xs">cookie-consent</span>)
+          until you change it or clear your browser data.
         </p>
         <div className="overflow-x-auto">
           <table className="text-muted-foreground w-full border-collapse text-sm">

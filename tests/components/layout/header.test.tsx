@@ -76,7 +76,16 @@ describe("Header", () => {
     const sheet = screen.getByRole("dialog");
     fireEvent.click(within(sheet).getByRole("button", { name: "Contact" }));
 
-    expect(mockOpenContact).toHaveBeenCalledTimes(1);
+    // The menu item is gone when the dialog closes, so focus must return to the menu button.
+    expect(mockOpenContact.mock.calls).toEqual([
+      [screen.getByRole("button", { name: "Toggle menu", hidden: true })],
+    ]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("starts at the first link of the mobile menu", () => {
+    render(<Header />);
+    fireEvent.click(screen.getByRole("button", { name: "Toggle menu" }));
+    expect(within(screen.getByRole("dialog")).getByRole("link", { name: "Home" })).toHaveFocus();
   });
 });

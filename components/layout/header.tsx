@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import {
@@ -28,23 +28,25 @@ interface HeaderProps {
 export function Header({ className }: HeaderProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { openContact } = useContactDialog();
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
 
-  const handleContactClick = () => {
+  const handleMobileContactClick = () => {
     setMobileMenuOpen(false);
-    openContact();
+    // The menu item is gone by the time the dialog closes: return focus to the menu button.
+    openContact(menuButtonRef.current);
   };
 
   return (
     <header
       className={cn(
         // Racing green bar with a gold hairline; deep carbon green in the dark theme.
-        "bg-primary/95 text-primary-foreground border-accent/40 flex w-full justify-between border-b px-5 py-3 [--ring:var(--ring-on-primary)]",
+        "bg-primary/95 text-primary-foreground border-accent/40 @container flex w-full justify-between gap-2 border-b px-5 py-3 [--ring:var(--ring-on-primary)]",
         "supports-[backdrop-filter]:bg-primary/90 backdrop-blur",
         "dark:bg-background/90 dark:supports-[backdrop-filter]:bg-background/70",
         className
       )}
     >
-      <div className="flex items-center gap-2">
+      <div className="flex min-w-0 items-center gap-2">
         <Link href="/" className="text-xl font-bold sm:whitespace-nowrap">
           {siteConfig.name}
         </Link>
@@ -72,7 +74,7 @@ export function Header({ className }: HeaderProps) {
                 <NavigationMenuLink asChild>
                   <Button
                     variant="link"
-                    onClick={handleContactClick}
+                    onClick={() => openContact()}
                     className="text-primary-foreground/90 hover:text-primary-foreground capitalize"
                   >
                     {item.label}
@@ -91,7 +93,7 @@ export function Header({ className }: HeaderProps) {
                           <NavigationMenuLink asChild>
                             <Link
                               href={subItem.href}
-                              className="text-popover-foreground hover:bg-accent/15 focus:bg-accent/15 data-[active=true]:bg-accent/15 transition-colors outline-none select-none"
+                              className="text-popover-foreground hover:bg-accent/15 focus:bg-accent/15 data-[active=true]:bg-accent/15 transition-colors select-none focus-visible:outline-hidden"
                             >
                               <span className="text-sm leading-none font-medium">
                                 {subItem.label}
@@ -121,6 +123,7 @@ export function Header({ className }: HeaderProps) {
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetTrigger asChild>
             <Button
+              ref={menuButtonRef}
               variant="ghost"
               size="icon"
               aria-label="Toggle menu"
@@ -129,13 +132,26 @@ export function Header({ className }: HeaderProps) {
               <Menu className="size-5" />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" className="flex flex-col gap-0 p-0">
+          <SheetContent
+            side="right"
+            // The whole sheet scrolls, so low screens show more than a sliver of the links.
+            className="flex flex-col gap-0 overflow-y-auto p-0"
+            // Start at the first link. Radix skips links here and would focus "Contact".
+            onOpenAutoFocus={(event) => {
+              const firstLink = (event.currentTarget as HTMLElement).querySelector<HTMLElement>(
+                "nav a"
+              );
+              if (!firstLink) return;
+              event.preventDefault();
+              firstLink.focus();
+            }}
+          >
             <SheetHeader className="px-6 pt-6 pb-4">
               <SheetTitle className="text-xl font-bold">{siteConfig.name}</SheetTitle>
               <p className="text-muted-foreground text-sm">{siteConfig.person.jobTitle}</p>
             </SheetHeader>
             <Separator />
-            <nav className="flex-1 overflow-y-auto px-3 py-4">
+            <nav className="shrink-0 grow px-3 py-4">
               <div className="flex flex-col gap-0.5">
                 {mainNavigation.map((item) => (
                   <div key={item.label}>
@@ -156,7 +172,7 @@ export function Header({ className }: HeaderProps) {
                       </Link>
                     ) : item.action === "contact" ? (
                       <button
-                        onClick={handleContactClick}
+                        onClick={handleMobileContactClick}
                         className={cn(
                           "flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-base font-medium",
                           "text-foreground/80 hover:bg-muted hover:text-foreground transition-colors"

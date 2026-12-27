@@ -72,7 +72,7 @@ Use a unique, descriptive file name: all projects share the same `media` release
 (`components/autoplay-video.tsx`):
 
 ```tsx
-<AutoplayVideo src={src} controls eager={isFirst} className={videoClasses}>
+<AutoplayVideo src={src} aria-label={alt} controls eager={isFirst} className={videoClasses}>
   Your browser does not support the video tag.
 </AutoplayVideo>
 ```
@@ -84,7 +84,9 @@ Use a unique, descriptive file name: all projects share the same `media` release
 - Only the **first** item preloads metadata (`eager`); every other video has
   `preload="none"` and downloads only once its slide is shown.
 - Videos are always muted and looped; `controls` lets the visitor unmute or pause.
-- The `alt` is not an attribute of `<video>`, but it is shown as the caption below the
+- It does not start by itself for visitors who prefer reduced motion, or after the visitor paused
+  it.
+- The `alt` is not an attribute of `<video>`: it is the `aria-label` and the caption below the
   slide.
 
 ---
@@ -121,7 +123,7 @@ before the whole file has downloaded.
 | Video rendered as a broken image | URL does not end in `.mp4`, `.webm` or `.mov`.                                    |
 | 404 on the video                 | Asset not attached to the `media` release, or file name differs (case-sensitive). |
 | Video does not play in Safari    | Unsupported codec; re-encode to H.264 MP4.                                        |
-| Video does not start by itself   | It only plays while at least half of it is visible; browsers may block autoplay.  |
+| Video does not start by itself   | It only plays while at least half of it is visible; not with reduced motion.      |
 
 ---
 

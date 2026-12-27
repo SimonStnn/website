@@ -113,7 +113,7 @@ describe("ContactDialogProvider / ContactButton", () => {
     function CustomTrigger() {
       const { openContact } = useContactDialog();
       return (
-        <button type="button" onClick={openContact}>
+        <button type="button" onClick={() => openContact()}>
           Custom
         </button>
       );

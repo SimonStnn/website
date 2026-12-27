@@ -5,10 +5,11 @@ import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Check, Monitor, Moon, Sun } from "lucide-react";
+import { Monitor, Moon, Sun } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 
@@ -43,25 +44,21 @@ export function ThemeToggle() {
         <Button
           variant="ghost"
           size="default"
-          aria-label="Toggle theme"
           className="text-primary-foreground/90 hover:text-primary-foreground"
         >
           {getThemeIcon(theme ?? "system", "size-5")}
-          <span className="max-[380px]:hidden">Change theme</span>
+          <span className="@max-[21rem]:sr-only">Change theme</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40">
-        {themes.map((themeName) => (
-          <DropdownMenuItem
-            key={themeName}
-            onClick={() => setTheme(themeName)}
-            className="flex cursor-pointer items-center gap-2"
-          >
-            {getThemeIcon(themeName)}
-            <span className="flex-1">{themeName.charAt(0).toUpperCase() + themeName.slice(1)}</span>
-            {theme === themeName && <Check className="size-4" />}
-          </DropdownMenuItem>
-        ))}
+        <DropdownMenuRadioGroup value={theme} onValueChange={setTheme}>
+          {themes.map((themeName) => (
+            <DropdownMenuRadioItem key={themeName} value={themeName} className="cursor-pointer">
+              {getThemeIcon(themeName)}
+              {themeName.charAt(0).toUpperCase() + themeName.slice(1)}
+            </DropdownMenuRadioItem>
+          ))}
+        </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>
   );

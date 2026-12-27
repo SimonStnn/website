@@ -3,36 +3,23 @@
 import * as React from "react";
 import {
   ColumnFiltersState,
-  ColumnVisibilityState,
-  RowSelectionState,
   SortingState,
   columnFilteringFeature,
-  columnVisibilityFeature,
   createColumnHelper,
   createFilteredRowModel,
   createPaginatedRowModel,
   createSortedRowModel,
-  filterFn_includesString,
   flexRender,
   rowPaginationFeature,
-  rowSelectionFeature,
   rowSortingFeature,
   tableFeatures,
   useTable,
 } from "@tanstack/react-table";
-import {
-  ArrowDown,
-  ArrowUp,
-  ArrowUpDown,
-  ChevronDown,
-  ExternalLink,
-  MoreHorizontal,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, ExternalLink, MoreHorizontal, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
-  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
@@ -53,16 +40,25 @@ import type { Skill, SkillProject } from "@/lib/skills";
 import Link from "next/link";
 import { isFeaturedProject } from "@/lib/utils";
 
+/** "Next.js", "next js" and "NEXTJS" are the same skill. */
+function normalizeSkillName(name: string) {
+  return name.toLowerCase().replace(/[\s.\-_/]/g, "");
+}
+
+/** Forgiving search: ignores spaces, dots and dashes, and also finds "React" for "react.js". */
+export function matchesSkill(name: string, query: string) {
+  const skill = normalizeSkillName(name);
+  const search = normalizeSkillName(query);
+  return skill.includes(search) || (search.endsWith("js") && skill === search.slice(0, -2));
+}
+
 const features = tableFeatures({
   columnFilteringFeature,
   filteredRowModel: createFilteredRowModel(),
-  filterFns: { includesString: filterFn_includesString },
   rowSortingFeature,
   sortedRowModel: createSortedRowModel(),
   rowPaginationFeature,
   paginatedRowModel: createPaginatedRowModel(),
-  columnVisibilityFeature,
-  rowSelectionFeature,
 });
 
 type SortDirection = false | "asc" | "desc";
@@ -92,6 +88,7 @@ export const columns = columnHelper.columns([
       );
     },
     cell: ({ row }) => <div className="font-medium">{row.getValue("name")}</div>,
+    filterFn: (row, columnId, query: string) => matchesSkill(row.getValue(columnId), query),
   }),
   columnHelper.accessor("projects", {
     header: ({ column }) => {
@@ -123,7 +120,7 @@ export const columns = columnHelper.columns([
   }),
   columnHelper.display({
     id: "actions",
-    enableHiding: false,
+    header: () => <span className="sr-only">Links to the projects</span>,
     cell: ({ row }) => {
       const projects = row.getValue("projects") as SkillProject[];
       const featuredProjects = projects.filter(isFeaturedProject);
@@ -133,7 +130,7 @@ export const columns = columnHelper.columns([
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className="size-8">
-              <span className="sr-only">Open menu</span>
+              <span className="sr-only">Projects with {row.getValue("name")}</span>
               <MoreHorizontal className="size-4" />
             </Button>
           </DropdownMenuTrigger>
@@ -193,8 +190,7 @@ interface DataTableProps {
 export function SkillsDataTable({ data }: DataTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([{ id: "projects", desc: true }]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
-  const [columnVisibility, setColumnVisibility] = React.useState<ColumnVisibilityState>({});
-  const [rowSelection, setRowSelection] = React.useState<RowSelectionState>({});
+  const searchRef = React.useRef<HTMLInputElement>(null);
 
   const table = useTable({
     features,
@@ -202,8 +198,6 @@ export function SkillsDataTable({ data }: DataTableProps) {
     columns,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
-    onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
     initialState: {
       pagination: {
         pageIndex: 0,
@@ -213,49 +207,45 @@ export function SkillsDataTable({ data }: DataTableProps) {
     state: {
       sorting,
       columnFilters,
-      columnVisibility,
-      rowSelection,
     },
   });
 
-  const query = ((table.getColumn("name")?.getFilterValue() as string) ?? "").trim();
+  const nameColumn = table.getColumn("name");
+  const search = (nameColumn?.getFilterValue() as string | undefined) ?? "";
+  const query = search.trim();
+  const canGoBack = table.getCanPreviousPage();
+  const canGoOn = table.getCanNextPage();
   const resultCount = table.getFilteredRowModel().rows.length;
 
   return (
     <div className="w-full">
-      <div className="flex items-center py-4">
+      <div className="relative my-4 max-w-sm">
         <Input
+          ref={searchRef}
+          type="search"
+          aria-label="Search skills"
           placeholder="Search skills..."
-          value={(table.getColumn("name")?.getFilterValue() as string) ?? ""}
+          value={search}
           onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-            table.getColumn("name")?.setFilterValue(event.target.value)
+            nameColumn?.setFilterValue(event.target.value)
           }
-          className="max-w-sm"
+          // Our own clear button instead: Firefox has none.
+          className="pr-10 [&::-webkit-search-cancel-button]:hidden"
         />
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button size="sm" variant="outline" className="ml-auto">
-              Columns <ChevronDown className="ml-2 h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {table
-              .getAllColumns()
-              .filter((column) => column.getCanHide())
-              .map((column) => {
-                return (
-                  <DropdownMenuCheckboxItem
-                    key={column.id}
-                    className="capitalize"
-                    checked={column.getIsVisible()}
-                    onCheckedChange={(value) => column.toggleVisibility(!!value)}
-                  >
-                    {column.id}
-                  </DropdownMenuCheckboxItem>
-                );
-              })}
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {search && (
+          <Button
+            variant="ghost"
+            size="icon"
+            className="absolute top-0 right-0"
+            onClick={() => {
+              nameColumn?.setFilterValue("");
+              searchRef.current?.focus();
+            }}
+          >
+            <X />
+            <span className="sr-only">Clear search</span>
+          </Button>
+        )}
       </div>
       <div className="rounded-md border">
         <Table className="bg-card text-card-foreground rounded-md">
@@ -286,11 +276,8 @@ export function SkillsDataTable({ data }: DataTableProps) {
             {table.getRowModel().rows?.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} className="hover:bg-inherit">
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell
-                      key={cell.id}
-                      // className={cell.column.id === "actions" ? "text-right" : ""}
-                    >
+                  {row.getAllCells().map((cell) => (
+                    <TableCell key={cell.id}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
@@ -306,9 +293,9 @@ export function SkillsDataTable({ data }: DataTableProps) {
           </TableBody>
         </Table>
       </div>
-      <div className="flex items-center justify-between space-x-2 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-2 py-4">
         {/* Announced by screen readers after a search or a page change. */}
-        <div role="status" className="text-muted-foreground flex flex-1 gap-2 text-sm">
+        <div role="status" className="text-muted-foreground flex flex-1 flex-wrap gap-x-2 text-sm">
           {resultCount > 0 && (
             <>
               <span>
@@ -323,20 +310,23 @@ export function SkillsDataTable({ data }: DataTableProps) {
               : `${resultCount} of ${data.length} skills`}
           </span>
         </div>
-        <div className="flex items-center space-x-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            // Not `disabled`: that would drop the keyboard focus on the first page.
+            aria-disabled={!canGoBack}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            onClick={() => canGoBack && table.previousPage()}
           >
             Previous
           </Button>
           <Button
             variant="secondary"
             size="sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            aria-disabled={!canGoOn}
+            className="aria-disabled:pointer-events-none aria-disabled:opacity-50"
+            onClick={() => canGoOn && table.nextPage()}
           >
             Next
           </Button>

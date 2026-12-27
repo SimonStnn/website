@@ -11,14 +11,6 @@ jest.mock("@/lib/config", () => ({
   },
 }));
 
-jest.mock("@vercel/analytics/react", () => ({
-  Analytics: () => null,
-}));
-
-jest.mock("@vercel/speed-insights/next", () => ({
-  SpeedInsights: () => null,
-}));
-
 jest.mock("next/script", () => ({
   __esModule: true,
   default: ({ src, children }: { src?: string; children?: string }) => (

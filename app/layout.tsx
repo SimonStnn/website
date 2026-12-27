@@ -88,7 +88,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${domine.variable} ${cormorant.variable} ${geistMono.variable} scroll-smooth`}
+      className={`${domine.variable} ${cormorant.variable} ${geistMono.variable} motion-safe:scroll-smooth`}
       data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
@@ -125,12 +125,14 @@ export default function RootLayout({
               >
                 Skip to main content
               </a>
+              {/* Fixed at the bottom of the screen, but early in the tab order. */}
+              <CookieBanner />
               <Header className="sticky top-0 z-40" />
-              <main id="main-content" className="flex-grow">
+              {/* tabIndex: receives focus from the skip link and after a cookie choice. */}
+              <main id="main-content" tabIndex={-1} className="flex-grow outline-none">
                 {children}
               </main>
               <Footer />
-              <CookieBanner />
             </ContactDialogProvider>
           </ThemeProvider>
         </ConsentProvider>

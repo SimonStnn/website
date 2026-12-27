@@ -36,7 +36,6 @@ PORT=3000
 
 # Analytics (Optional)
 NEXT_PUBLIC_GA_ID=G-XXXXXXXXXX
-NEXT_PUBLIC_VERCEL_ANALYTICS=true
 
 # API Configuration (If applicable)
 API_URL=https://api.simonstijnen.com
@@ -194,7 +193,7 @@ graph TD
 | `Strict-Transport-Security` | `max-age=63072000`                         |
 | `Permissions-Policy`        | `camera=(), microphone=(), geolocation=()` |
 
-There is no global Content-Security-Policy yet: GTM/GA, Vercel Analytics and inline scripts
+There is no global Content-Security-Policy yet: GTM/GA and inline scripts
 need a dedicated policy. Routes that set their own CSP (such as `/api/github-banner.svg`) keep
 it. See [Configuration Reference](../01-architecture/06-configuration.md#security-headers) for
 the full file.

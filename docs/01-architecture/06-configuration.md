@@ -92,7 +92,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   async headers() {
-    // No Content-Security-Policy here on purpose: GTM/GA/Vercel and inline scripts need a
+    // No Content-Security-Policy here on purpose: GTM/GA and inline scripts need a
     // dedicated policy. Routes that set their own CSP (e.g. /api/github-banner.svg) keep it.
     return [
       {
@@ -749,7 +749,7 @@ See `package.json` for the exact versions. Main dependencies:
 - **three** + **@react-three/fiber** - animated hero background (loaded lazily)
 - **@tanstack/react-table** - skills table
 - **embla-carousel-react** - project media carousel
-- **next-themes**, **lucide-react**, **Vercel Analytics / Speed Insights**
+- **next-themes**, **lucide-react**
 
 Development: TypeScript 6, ESLint 9 + Prettier, Jest 30 with jsdom and Testing Library,
 Husky + lint-staged, Puppeteer (+ `@sparticuz/chromium` in CI) and `tsx` for the resume PDF.

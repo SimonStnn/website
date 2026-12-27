@@ -35,9 +35,20 @@ class DecorationBoundary extends Component<{ children: ReactNode }, { failed: bo
   }
 }
 
+/** Not on phones (239 KB of script and a busy GPU for decoration), and not with reduced motion. */
+const ANIMATE_QUERY = "(min-width: 768px) and (prefers-reduced-motion: no-preference)";
+
+/** True when the visitor asked the browser to save data. Only Chromium has this setting. */
+function savesData() {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean } };
+  return connection?.saveData === true;
+}
+
 /**
  * Decorative animated background for the hero.
- * - Skipped entirely when the visitor prefers reduced motion or the browser has no WebGL.
+ * - Skipped entirely on narrow screens, with reduced motion or data saving, and without WebGL.
+ *   Narrow screens get a still version in CSS.
+ * - Comes to rest after 5 seconds: motion that goes on longer needs a pause button (WCAG 2.2.2).
  * - Stops rendering frames while scrolled out of view.
  * - Fades in after its first frame. The canvas always loads later than the page and its base color
  *   is the page background, so the light seems to come up slowly instead of popping in.
@@ -46,11 +57,12 @@ export function BeamsBackground(props: BeamsBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [inView, setInView] = useState(true);
   const [ready, setReady] = useState(false);
+  const [settled, setSettled] = useState(false);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => setEnabled(!query.matches && supportsWebGL());
+    const query = window.matchMedia(ANIMATE_QUERY);
+    const update = () => setEnabled(query.matches && !savesData() && supportsWebGL());
     update();
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
@@ -68,7 +80,7 @@ export function BeamsBackground(props: BeamsBackgroundProps) {
     <div
       ref={containerRef}
       aria-hidden="true"
-      className="absolute inset-x-0 top-0 -z-20 h-[600px] w-full [mask-image:linear-gradient(to_bottom,black_0%,black_40%,transparent_100%)]"
+      className="max-md:hero-beams-still absolute inset-x-0 top-0 -z-20 h-[600px] w-full [mask-image:linear-gradient(to_bottom,black_0%,black_40%,transparent_100%)]"
     >
       {enabled && (
         <div
@@ -78,7 +90,12 @@ export function BeamsBackground(props: BeamsBackgroundProps) {
           )}
         >
           <DecorationBoundary>
-            <Beams {...props} paused={!inView} onReady={() => setReady(true)} />
+            <Beams
+              {...props}
+              paused={!inView || settled}
+              onReady={() => setReady(true)}
+              onSettled={() => setSettled(true)}
+            />
           </DecorationBoundary>
         </div>
       )}

@@ -203,10 +203,10 @@ export default function AchievementCard({ achievement }: AchievementCardProps) {
               />
             )}
             <div>
-              <CardTitle className="line-clamp-1 text-lg leading-tight text-pretty">
+              <CardTitle className="text-lg leading-tight text-pretty">
                 {achievement.title}
               </CardTitle>
-              <CardDescription className="text-link line-clamp-1 font-medium">
+              <CardDescription className="text-link font-medium">
                 {achievement.issuer}
               </CardDescription>
             </div>
@@ -263,12 +263,12 @@ className = "border-secondary size-10 rounded-full border object-contain p-0.5";
 // - object-contain: Preserve aspect ratio
 
 // Title
-className = "line-clamp-1 text-lg leading-tight text-pretty";
-// - line-clamp-1: Truncate to 1 line
+className = "text-lg leading-tight text-pretty";
+// No line-clamp: long titles wrap
 // - text-pretty: Better line breaking
 
 // Issuer
-className = "text-link line-clamp-1 font-medium";
+className = "text-link font-medium";
 // - text-link: Use link color
 ```
 

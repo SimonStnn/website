@@ -57,7 +57,7 @@ function NavigationMenuItem({
 }
 
 const navigationMenuTriggerStyle = cva(
-  "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium underline decoration-transparent underline-offset-4 hover:decoration-accent data-[state=open]:decoration-accent focus:text-primary-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:text-primary-foreground focus-visible:ring-ring outline-none transition-[color,box-shadow,text-decoration-color] focus-visible:ring-2"
+  "group inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium underline decoration-transparent underline-offset-4 hover:decoration-accent data-[state=open]:decoration-accent focus:text-primary-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=open]:text-primary-foreground focus-visible:ring-ring focus-visible:outline-hidden transition-[color,box-shadow,text-decoration-color] focus-visible:ring-2"
 );
 
 function NavigationMenuTrigger({
@@ -132,7 +132,7 @@ function NavigationMenuLink({
       data-slot="navigation-menu-link"
       className={cn(
         // No background here: the top-level header links use this too. Dropdown items add their own tint.
-        "focus-visible:ring-ring [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 px-2.5 text-sm transition-colors duration-150 outline-none focus-visible:ring-2 [&_svg:not([class*='size-'])]:size-4",
+        "focus-visible:ring-ring [&_svg:not([class*='text-'])]:text-muted-foreground flex flex-col gap-1 rounded-sm p-2 px-2.5 text-sm transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-hidden [&_svg:not([class*='size-'])]:size-4",
         className
       )}
       {...props}

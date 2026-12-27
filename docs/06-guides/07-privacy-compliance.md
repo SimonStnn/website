@@ -4,7 +4,7 @@
 
 This guide explains the legal framework for analytics on this site and how the consent system is meant to satisfy EU requirements.
 
-> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4, GTM, Vercel Analytics and Speed Insights whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
+> **Known issue: analytics does not check consent yet.** `components/meta/analytics.tsx` does not read `useConsent()`. It renders GA4 and GTM whenever both `NEXT_PUBLIC_GA_ID` and `NEXT_PUBLIC_GTM_ID` are set and the app is not running in development, whatever the visitor chose in the cookie banner. The privacy page (`app/privacy/page.tsx`) already promises consent-gating. This is planned to be fixed separately.
 
 ## Table of Contents
 
@@ -34,14 +34,12 @@ The ePrivacy Directive applies **even if no personal data is collected**. Analyt
 
 ## What Requires Consent
 
-All four analytics tools on this site require consent:
+Both analytics tools on this site require consent:
 
-| Tool                  | Reason                                                             |
-| --------------------- | ------------------------------------------------------------------ |
-| Google Analytics 4    | Sets cookies (`_ga`, `_ga_*`, `_gid`), transfers data to Google/US |
-| Google Tag Manager    | Loads third-party scripts                                          |
-| Vercel Analytics      | Sends data to Vercel servers (US)                                  |
-| Vercel Speed Insights | Sends data to Vercel servers (US)                                  |
+| Tool               | Reason                                                             |
+| ------------------ | ------------------------------------------------------------------ |
+| Google Analytics 4 | Sets cookies (`_ga`, `_ga_*`, `_gid`), transfers data to Google/US |
+| Google Tag Manager | Loads third-party scripts                                          |
 
 ## What Is Implemented
 
@@ -61,7 +59,8 @@ The privacy policy covers:
 
 - Data controller (name, email, country)
 - What is collected and why
-- Cookies table (`_ga`, `_ga_*`, `_gid`)
+- The optional request log through a private webhook (`proxy.ts`)
+- Cookies table (`_ga`, `_ga_*`, `_gid`) and the stored cookie choice
 - Legal basis (Article 6(1)(a) GDPR — consent)
 - Data transfers (Google LLC, EU–US Data Privacy Framework)
 - Retention (14 months in GA4)
@@ -91,5 +90,5 @@ If **any** answer is yes → gate it behind `useConsent()` and add it to the Pri
 
 ---
 
-**Last Updated:** July 2025
+**Last Updated:** December 2026
 **Related Docs:** [Consent System](../02-features/16-consent-system.md) | [Analytics Guide](./seo/04-analytics.md)

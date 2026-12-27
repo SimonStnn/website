@@ -1,7 +1,12 @@
 import { render, screen } from "@testing-library/react";
-import NotFound from "@/app/not-found";
+import NotFound, { metadata } from "@/app/not-found";
 
 describe("NotFound Page", () => {
+  it("has its own title for the tab and for shared links", () => {
+    expect(metadata.title).toBe("Page Not Found");
+    expect(metadata.openGraph?.title).toMatch(/^Page Not Found/);
+  });
+
   it("renders the 404 title", () => {
     render(<NotFound />);
 

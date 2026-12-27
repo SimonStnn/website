@@ -13,42 +13,42 @@ type Theme = "light" | "dark";
 // cannot drift from the site's light and dark themes.
 const palettes = {
   light: {
-    background: "#F8F8F8", // --background
-    foreground: "#09090B", // --foreground
-    muted: "#414146", // --muted-foreground
-    border: "#E4E4E7", // --border
-    primary: "#016B6F", // --primary
-    primarySoft: "#6DBFC2", // --secondary (oklch(75.378% 0.0804 198.707))
-    accent: "#FFB900", // --accent
-    ctaFrom: "#016B6F", // --primary
-    ctaTo: "#007F80", // keeps white button text above 4.5:1
-    onPrimary: "#FFFFFF", // --primary-foreground
-    // White beams vanish on the near-white background, so tint them teal.
-    beamColor: "#6DBFC2",
-    beamPeak: "0.62",
+    background: "#F6F1E6", // --background
+    foreground: "#14211B", // --foreground
+    muted: "#4B5A51", // --muted-foreground
+    border: "#DDD2BA", // --border
+    primary: "#1F5A42", // --primary
+    primarySoft: "#E6DCC6", // --secondary
+    accent: "#B8913A", // --accent
+    ctaFrom: "#1F5A42", // --cta-from
+    ctaTo: "#2B7355", // --cta-to
+    onPrimary: "#F6F1E6", // --primary-foreground
+    // White beams vanish on the ivory background, so tint them champagne gold.
+    beamColor: "#D9BF7A",
+    beamPeak: "0.5",
     beamOpacity: "0.85",
     warmWash: "0.10",
     coolWash: "0.08",
     portraitGlow: "0.4",
-    portraitShadow: "#016B6F",
+    portraitShadow: "#1F5A42",
     portraitShadowOpacity: "0.18",
     portraitRim: "0.8",
     // Thermal-camera ramp, cool to hot.
-    thermal: ["#6DBFC2", "#9ED2B4", "#FFB900", "#FF7A45"],
+    thermal: ["#4F8A6E", "#A9B98A", "#D9BF7A", "#B8913A"],
     thermalOpacity: 0.38,
   },
   dark: {
-    background: "#18181B", // --background
-    foreground: "#F4F4F5", // --foreground
-    muted: "#A1A1AA", // --muted-foreground
-    border: "#23304A", // --border (oklch(31.046% 0.05034 263.456))
-    primary: "#6E95E7", // --primary (hsl(221, 72%, 67%))
-    primarySoft: "#1E315B", // --secondary (oklch(0.32 0.08 264.2))
-    accent: "#FFD600", // --accent
-    ctaFrom: "#1E315B", // --secondary
-    ctaTo: "#3F5FA8", // keeps the light button text above 4.5:1
-    onPrimary: "#F4F4F5", // --primary-foreground
-    beamColor: "#FFFFFF",
+    background: "#0B1612", // --background
+    foreground: "#EDE7D8", // --foreground
+    muted: "#A7B3A8", // --muted-foreground
+    border: "#213A2F", // --border
+    primary: "#5FB88F", // --hero-name (--primary is too dark for text)
+    primarySoft: "#1A3328", // --secondary
+    accent: "#D4B25F", // --accent
+    ctaFrom: "#173F2F", // --cta-from
+    ctaTo: "#2B704F", // --cta-to
+    onPrimary: "#F6F1E6", // --primary-foreground
+    beamColor: "#E2C275", // the light color of the hero beams
     beamPeak: "0.26",
     beamOpacity: "0.9",
     warmWash: "0.10",
@@ -57,7 +57,7 @@ const palettes = {
     portraitShadow: "#000000",
     portraitShadowOpacity: "0.5",
     portraitRim: "0.55",
-    thermal: ["#6E95E7", "#7FC8C9", "#FFD600", "#FF7A45"],
+    thermal: ["#3D8F6A", "#7FBF9F", "#D4B25F", "#E2C275"],
     thermalOpacity: 0.42,
   },
 } as const;

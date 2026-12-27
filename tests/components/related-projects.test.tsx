@@ -28,7 +28,6 @@ jest.mock("@/components/ui/card", () => ({
     </p>
   ),
   CardFooter: ({ children }: Props) => <div>{children}</div>,
-  CardTitle: ({ children, className }: Props) => <h3 className={className}>{children}</h3>,
 }));
 
 const mockCurrentProject = makeProject({

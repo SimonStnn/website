@@ -39,7 +39,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   async headers() {
-    // No Content-Security-Policy here on purpose: GTM/GA/Vercel and inline scripts need a
+    // No Content-Security-Policy here on purpose: GTM/GA and inline scripts need a
     // dedicated policy. Routes that set their own CSP (e.g. /api/github-banner.svg) keep it.
     return [
       {

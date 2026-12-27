@@ -81,16 +81,9 @@ export default async function Home() {
             Hi, I&apos;m{" "}
             <ShinyText
               text="Simon Stijnen"
-              speed={2}
-              delay={0}
               color="var(--hero-name)"
+              shineColor="var(--hero-shine)"
               halo="var(--hero-halo)"
-              shineColor="var(--accent)"
-              spread={120}
-              direction="left"
-              yoyo={false}
-              pauseOnHover={false}
-              disabled={false}
             />
           </h1>
           <p className="">
@@ -104,7 +97,7 @@ export default async function Home() {
             into efficient code that performs under pressure.
           </p>
           {/* On phones below the buttons, so the cookie banner does not cover "View My Work" */}
-          <div className="order-last flex items-center gap-4 md:order-none">
+          <div className="order-last flex flex-wrap items-center gap-4 md:order-none">
             <span className="mr-auto flex items-center gap-2">
               <MapPin className="text-link -mr-1" />
               <span className="sr-only">Based in: &#x1f1e7;&#x1f1ea; {/* Belgian flag */}</span>

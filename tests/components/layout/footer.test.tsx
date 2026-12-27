@@ -8,7 +8,7 @@ jest.mock("@/components/consent/ConsentProvider", () => ({
     consent: null,
     accept: jest.fn(),
     decline: jest.fn(),
-    reset: jest.fn(),
+    openSettings: jest.fn(),
   }),
 }));
 

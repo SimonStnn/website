@@ -6,7 +6,6 @@ import {
   CardContent,
   CardDescription,
   CardFooter,
-  CardTitle,
   interactiveCard,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
@@ -45,7 +44,9 @@ export default function RelatedProjects({
         {relatedProjects.map((project) => (
           <Card key={project.slug} className={cn("shadow-md", interactiveCard)}>
             <CardContent className="grow">
-              <CardTitle className="mb-2 font-bold">{project.title}</CardTitle>
+              <h3 className="mb-2 font-sans leading-none font-bold tracking-normal">
+                {project.title}
+              </h3>
               <CardDescription className="line-clamp-3" title={project.shortDescription}>
                 {project.shortDescription}
               </CardDescription>

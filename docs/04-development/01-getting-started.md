@@ -107,7 +107,6 @@ npm install
   - Next.js 16.4.6 with React 19
   - shadcn/ui components (@radix-ui/\*)
   - Tailwind CSS utilities
-  - Analytics packages (@vercel/analytics, @vercel/speed-insights)
 - **Development dependencies** (~70 packages):
   - TypeScript 6.x
   - Testing libraries (Jest, Testing Library)

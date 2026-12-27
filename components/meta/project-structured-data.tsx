@@ -2,14 +2,14 @@ import { ProjectJsonLd, BreadcrumbJsonLd } from "@/components/meta/structured-da
 import { siteConfig } from "@/lib/config";
 import type { ProjectImage } from "@/lib/projects";
 import { defaultOgImage } from "@/lib/metadata";
-import { getPrimaryImage } from "@/lib/utils";
 
 interface ProjectStructuredDataProps {
   title: string;
   description: string;
   slug: string;
   technologies: string[];
-  images?: ProjectImage[];
+  /** Same image as the page’s og:image; the site image when omitted. */
+  image?: ProjectImage;
 }
 
 export default function ProjectStructuredData({
@@ -17,12 +17,11 @@ export default function ProjectStructuredData({
   description,
   slug,
   technologies,
-  images,
+  image,
 }: ProjectStructuredDataProps) {
   const domain = siteConfig.url;
-  // Same image as the page’s og:image. new URL keeps absolute (external) sources intact.
-  const imageSrc = getPrimaryImage(images)?.src ?? defaultOgImage.url;
-  const imagePath = new URL(imageSrc, domain).toString();
+  // new URL keeps absolute (external) sources intact.
+  const imagePath = new URL(image?.src ?? defaultOgImage.url, domain).toString();
 
   return (
     <>

@@ -118,15 +118,12 @@ export function Footer({ className }: FooterProps) {
                 className="text-primary-foreground/80 hover:text-primary-foreground grow justify-start !px-0"
                 asChild
               >
-                {/* Plain link: SocialLink always opens a new tab, which is wrong for mailto: */}
-                <a
+                <SocialLink
                   href={`mailto:${siteConfig.author.email}`}
-                  aria-label="Email"
-                  className="hover:text-link transition-colors"
-                >
-                  <MailIcon className="size-6" />
-                  <span>Email</span>
-                </a>
+                  ariaLabel="Email"
+                  label="Email"
+                  icon={MailIcon}
+                />
               </Button>
               <EmailCopyButton className="text-primary-foreground/80 hover:text-primary-foreground" />
             </li>

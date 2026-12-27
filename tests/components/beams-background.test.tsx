@@ -2,18 +2,29 @@ import { act, render, screen } from "@testing-library/react";
 import { BeamsBackground } from "@/components/beams-background";
 
 let mockOnReady: (() => void) | undefined;
+let mockOnSettled: (() => void) | undefined;
 let mockFails = false;
 jest.mock("next/dynamic", () => ({
   __esModule: true,
   default: () =>
-    function MockBeams({ onReady }: { onReady?: () => void }) {
+    function MockBeams({
+      onReady,
+      onSettled,
+      paused,
+    }: {
+      onReady?: () => void;
+      onSettled?: () => void;
+      paused?: boolean;
+    }) {
       if (mockFails) throw new Error("Error creating WebGL context.");
       mockOnReady = onReady;
-      return <div data-testid="beams" />;
+      mockOnSettled = onSettled;
+      return <div data-testid="beams" data-paused={paused} />;
     },
 }));
 
-function mockReducedMotion(matches: boolean) {
+/** The query asks for a wide screen without reduced motion. */
+function mockMayAnimate(matches: boolean) {
   window.matchMedia = jest.fn().mockReturnValue({
     matches,
     addEventListener: jest.fn(),
@@ -30,7 +41,7 @@ function mockWebGL(available: boolean) {
 describe("BeamsBackground", () => {
   beforeEach(() => {
     mockFails = false;
-    mockReducedMotion(false);
+    mockMayAnimate(true);
     mockWebGL(true);
   });
 
@@ -45,11 +56,29 @@ describe("BeamsBackground", () => {
     expect(layer).not.toHaveClass("opacity-0");
   });
 
-  it("does not load the animation for visitors who prefer reduced motion", () => {
-    mockReducedMotion(true);
+  it("does not load the animation on phones or with reduced motion", () => {
+    mockMayAnimate(false);
     render(<BeamsBackground />);
 
     expect(screen.queryByTestId("beams")).not.toBeInTheDocument();
+  });
+
+  it("does not load the animation when the visitor saves data", () => {
+    Object.defineProperty(navigator, "connection", {
+      value: { saveData: true },
+      configurable: true,
+    });
+    render(<BeamsBackground />);
+    Reflect.deleteProperty(navigator, "connection");
+
+    expect(screen.queryByTestId("beams")).not.toBeInTheDocument();
+  });
+
+  it("stops drawing frames once the beams have come to rest", () => {
+    render(<BeamsBackground />);
+    expect(screen.getByTestId("beams")).toHaveAttribute("data-paused", "false");
+    act(() => mockOnSettled?.());
+    expect(screen.getByTestId("beams")).toHaveAttribute("data-paused", "true");
   });
 
   it("does not load the animation without WebGL", () => {

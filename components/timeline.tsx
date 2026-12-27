@@ -97,6 +97,10 @@ export function TimelineItem({
         { "last:pb-5": !hidden }
       )}
       hidden={hidden}
+      // An item hidden "until found" would be announced as an empty list item.
+      aria-hidden={hidden || undefined}
+      // Focusable from script: see `toggle` in Timeline.
+      tabIndex={-1}
     >
       {/* Vertical line */}
       <div className="bg-border absolute top-0 bottom-0 left-0 w-px @max-[12rem]:hidden"></div>
@@ -195,6 +199,7 @@ export function Timeline({
 }: TimelineProps) {
   const [expanded, setExpanded] = useState(false);
   const listId = useId();
+  const listRef = useRef<HTMLOListElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const collapsible = initialCount !== undefined && items.length > initialCount;
   const hiddenItems = collapsible && !expanded ? items.slice(initialCount) : [];
@@ -203,7 +208,10 @@ export function Timeline({
   const toggle = () => {
     const button = buttonRef.current;
     if (!expanded || !button) {
-      setExpanded(!expanded);
+      flushSync(() => setExpanded(true));
+      // Continue at the first new item, which is now where the button was.
+      const firstNewItem = listRef.current?.children[initialCount ?? 0] as HTMLElement | undefined;
+      firstNewItem?.focus({ preventScroll: true });
       return;
     }
     // Collapsing removes items above the button. Scroll along, so the button stays where it was
@@ -217,7 +225,7 @@ export function Timeline({
   return (
     <div className="@container">
       {/* role: Safari drops the list semantics of lists without markers. */}
-      <ol id={listId} role="list">
+      <ol id={listId} ref={listRef} role="list">
         {items.map((item, index) => (
           <TimelineItem
             key={index}

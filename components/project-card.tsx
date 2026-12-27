@@ -1,3 +1,4 @@
+import { CodeXml } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
@@ -7,12 +8,11 @@ import {
   CardDescription,
   CardFooter,
   CardHeader,
-  CardTitle,
   interactiveCard,
 } from "@/components/ui/card";
 import { cn, getPrimaryImage } from "@/lib/utils";
 import { Project } from "@/lib/projects";
-import BadgeOverflow from "@/components/badge-overflow";
+import TechnologyBadges from "@/components/technology-badges";
 
 interface ProjectCardProps {
   project: Project;
@@ -41,26 +41,30 @@ export default function ProjectCard({ project }: ProjectCardProps) {
           />
         ) : (
           <div className="bg-muted/60 flex h-full w-full items-center justify-center rounded-t-md transition-all group-hover:rounded-t-lg">
-            [Project Image]
+            <CodeXml
+              aria-hidden="true"
+              className="text-link size-14 opacity-70"
+              strokeWidth={1.25}
+            />
           </div>
         )}
       </CardHeader>
       <CardContent className="grow">
-        <CardTitle className="mb-1 text-lg">
+        <h3 className="mb-1 font-sans text-lg leading-tight font-semibold tracking-normal">
           {/* Stretched link: the ::after covers the whole card, so a click anywhere opens the project. */}
           <Link
             href={`/projects/${project.slug}`}
-            className="focus-visible:after:ring-primary outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
+            className="focus-visible:after:ring-ring after:absolute after:inset-0 after:rounded-xl focus-visible:outline-hidden focus-visible:after:ring-[3px] focus-visible:after:ring-inset"
           >
             {project.title}
           </Link>
-        </CardTitle>
+        </h3>
         <CardDescription title={project.shortDescription}>
           {project.shortDescription}
         </CardDescription>
       </CardContent>
       <CardContent className="-my-2">
-        <BadgeOverflow technologies={project.technologies} />
+        <TechnologyBadges technologies={project.technologies} />
       </CardContent>
       <CardFooter>
         {/* Same target as the title link, which keyboard and screen reader users already get. */}

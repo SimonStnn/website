@@ -416,26 +416,6 @@ const nextConfig = {
 
 ## Performance Monitoring
 
-### Vercel Speed Insights
-
-**Already integrated:**
-
-```typescript
-// app/layout.tsx
-import { SpeedInsights } from '@vercel/speed-insights/next';
-
-export default function RootLayout({ children }) {
-  return (
-    <html>
-      <body>
-        {children}
-        <SpeedInsights />
-      </body>
-    </html>
-  );
-}
-```
-
 ### Lighthouse CI
 
 **Continuous performance monitoring:**

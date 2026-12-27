@@ -110,131 +110,12 @@ graph TB
 
 ### Component Implementation
 
-```typescript:1:123:components/theme-toggle.tsx
-"use client";
+See `components/theme-toggle.tsx`:
 
-import { useTheme } from "next-themes";
-import { Button } from "@/components/ui/button";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { Moon, Sun, Monitor, Check } from "lucide-react";
-import { useEffect, useState } from "react";
-
-export function ThemeToggle() {
-  const { theme, setTheme, themes } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  // useEffect only runs on the client, so now we can safely show the UI
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  // Render a placeholder button until mounted to prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <DropdownMenu>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Toggle theme"
-                className="text-primary-foreground/90 hover:text-primary-foreground"
-              >
-                <Monitor className="h-5 w-5" />
-                <span className="sr-only">Toggle theme</span>
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Change theme</p>
-          </TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-            <Monitor className="h-4 w-4" />
-            <span className="flex-1">System</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-
-  const getThemeIcon = (themeName: string) => {
-    switch (themeName) {
-      case "light":
-        return <Sun className="h-4 w-4" />;
-      case "dark":
-        return <Moon className="h-4 w-4" />;
-      case "system":
-        return <Monitor className="h-4 w-4" />;
-      default:
-        return <Monitor className="h-4 w-4" />;
-    }
-  };
-
-  const getThemeLabel = (themeName: string) => {
-    switch (themeName) {
-      case "light":
-        return "Light";
-      case "dark":
-        return "Dark";
-      case "system":
-        return "System";
-      default:
-        return themeName.charAt(0).toUpperCase() + themeName.slice(1);
-    }
-  };
-
-  const getCurrentIcon = () => {
-    if (theme === "system") return <Monitor className="h-5 w-5" />;
-    if (theme === "dark") return <Moon className="h-5 w-5" />;
-    return <Sun className="h-5 w-5" />;
-  };
-
-  return (
-    <DropdownMenu>
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Toggle theme"
-              className="text-primary-foreground/90 hover:text-primary-foreground"
-            >
-              {getCurrentIcon()}
-              <span className="sr-only">Toggle theme</span>
-            </Button>
-          </DropdownMenuTrigger>
-        </TooltipTrigger>
-        <TooltipContent>
-          <p>Change theme</p>
-        </TooltipContent>
-      </Tooltip>
-      <DropdownMenuContent align="end" className="w-40">
-        {themes.map((themeName) => (
-          <DropdownMenuItem
-            key={themeName}
-            onClick={() => setTheme(themeName)}
-            className="flex cursor-pointer items-center gap-2"
-          >
-            {getThemeIcon(themeName)}
-            <span className="flex-1">{getThemeLabel(themeName)}</span>
-            {theme === themeName && <Check className="h-4 w-4" />}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-```
+- The menu is a radio group (`DropdownMenuRadioGroup` with one `DropdownMenuRadioItem` per theme), so the active theme
+  is marked on screen and announced by screen readers
+- The name of the button is its visible text, "Change theme". In a narrow header (container query `@max-[21rem]`)
+  the text is hidden on screen but still there for screen readers
 
 ### Icon Mapping
 
@@ -368,43 +249,11 @@ Server renders `"system"` (default), but client immediately loads `"dark"` from 
   }, []);
 ```
 
-```typescript:24:54:components/theme-toggle.tsx
-  // Render a placeholder button until mounted to prevent hydration mismatch
-  if (!mounted) {
-    return (
-      <DropdownMenu>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <DropdownMenuTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Toggle theme"
-                className="text-primary-foreground/90 hover:text-primary-foreground"
-              >
-                <Monitor className="h-5 w-5" />
-                <span className="sr-only">Toggle theme</span>
-              </Button>
-            </DropdownMenuTrigger>
-          </TooltipTrigger>
-          <TooltipContent>
-            <p>Change theme</p>
-          </TooltipContent>
-        </Tooltip>
-        <DropdownMenuContent align="end" className="w-40">
-          <DropdownMenuItem className="flex cursor-pointer items-center gap-2">
-            <Monitor className="h-4 w-4" />
-            <span className="flex-1">System</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    );
-  }
-```
+Until then the component renders a `Skeleton` of about the same size.
 
 **Strategy:**
 
-1. Server renders placeholder (Monitor icon)
+1. Server renders a skeleton
 2. Client mounts, `useEffect` runs, sets `mounted = true`
 3. Component re-renders with actual theme
 4. No hydration mismatch!
@@ -552,6 +401,11 @@ Then add CSS:
   /* ... other variables */
 }
 ```
+
+## Printing
+
+The `dark` variant and the `.dark` tokens in `app/globals.css` only apply to `@media screen`. Pages always print with
+the light theme, so the text stays readable on paper.
 
 ## See Also
 

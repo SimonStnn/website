@@ -147,9 +147,9 @@ Each `Skill` has an `id`, a `name` and `projects: SkillProject[]` (`slug`, `titl
   `next/image`. Videos are GitHub Release assets (tag `media`), not repository files.
 - On the project page only the first item is preloaded; videos (`AutoplayVideo`) play only
   while their slide is visible.
-- Open Graph and JSON-LD use the first non-video item (`getPrimaryImage()`), with
+- Open Graph and JSON-LD use the `cover` or else the first non-video item (`getPrimaryImage()`), with
   `/images/og.jpg` as fallback. Project cards (`components/project-card.tsx`) use the
-  `cover` or else the first non-video item, and show a "[Project Image]" placeholder without either.
+  `cover` or else the first non-video item, and show a decorative icon without either.
 
 See [Image Handling](../03-content/08-image-handling.md) and
 [Video Support](../03-content/09-video-support.md).
