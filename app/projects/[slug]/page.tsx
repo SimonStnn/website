@@ -129,7 +129,7 @@ function ProjectContent({
 }) {
   return (
     <div className="prose dark:prose-invert max-w-none">
-      <div className="max-w-[52ch]" dangerouslySetInnerHTML={{ __html: contentHtml }} />
+      <div dangerouslySetInnerHTML={{ __html: contentHtml }} />
 
       <h2 className="mt-8 mb-4 text-2xl font-bold">Technologies Used</h2>
       <ul className="mb-8 flex flex-wrap gap-2">
